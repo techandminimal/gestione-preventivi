@@ -11,11 +11,15 @@ export async function POST(request: Request) {
 
         const newCustomer = await db.insert(customer).values(validatedData).returning();
         return NextResponse.json(newCustomer[0], { status: 201 });
-    } catch (error) {
+    } catch (error: any) {
         if (error instanceof z.ZodError) {
             return NextResponse.json({ error: error.issues }, { status: 400 });
         }
-        return NextResponse.json({ error: "Failed to create customer" }, { status: 500 });
+        console.error("POST /api/customer error:", error);
+        return NextResponse.json(
+            { error: error?.message || "Failed to create customer" },
+            { status: 500 }
+        );
     }
 }
 
@@ -23,8 +27,12 @@ export async function GET() {
     try {
         const customers = await db.select().from(customer);
         return NextResponse.json(customers);
-    } catch (error) {
-        return NextResponse.json({ error: "Failed to fetch customers" }, { status: 500 });
+    } catch (error: any) {
+        console.error("GET /api/customer error:", error);
+        return NextResponse.json(
+            { error: error?.message || "Failed to fetch customers" },
+            { status: 500 }
+        );
     }
 }
 

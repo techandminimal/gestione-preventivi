@@ -6,6 +6,8 @@ const globalForDb = globalThis as unknown as {
   pool: Pool | undefined;
 };
 
+
+
 export const pool =
   globalForDb.pool ??
   new Pool({

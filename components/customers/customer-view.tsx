@@ -1,0 +1,419 @@
+"use client";
+
+import React, { useState } from "react";
+import {
+  useCustomers,
+  useCreateCustomer,
+  useUpdateCustomer,
+  useDeleteCustomer,
+} from "@/hooks/queries/use-customers";
+import { QueryResult } from "@/components/query-state/query-result";
+import { Customer } from "@/types/customer";
+import { Modal } from "@/components/ui/modal";
+import { StatCard } from "@/components/dashboard/stat-card";
+import {
+  IconUsers,
+  IconBuilding,
+  IconPlus,
+  IconSearch,
+  IconEdit,
+  IconTrash,
+  IconRefresh,
+  IconMail,
+  IconClock,
+} from "@/components/ui/icons";
+
+interface CustomerViewProps {
+  onCountChange?: (count: number) => void;
+}
+
+export function CustomerView({ onCountChange }: CustomerViewProps) {
+  const [search, setSearch] = useState("");
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [editingCustomer, setEditingCustomer] = useState<Customer | null>(null);
+
+  // Form state
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
+  const [vatNumber, setVatNumber] = useState("");
+
+  const customersQuery = useCustomers();
+  const createMutation = useCreateCustomer();
+  const updateMutation = useUpdateCustomer();
+  const deleteMutation = useDeleteCustomer();
+
+  React.useEffect(() => {
+    if (customersQuery.data && onCountChange) {
+      onCountChange(customersQuery.data.length);
+    }
+  }, [customersQuery.data, onCountChange]);
+
+  const openCreateModal = () => {
+    setEditingCustomer(null);
+    setName("");
+    setEmail("");
+    setPhone("");
+    setVatNumber("");
+    setIsModalOpen(true);
+  };
+
+  const openEditModal = (c: Customer) => {
+    setEditingCustomer(c);
+    setName(c.name);
+    setEmail(c.email);
+    setPhone(c.phone || "");
+    setVatNumber(c.vatNumber || "");
+    setIsModalOpen(true);
+  };
+
+  const handleFormSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!name.trim() || !email.trim()) return;
+
+    if (editingCustomer) {
+      updateMutation.mutate(
+        {
+          id: editingCustomer.id,
+          data: {
+            name: name.trim(),
+            email: email.trim(),
+            phone: phone.trim() || undefined,
+            vatNumber: vatNumber.trim() || undefined,
+          },
+        },
+        {
+          onSuccess: () => setIsModalOpen(false),
+        }
+      );
+    } else {
+      createMutation.mutate(
+        {
+          name: name.trim(),
+          email: email.trim(),
+          phone: phone.trim() || undefined,
+          vatNumber: vatNumber.trim() || undefined,
+        },
+        {
+          onSuccess: () => setIsModalOpen(false),
+        }
+      );
+    }
+  };
+
+  const customers = customersQuery.data || [];
+  const filteredCustomers = customers.filter(
+    (c) =>
+      c.name.toLowerCase().includes(search.toLowerCase()) ||
+      c.email.toLowerCase().includes(search.toLowerCase()) ||
+      (c.vatNumber && c.vatNumber.toLowerCase().includes(search.toLowerCase()))
+  );
+
+  const vatCount = customers.filter((c) => Boolean(c.vatNumber)).length;
+  const lastCustomer = customers[customers.length - 1];
+
+  return (
+    <div className="space-y-6">
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h2 className="text-2xl font-bold text-slate-900 tracking-tight">
+            Anagrafica Clienti
+          </h2>
+          <p className="text-sm text-slate-500 mt-0.5">
+            Gestione clienti, partite IVA e recapiti di fatturazione dello studio.
+          </p>
+        </div>
+
+        <div className="flex items-center gap-3">
+          <button
+            type="button"
+            onClick={() => void customersQuery.refetch()}
+            disabled={customersQuery.isFetching}
+            className="inline-flex items-center gap-2 px-3 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 transition-colors shadow-2xs disabled:opacity-50"
+          >
+            <IconRefresh className={`w-3.5 h-3.5 ${customersQuery.isFetching ? "animate-spin" : ""}`} />
+            <span>Sincronizza</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={openCreateModal}
+            className="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition-colors shadow-xs"
+          >
+            <IconPlus className="w-4 h-4" />
+            <span>Nuovo Cliente</span>
+          </button>
+        </div>
+      </div>
+
+      {/* KPI Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
+        <StatCard
+          title="Totale Clienti"
+          value={customers.length}
+          subtitle="Anagrafiche attive in archivio"
+          icon={<IconUsers className="w-5 h-5" />}
+          iconBgColor="bg-blue-50 text-blue-600"
+        />
+        <StatCard
+          title="Partite IVA / Società"
+          value={vatCount}
+          subtitle={`${Math.round((vatCount / (customers.length || 1)) * 100)}% con posizione fiscale`}
+          icon={<IconBuilding className="w-5 h-5" />}
+          iconBgColor="bg-emerald-50 text-emerald-600"
+        />
+        <StatCard
+          title="Ultima Registrazione"
+          value={lastCustomer ? lastCustomer.name : "—"}
+          subtitle={
+            lastCustomer?.createdAt
+              ? new Date(lastCustomer.createdAt).toLocaleDateString("it-IT")
+              : "Nessun cliente registrato"
+          }
+          icon={<IconClock className="w-5 h-5" />}
+          iconBgColor="bg-amber-50 text-amber-600"
+        />
+      </div>
+
+      {/* Main Table Card */}
+      <div className="bg-white rounded-xl border border-slate-200/90 shadow-xs overflow-hidden">
+        {/* Table Toolbar */}
+        <div className="p-4 sm:p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="relative w-full sm:max-w-xs">
+            <span className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-slate-400">
+              <IconSearch className="w-4 h-4" />
+            </span>
+            <input
+              type="text"
+              placeholder="Cerca per nome, email o P.IVA..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="w-full pl-9 pr-3 py-2 text-xs text-slate-900 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all placeholder:text-slate-400"
+            />
+          </div>
+
+          <div className="text-xs text-slate-500 font-medium">
+            Trovati <span className="font-semibold text-slate-800">{filteredCustomers.length}</span> su {customers.length} clienti
+          </div>
+        </div>
+
+        {/* Query Result Wrapper */}
+        <QueryResult query={customersQuery}>
+          {() => {
+            if (filteredCustomers.length === 0) {
+              return (
+                <div className="py-16 text-center text-slate-500">
+                  <div className="inline-flex p-3 rounded-full bg-slate-100 mb-3 text-slate-400">
+                    <IconSearch className="w-6 h-6" />
+                  </div>
+                  <h4 className="text-sm font-semibold text-slate-800">
+                    Nessun cliente trovato
+                  </h4>
+                  <p className="text-xs text-slate-500 mt-1">
+                    Nessun risultato corrisponde alla ricerca &ldquo;{search}&rdquo;.
+                  </p>
+                </div>
+              );
+            }
+
+            return (
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs border-collapse">
+                  <thead>
+                    <tr className="bg-slate-50/80 border-b border-slate-200 text-slate-500 font-semibold uppercase tracking-wider">
+                      <th className="py-3 px-5">Cliente / Ragione Sociale</th>
+                      <th className="py-3 px-4">P.IVA / Cod. Fiscale</th>
+                      <th className="py-3 px-4">Recapiti</th>
+                      <th className="py-3 px-4">Data Registrazione</th>
+                      <th className="py-3 px-5 text-right">Azioni</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {filteredCustomers.map((customer) => {
+                      const initials = customer.name
+                        .split(" ")
+                        .map((n) => n[0])
+                        .slice(0, 2)
+                        .join("")
+                        .toUpperCase();
+
+                      return (
+                        <tr
+                          key={customer.id}
+                          className="hover:bg-slate-50/70 transition-colors"
+                        >
+                          <td className="py-3.5 px-5">
+                            <div className="flex items-center gap-3">
+                              <div className="w-8 h-8 rounded-lg bg-blue-100 text-blue-700 font-semibold flex items-center justify-center text-[11px] shrink-0">
+                                {initials || "CL"}
+                              </div>
+                              <div>
+                                <span className="font-semibold text-slate-900 text-xs block">
+                                  {customer.name}
+                                </span>
+                                <span className="text-[11px] text-slate-400">
+                                  ID Cliente #{customer.id}
+                                </span>
+                              </div>
+                            </div>
+                          </td>
+
+                          <td className="py-3.5 px-4 font-mono text-[11px] text-slate-700">
+                            {customer.vatNumber ? (
+                              <span className="px-2 py-0.5 rounded bg-slate-100 font-medium">
+                                {customer.vatNumber}
+                              </span>
+                            ) : (
+                              <span className="text-slate-400 italic">Non presente</span>
+                            )}
+                          </td>
+
+                          <td className="py-3.5 px-4 text-slate-600">
+                            <div className="space-y-0.5">
+                              <div className="flex items-center gap-1.5 text-slate-800">
+                                <IconMail className="w-3.5 h-3.5 text-slate-400" />
+                                <span>{customer.email}</span>
+                              </div>
+                              {customer.phone && (
+                                <div className="text-[11px] text-slate-400">
+                                  {customer.phone}
+                                </div>
+                              )}
+                            </div>
+                          </td>
+
+                          <td className="py-3.5 px-4 text-slate-500 tabular-nums">
+                            {customer.createdAt
+                              ? new Date(customer.createdAt).toLocaleDateString("it-IT", {
+                                  day: "2-digit",
+                                  month: "short",
+                                  year: "numeric",
+                                })
+                              : "—"}
+                          </td>
+
+                          <td className="py-3.5 px-5 text-right whitespace-nowrap">
+                            <div className="inline-flex items-center gap-1">
+                              <button
+                                type="button"
+                                onClick={() => openEditModal(customer)}
+                                className="p-1.5 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-md transition-colors"
+                                title="Modifica cliente"
+                              >
+                                <IconEdit className="w-4 h-4" />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  if (confirm(`Eliminare definitivamente l'anagrafica di "${customer.name}"?`)) {
+                                    deleteMutation.mutate(customer.id);
+                                  }
+                                }}
+                                className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-md transition-colors"
+                                title="Elimina cliente"
+                              >
+                                <IconTrash className="w-4 h-4" />
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            );
+          }}
+        </QueryResult>
+      </div>
+
+      {/* Customer Create/Edit Modal */}
+      <Modal
+        isOpen={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+        title={editingCustomer ? "Modifica Anagrafica Cliente" : "Nuova Anagrafica Cliente"}
+        subtitle="Inserisci i dettagli fiscali e i recapiti per l'emissione dei preventivi."
+      >
+        <form onSubmit={handleFormSubmit} className="space-y-4">
+          <div>
+            <label className="block text-xs font-semibold text-slate-700 mb-1">
+              Ragione Sociale o Nome Completo *
+            </label>
+            <input
+              type="text"
+              required
+              placeholder="Es. Rossi & Associati S.r.l."
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-colors"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-slate-700 mb-1">
+              Indirizzo Email Aziendale *
+            </label>
+            <input
+              type="email"
+              required
+              placeholder="amministrazione@azienda.it"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-colors"
+            />
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">
+                Partita IVA o Codice Fiscale
+              </label>
+              <input
+                type="text"
+                placeholder="IT01234567890"
+                value={vatNumber}
+                onChange={(e) => setVatNumber(e.target.value)}
+                className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-colors font-mono"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">
+                Telefono / Recapito
+              </label>
+              <input
+                type="tel"
+                placeholder="+39 02 9876543"
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+                className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-colors"
+              />
+            </div>
+          </div>
+
+          <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-100 mt-6">
+            <button
+              type="button"
+              onClick={() => setIsModalOpen(false)}
+              className="px-4 py-2 text-xs font-semibold text-slate-600 hover:text-slate-800 hover:bg-slate-100 rounded-lg transition-colors"
+            >
+              Annulla
+            </button>
+            <button
+              type="submit"
+              disabled={createMutation.isPending || updateMutation.isPending}
+              className="px-5 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg shadow-xs transition-colors disabled:opacity-50"
+            >
+              {createMutation.isPending || updateMutation.isPending
+                ? "Salvataggio..."
+                : editingCustomer
+                ? "Salva Modifiche"
+                : "Crea Cliente"}
+            </button>
+          </div>
+        </form>
+      </Modal>
+    </div>
+  );
+}

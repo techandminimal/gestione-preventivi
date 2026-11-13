@@ -1,0 +1,268 @@
+import { relations } from "drizzle-orm";
+import {
+  boolean,
+  index,
+  integer,
+  numeric,
+  pgTable,
+  serial,
+  text,
+  timestamp,
+  varchar,
+} from "drizzle-orm/pg-core";
+
+export const user = pgTable("user", {
+  id: text("id").primaryKey(),
+  name: text("name").notNull(),
+  email: text("email").notNull().unique(),
+  emailVerified: boolean("email_verified").default(false).notNull(),
+  image: text("image"),
+  phone: varchar("phone", { length: 30 }),
+  role: varchar("role", { length: 20 }).default("sales").notNull(),
+  isActive: boolean("is_active").default(true).notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at")
+    .defaultNow()
+    .$onUpdate(() => new Date())
+    .notNull(),
+  deletedAt: timestamp("deleted_at"),
+});
+
+export const session = pgTable(
+  "session",
+  {
+    id: text("id").primaryKey(),
+    expiresAt: timestamp("expires_at").notNull(),
+    token: text("token").notNull().unique(),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at")
+      .defaultNow()
+      .$onUpdate(() => new Date())
+      .notNull(),
+    ipAddress: text("ip_address"),
+    userAgent: text("user_agent"),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+  },
+  (table) => [index("session_userId_idx").on(table.userId)]
+);
+
+export const account = pgTable(
+  "account",
+  {
+    id: text("id").primaryKey(),
+    accountId: text("account_id").notNull(),
+    providerId: text("provider_id").notNull(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    accessToken: text("access_token"),
+    refreshToken: text("refresh_token"),
+    idToken: text("id_token"),
+    accessTokenExpiresAt: timestamp("access_token_expires_at"),
+    refreshTokenExpiresAt: timestamp("refresh_token_expires_at"),
+    scope: text("scope"),
+    password: text("password"),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at")
+      .defaultNow()
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (table) => [index("account_userId_idx").on(table.userId)]
+);
+
+export const verification = pgTable(
+  "verification",
+  {
+    id: text("id").primaryKey(),
+    identifier: text("identifier").notNull(),
+    value: text("value").notNull(),
+    expiresAt: timestamp("expires_at").notNull(),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at")
+      .defaultNow()
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (table) => [index("verification_identifier_idx").on(table.identifier)]
+);
+
+export const customer = pgTable("customer", {
+  id: serial("id").primaryKey(),
+  name: varchar("name", { length: 150 }).notNull(),
+  email: varchar("email", { length: 150 }).notNull().unique(),
+  phone: varchar("phone", { length: 30 }),
+  vatNumber: varchar("vat_number", { length: 30 }),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const preventive = pgTable(
+  "preventive",
+  {
+    id: serial("id").primaryKey(),
+    quoteNumber: varchar("quote_number", { length: 30 }).notNull().unique(),
+    customerId: integer("customer_id")
+      .notNull()
+      .references(() => customer.id),
+    commercialId: text("commercial_id")
+      .notNull()
+      .references(() => user.id),
+    status: varchar("status", { length: 30 }).default("draft").notNull(),
+    totalAmount: numeric("total_amount", { precision: 10, scale: 2 })
+      .default("0.00")
+      .notNull(),
+    followupDays: integer("followup_days").default(3).notNull(),
+    autoFollowup: boolean("auto_followup").default(false).notNull(),
+    pdfUrl: text("pdf_url"),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    sentAt: timestamp("sent_at"),
+  },
+  (table) => [
+    index("preventive_customerId_idx").on(table.customerId),
+    index("preventive_commercialId_idx").on(table.commercialId),
+  ]
+);
+
+export const preventivo = preventive;
+
+export const service = pgTable(
+  "service",
+  {
+    id: serial("id").primaryKey(),
+    preventiveId: integer("preventive_id")
+      .notNull()
+      .references(() => preventive.id, { onDelete: "cascade" }),
+    name: varchar("name", { length: 150 }).notNull(),
+    description: text("description"),
+    quantity: integer("quantity").default(1).notNull(),
+    unitPrice: numeric("unit_price", { precision: 10, scale: 2 }).notNull(),
+  },
+  (table) => [index("service_preventiveId_idx").on(table.preventiveId)]
+);
+
+export const email = pgTable(
+  "email",
+  {
+    id: serial("id").primaryKey(),
+    preventiveId: integer("preventive_id")
+      .notNull()
+      .references(() => preventive.id),
+    commercialId: text("commercial_id")
+      .notNull()
+      .references(() => user.id),
+    mittente: varchar("mittente", { length: 150 }).notNull(),
+    destinatario: varchar("destinatario", { length: 150 }).notNull(),
+    object: varchar("object", { length: 255 }).notNull(),
+    body: text("body").notNull(),
+    emailType: varchar("email_type", { length: 30 })
+      .default("initial_quote")
+      .notNull(),
+    status: varchar("status", { length: 20 }).default("queued").notNull(),
+    sentAt: timestamp("sent_at"),
+  },
+  (table) => [
+    index("email_preventiveId_idx").on(table.preventiveId),
+    index("email_commercialId_idx").on(table.commercialId),
+  ]
+);
+
+export const reminder = pgTable(
+  "reminder",
+  {
+    id: serial("id").primaryKey(),
+    preventiveId: integer("preventive_id")
+      .notNull()
+      .references(() => preventive.id),
+    emailsId: integer("emails_id")
+      .notNull()
+      .references(() => email.id),
+    commercialId: text("commercial_id")
+      .notNull()
+      .references(() => user.id),
+    text: text("text").notNull(),
+    triggerType: varchar("trigger_type", { length: 30 }).notNull(),
+    scheduledAt: timestamp("scheduled_at").notNull(),
+    status: varchar("status", { length: 20 }).default("pending").notNull(),
+  },
+  (table) => [
+    index("reminder_preventiveId_idx").on(table.preventiveId),
+    index("reminder_emailsId_idx").on(table.emailsId),
+    index("reminder_commercialId_idx").on(table.commercialId),
+  ]
+);
+
+export const userRelations = relations(user, ({ many }) => ({
+  sessions: many(session),
+  accounts: many(account),
+  preventivi: many(preventive),
+  emails: many(email),
+  reminders: many(reminder),
+}));
+
+export const sessionRelations = relations(session, ({ one }) => ({
+  user: one(user, {
+    fields: [session.userId],
+    references: [user.id],
+  }),
+}));
+
+export const accountRelations = relations(account, ({ one }) => ({
+  user: one(user, {
+    fields: [account.userId],
+    references: [user.id],
+  }),
+}));
+
+export const customerRelations = relations(customer, ({ many }) => ({
+  preventivi: many(preventive),
+}));
+
+export const preventiveRelations = relations(preventive, ({ one, many }) => ({
+  customer: one(customer, {
+    fields: [preventive.customerId],
+    references: [customer.id],
+  }),
+  commercial: one(user, {
+    fields: [preventive.commercialId],
+    references: [user.id],
+  }),
+  services: many(service),
+  emails: many(email),
+  reminders: many(reminder),
+}));
+
+export const serviceRelations = relations(service, ({ one }) => ({
+  preventive: one(preventive, {
+    fields: [service.preventiveId],
+    references: [preventive.id],
+  }),
+}));
+
+export const emailRelations = relations(email, ({ one, many }) => ({
+  preventive: one(preventive, {
+    fields: [email.preventiveId],
+    references: [preventive.id],
+  }),
+  commercial: one(user, {
+    fields: [email.commercialId],
+    references: [user.id],
+  }),
+  reminders: many(reminder),
+}));
+
+export const reminderRelations = relations(reminder, ({ one }) => ({
+  preventive: one(preventive, {
+    fields: [reminder.preventiveId],
+    references: [preventive.id],
+  }),
+  email: one(email, {
+    fields: [reminder.emailsId],
+    references: [email.id],
+  }),
+  commercial: one(user, {
+    fields: [reminder.commercialId],
+    references: [user.id],
+  }),
+}));

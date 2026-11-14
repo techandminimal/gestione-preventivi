@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { Suspense, useEffect, useRef, useState } from "react";
 import { useParams, useSearchParams } from "next/navigation";
 import { PreventivoDocument } from "@/components/preventivi/preventivo-document";
 import type { Preventivo } from "@/types/preventivo";
@@ -15,7 +15,7 @@ interface PublicQuoteResponse {
   signature: SignatureCertificate | null;
 }
 
-export default function ConfermaPreventivoPage() {
+function ConfermaPreventivoContent() {
   const params = useParams<{ id: string }>();
   const searchParams = useSearchParams();
   const id = params?.id;
@@ -526,5 +526,21 @@ export default function ConfermaPreventivoPage() {
         inline
       />
     </div>
+  );
+}
+
+export default function ConfermaPreventivoPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-neutral-100 flex items-center justify-center p-6">
+          <div className="bg-white border border-neutral-200 rounded-md px-8 py-6 text-sm text-neutral-600">
+            Caricamento documento in corso…
+          </div>
+        </div>
+      }
+    >
+      <ConfermaPreventivoContent />
+    </Suspense>
   );
 }

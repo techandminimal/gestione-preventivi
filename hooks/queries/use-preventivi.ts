@@ -66,8 +66,13 @@ export function useUpdatePreventivo() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: ({ id, data }: { id: number; data: UpdatePreventivoInput }) =>
-      preventivoService.update(id, data),
+    mutationFn: ({
+      id,
+      data,
+    }: {
+      id: number;
+      data: UpdatePreventivoInput & { resendEmail?: boolean };
+    }) => preventivoService.update(id, data),
     onMutate: async ({ id, data }) => {
       await queryClient.cancelQueries({ queryKey: preventivoKeys.detail(id) });
       await queryClient.cancelQueries({ queryKey: preventivoKeys.lists() });

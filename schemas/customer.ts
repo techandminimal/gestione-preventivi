@@ -1,24 +1,25 @@
 import { z } from "zod";
 
 export const createCustomerSchema = z.object({
-    name: z
-        .string()
-        .trim()
-        .min(1, { error: "Name is required" })
-        .max(150, { error: "Name is too long" }),
-    email: z
-        .email({ error: "Invalid email address" })
-        .max(150, { error: "Email is too long" }),
-    phone: z
-        .string()
-        .trim()
-        .max(30, { error: "Phone number is too long" })
-        .optional(),
-    vatNumber: z
-        .string()
-        .trim()
-        .max(30, { error: "VAT number is too long" })
-        .optional(),
+  name: z
+    .string()
+    .trim()
+    .min(1, { error: "Name is required" })
+    .max(150, { error: "Name is too long" }),
+  email: z
+    .email({ error: "Invalid email address" }),
+  phone: z
+    .string()
+    .trim()
+    .max(30, { error: "Phone number is too long" })
+    .optional(),
+  vatNumber: z
+    .string()
+    .trim()
+    .max(30, { error: "VAT number is too long" })
+    .optional(),
+  address: z.string().trim().optional(),
+  contactPerson: z.string().trim().optional(),
 });
 
 export const updateCustomerSchema = createCustomerSchema.partial();

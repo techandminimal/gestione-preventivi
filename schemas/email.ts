@@ -11,16 +11,19 @@ export const createEmailSchema = z.object({
     .min(1, { error: "Commercial ID is required" }),
   mittente: z
     .email({ error: "Invalid sender email address" })
-    .max(150, { error: "Sender email is too long" }),
+    .max(150, { error: "Sender email is too long" })
+    .optional(),
   destinatario: z
     .email({ error: "Invalid recipient email address" })
-    .max(150, { error: "Recipient email is too long" }),
+    .max(150, { error: "Recipient email is too long" })
+    .optional(),
   object: z
     .string()
     .trim()
     .min(1, { error: "Email subject is required" })
-    .max(255, { error: "Email subject is too long" }),
-  body: z.string().trim().min(1, { error: "Email body is required" }),
+    .max(255, { error: "Email subject is too long" })
+    .optional(),
+  body: z.string().trim().optional(),
   emailType: z
     .string()
     .trim()

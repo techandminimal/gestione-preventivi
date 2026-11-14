@@ -1,13 +1,19 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { createpreventiveSchema } from "@/schemas/preventive";
-import { preventive } from "@/lib/db/schema";
+import { customer, email, preventive } from "@/lib/db/schema";
+import { parseSender, sendPreventivoEmail } from "@/lib/email";
+import {
+    processDueFollowups,
+    scheduleAutoFollowupReminder,
+} from "@/lib/followup";
 import { eq, and } from "drizzle-orm";
 import { z } from "zod";
 
 export async function POST(request: Request) {
     try {
         const body = await request.json();
+        const shouldSendEmail = body?.sendEmail !== false;
         const validatedData = createpreventiveSchema.parse(body);
 
         const newpreventive = await db
@@ -15,7 +21,90 @@ export async function POST(request: Request) {
             .values(validatedData)
             .returning();
 
-        return NextResponse.json(newpreventive[0], { status: 201 });
+        let createdPreventive = newpreventive[0];
+
+        if (shouldSendEmail && createdPreventive) {
+            try {
+                const [foundCustomer] = await db
+                    .select()
+                    .from(customer)
+                    .where(eq(customer.id, createdPreventive.customerId));
+
+                if (foundCustomer?.email) {
+                    const sender = parseSender();
+                    const companyName =
+                        createdPreventive.companyName &&
+                        createdPreventive.companyName !== "Infissi & Design S.r.l." &&
+                        createdPreventive.companyName !== "Rossi Serramenti & Design"
+                            ? createdPreventive.companyName
+                            : "SG Serramenti S.n.c.";
+                    const subject = `Preventivo ${createdPreventive.quoteNumber} — ${companyName}`;
+
+                    const emailSent = await sendPreventivoEmail({
+                        preventivo: createdPreventive,
+                        customer: foundCustomer,
+                        recipientEmail: foundCustomer.email,
+                        subject,
+                        emailType: "initial_quote",
+                    });
+
+                    const now = new Date();
+                    const [insertedEmail] = await db
+                        .insert(email)
+                        .values({
+                            preventiveId: createdPreventive.id,
+                            commercialId: createdPreventive.commercialId,
+                            mittente: sender.email,
+                            destinatario: foundCustomer.email,
+                            object: subject,
+                            body: `Invio automatico proposta commerciale ${createdPreventive.quoteNumber} a ${foundCustomer.name} (${foundCustomer.email}).`,
+                            emailType: "initial_quote",
+                            status: emailSent ? "sent" : "failed",
+                            sentAt: emailSent ? now : null,
+                        })
+                        .returning();
+
+                    if (emailSent) {
+                        const [updated] = await db
+                            .update(preventive)
+                            .set({
+                                sentAt: now,
+                                ...(createdPreventive.status === "draft"
+                                    ? { status: "sent" }
+                                    : {}),
+                            })
+                            .where(eq(preventive.id, createdPreventive.id))
+                            .returning();
+                        if (updated) {
+                            createdPreventive = updated;
+                        }
+
+                        if (createdPreventive.autoFollowup && insertedEmail) {
+                            await scheduleAutoFollowupReminder({
+                                preventiveId: createdPreventive.id,
+                                emailId: insertedEmail.id,
+                                commercialId: createdPreventive.commercialId,
+                                quoteNumber: createdPreventive.quoteNumber,
+                                customerName: foundCustomer.name,
+                                followupDays: createdPreventive.followupDays,
+                                baseDate: now,
+                            });
+
+                            if (createdPreventive.followupDays === 0) {
+                                await processDueFollowups();
+                            }
+                        }
+                    }
+                }
+            } catch (emailErr) {
+                console.error(
+                    "[POST /api/preventive] Invio email preventivo fallito:",
+                    emailErr
+                );
+            }
+        }
+
+        return NextResponse.json(createdPreventive, { status: 201 });
     } catch (error) {
         if (error instanceof z.ZodError) {
             return NextResponse.json({ error: error.issues }, { status: 400 });
@@ -26,6 +115,9 @@ export async function POST(request: Request) {
 
 export async function GET(request: Request) {
     try {
+        // Elabora automaticamente eventuali solleciti scaduti
+        await processDueFollowups();
+
         const { searchParams } = new URL(request.url);
         const customerIdParam = searchParams.get("customerId");
         const commercialIdParam = searchParams.get("commercialId");

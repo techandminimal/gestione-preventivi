@@ -37,6 +37,8 @@ export function CustomerView({ onCountChange }: CustomerViewProps) {
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [vatNumber, setVatNumber] = useState("");
+  const [address, setAddress] = useState("");
+  const [contactPerson, setContactPerson] = useState("");
 
   const customersQuery = useCustomers();
   const createMutation = useCreateCustomer();
@@ -55,6 +57,8 @@ export function CustomerView({ onCountChange }: CustomerViewProps) {
     setEmail("");
     setPhone("");
     setVatNumber("");
+    setAddress("");
+    setContactPerson("");
     setIsModalOpen(true);
   };
 
@@ -64,6 +68,8 @@ export function CustomerView({ onCountChange }: CustomerViewProps) {
     setEmail(c.email);
     setPhone(c.phone || "");
     setVatNumber(c.vatNumber || "");
+    setAddress(c.address || "");
+    setContactPerson(c.contactPerson || "");
     setIsModalOpen(true);
   };
 
@@ -80,6 +86,8 @@ export function CustomerView({ onCountChange }: CustomerViewProps) {
             email: email.trim(),
             phone: phone.trim() || undefined,
             vatNumber: vatNumber.trim() || undefined,
+            address: address.trim() || undefined,
+            contactPerson: contactPerson.trim() || undefined,
           },
         },
         {
@@ -93,6 +101,8 @@ export function CustomerView({ onCountChange }: CustomerViewProps) {
           email: email.trim(),
           phone: phone.trim() || undefined,
           vatNumber: vatNumber.trim() || undefined,
+          address: address.trim() || undefined,
+          contactPerson: contactPerson.trim() || undefined,
         },
         {
           onSuccess: () => setIsModalOpen(false),
@@ -117,8 +127,8 @@ export function CustomerView({ onCountChange }: CustomerViewProps) {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-bold text-slate-900 tracking-tight">
-            Anagrafica Clienti
+          <h2 className="text-2xl font-semibold text-[#20211f] tracking-tight">
+            Clienti
           </h2>
           <p className="text-sm text-slate-500 mt-0.5">
             Gestione clienti, partite IVA e recapiti di fatturazione dello studio.
@@ -128,18 +138,8 @@ export function CustomerView({ onCountChange }: CustomerViewProps) {
         <div className="flex items-center gap-3">
           <button
             type="button"
-            onClick={() => void customersQuery.refetch()}
-            disabled={customersQuery.isFetching}
-            className="inline-flex items-center gap-2 px-3 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 transition-colors shadow-2xs disabled:opacity-50"
-          >
-            <IconRefresh className={`w-3.5 h-3.5 ${customersQuery.isFetching ? "animate-spin" : ""}`} />
-            <span>Sincronizza</span>
-          </button>
-
-          <button
-            type="button"
             onClick={openCreateModal}
-            className="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition-colors shadow-xs"
+            className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-[#355b4c] rounded-md hover:bg-[#294b3e] transition-colors"
           >
             <IconPlus className="w-4 h-4" />
             <span>Nuovo Cliente</span>
@@ -177,7 +177,7 @@ export function CustomerView({ onCountChange }: CustomerViewProps) {
       </div>
 
       {/* Main Table Card */}
-      <div className="bg-white rounded-xl border border-slate-200/90 shadow-xs overflow-hidden">
+      <div className="bg-white rounded-lg border border-[#e5e5e0] overflow-hidden">
         {/* Table Toolbar */}
         <div className="p-4 sm:p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="relative w-full sm:max-w-xs">
@@ -189,7 +189,7 @@ export function CustomerView({ onCountChange }: CustomerViewProps) {
               placeholder="Cerca per nome, email o P.IVA..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full pl-9 pr-3 py-2 text-xs text-slate-900 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all placeholder:text-slate-400"
+              className="w-full pl-9 pr-3 py-2 text-xs text-slate-900 bg-white border border-[#dedfd9] rounded-md focus:outline-none focus:ring-2 focus:ring-[#355b4c]/15 focus:border-[#789184] transition-all placeholder:text-slate-400"
             />
           </div>
 
@@ -387,6 +387,34 @@ export function CustomerView({ onCountChange }: CustomerViewProps) {
                 placeholder="+39 02 9876543"
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
+                className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-colors"
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">
+                Referente / Alla Cortese Attenzione
+              </label>
+              <input
+                type="text"
+                placeholder="Es. Sig. Marco Rossi (Titolare)"
+                value={contactPerson}
+                onChange={(e) => setContactPerson(e.target.value)}
+                className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-colors"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">
+                Indirizzo Sede / Città
+              </label>
+              <input
+                type="text"
+                placeholder="Es. Via dell'Artigianato, 14 - 20100 Milano (MI)"
+                value={address}
+                onChange={(e) => setAddress(e.target.value)}
                 className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-colors"
               />
             </div>

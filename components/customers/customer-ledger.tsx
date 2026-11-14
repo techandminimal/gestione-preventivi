@@ -229,14 +229,6 @@ export function CustomerLedger({ onCountChange }: CustomerLedgerProps) {
               placeholder="FILTRA INDICE..."
               className="bg-transparent border-b border-neutral-400 dark:border-neutral-600 px-2 py-1 uppercase text-neutral-900 dark:text-neutral-100 placeholder:text-neutral-400 focus:border-neutral-900 dark:focus:border-neutral-100 focus:outline-none"
             />
-            <button
-              type="button"
-              onClick={() => void customersQuery.refetch()}
-              disabled={customersQuery.isFetching}
-              className="border border-neutral-300 dark:border-neutral-700 px-3 py-1 uppercase tracking-wider text-neutral-700 dark:text-neutral-300 hover:border-neutral-900 dark:hover:border-neutral-100 transition-colors disabled:opacity-40"
-            >
-              [SYNC]
-            </button>
           </div>
         </div>
 

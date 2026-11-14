@@ -1,18 +1,33 @@
 @import "tailwindcss";
 
 :root {
-  --background: #f8fafc;
-  --foreground: #0f172a;
+  --background: #f7f7f5;
+  --foreground: #20211f;
+  --muted: #74766f;
+  --line: #e5e5e0;
+  --accent: #355b4c;
 }
+
+* { box-sizing: border-box; }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-family: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-.tabular-nums {
-  font-variant-numeric: tabular-nums;
+button, input, select, textarea { font: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: not-allowed; }
+input, select, textarea { accent-color: var(--accent); }
+::selection { background: #dce8e0; color: #20211f; }
+.tabular-nums { font-variant-numeric: tabular-nums; }
+
+@media print {
+  @page { size: A4 portrait; margin: 12mm 15mm 15mm; }
+  body { background: white !important; color: black !important; }
+  aside, nav, header, button, .print\:hidden { display: none !important; }
+  #preventivo-print-sheet { box-shadow: none !important; border: none !important; padding: 0 !important; width: 100% !important; max-width: 100% !important; }
 }

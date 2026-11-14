@@ -1,9 +1,11 @@
 import apiClient from "@/lib/axios";
 import { Reminder } from "@/types/reminder";
 import { CreateReminderInput, UpdateReminderInput } from "@/schemas/reminder";
+import type { ProcessFollowupsResult } from "@/lib/followup";
 
 export interface ReminderFilters {
   preventivoId?: number;
+  preventiveId?: number;
   commercialId?: string;
   status?: string;
 }
@@ -33,6 +35,11 @@ export const reminderService = {
 
   async delete(id: number): Promise<{ message: string }> {
     const { data } = await apiClient.delete<{ message: string }>(`/reminder/${id}`);
+    return data;
+  },
+
+  async processDue(): Promise<ProcessFollowupsResult> {
+    const { data } = await apiClient.post<ProcessFollowupsResult>("/reminder/process");
     return data;
   },
 };

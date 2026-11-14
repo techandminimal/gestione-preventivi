@@ -9,29 +9,32 @@ export interface PreventivoFilters {
 
 export const preventivoService = {
   async getAll(filters?: PreventivoFilters): Promise<Preventivo[]> {
-    const { data } = await apiClient.get<Preventivo[]>("/preventivo", {
+    const { data } = await apiClient.get<Preventivo[]>("/preventive", {
       params: filters,
     });
     return data;
   },
 
   async getById(id: number): Promise<Preventivo> {
-    const { data } = await apiClient.get<Preventivo>(`/preventivo/${id}`);
+    const { data } = await apiClient.get<Preventivo>(`/preventive/${id}`);
     return data;
   },
 
   async create(payload: CreatePreventivoInput): Promise<Preventivo> {
-    const { data } = await apiClient.post<Preventivo>("/preventivo", payload);
+    const { data } = await apiClient.post<Preventivo>("/preventive", payload);
     return data;
   },
 
-  async update(id: number, payload: UpdatePreventivoInput): Promise<Preventivo> {
-    const { data } = await apiClient.put<Preventivo>(`/preventivo/${id}`, payload);
+  async update(
+    id: number,
+    payload: UpdatePreventivoInput & { resendEmail?: boolean }
+  ): Promise<Preventivo> {
+    const { data } = await apiClient.put<Preventivo>(`/preventive/${id}`, payload);
     return data;
   },
 
   async delete(id: number): Promise<{ message: string }> {
-    const { data } = await apiClient.delete<{ message: string }>(`/preventivo/${id}`);
+    const { data } = await apiClient.delete<{ message: string }>(`/preventive/${id}`);
     return data;
   },
 };

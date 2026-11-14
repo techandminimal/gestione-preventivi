@@ -1,0 +1,8 @@
+{
+  "crons": [
+    {
+      "path": "/api/reminder/process",
+      "schedule": "0 8 * * *"
+    }
+  ]
+}

@@ -1,5 +1,25 @@
 import { z } from "zod";
 
+export const moduleItemSchema = z.object({
+  id: z.string().optional(),
+  code: z.string().optional(),
+  category: z.enum(["infisso", "sicurezza", "complemento", "posa"]).optional(),
+  parentCode: z.string().optional(),
+  name: z.string(),
+  dimensions: z.string().optional(),
+  openingType: z.string().optional(),
+  materialProfile: z.string().optional(),
+  glassType: z.string().optional(),
+  finishColor: z.string().optional(),
+  accessories: z.string().optional(),
+  description: z.string(),
+  practicalBenefit: z.string(),
+  quantity: z.number().int().positive().optional(),
+  unitPrice: z.number().nonnegative().optional(),
+});
+
+export type ModuleItem = z.infer<typeof moduleItemSchema>;
+
 export const createpreventiveSchema = z.object({
   quoteNumber: z
     .string()
@@ -23,13 +43,37 @@ export const createpreventiveSchema = z.object({
     .string()
     .regex(/^\d+(\.\d{1,2})?$/, { error: "Invalid total amount format" })
     .default("0.00"),
+  setupFee: z
+    .string()
+    .regex(/^\d+(\.\d{1,2})?$/, { error: "Invalid setup fee format" })
+    .default("0.00")
+    .optional(),
+  installationFee: z
+    .string()
+    .regex(/^\d+(\.\d{1,2})?$/, { error: "Invalid installation fee format" })
+    .default("0.00")
+    .optional(),
+  monthlyFee: z
+    .string()
+    .regex(/^\d+(\.\d{1,2})?$/, { error: "Invalid monthly fee format" })
+    .default("0.00")
+    .optional(),
+  taxDeductionRate: z.number().int().min(0).max(100).default(50).optional(),
+  paymentTerms: z.string().optional(),
+  companyName: z.string().optional(),
+  companyClaim: z.string().optional(),
+  objective: z.string().optional(),
+  timeline: z.string().optional(),
+  recipientAddress: z.string().optional(),
+  recipientContact: z.string().optional(),
+  modules: z.array(moduleItemSchema).optional(),
   followupDays: z
     .number()
     .int()
     .min(0, { error: "Follow-up days cannot be negative" })
     .default(3),
   autoFollowup: z.boolean().default(false),
-  pdfUrl: z.url({ error: "Invalid PDF URL" }).optional(),
+  pdfUrl: z.string().optional(),
   sentAt: z.coerce.date().optional(),
 });
 

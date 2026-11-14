@@ -60,6 +60,7 @@ export const createpreventiveSchema = z.object({
     .optional(),
   taxDeductionRate: z.number().int().min(0).max(100).default(50).optional(),
   paymentTerms: z.string().optional(),
+  notes: z.string().optional(),
   companyName: z.string().optional(),
   companyClaim: z.string().optional(),
   objective: z.string().optional(),

@@ -126,6 +126,7 @@ export const preventive = pgTable(
     monthlyFee: numeric("monthly_fee", { precision: 10, scale: 2 }).default("0.00"),
     taxDeductionRate: integer("tax_deduction_rate").default(50),
     paymentTerms: text("payment_terms"),
+    notes: text("notes"),
     companyName: text("company_name").default("Infissi & Design S.r.l."),
     companyClaim: text("company_claim").default("Fornitura & Posa Certificata Serramenti ad Alta Efficienza"),
     recipientAddress: text("recipient_address"),

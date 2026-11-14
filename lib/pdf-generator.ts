@@ -485,7 +485,23 @@ export function generatePreventivoPdfBuffer(
     85
   );
   doc.text(garLines, marginX, y);
-  const leftEndSummaryY = y + garLines.length * 3.8;
+  y += garLines.length * 3.8 + 3;
+
+  const notesText = preventivo.notes ? sanitizePdfText(preventivo.notes.trim()) : "";
+  if (notesText) {
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(8.5);
+    doc.setTextColor(17, 17, 19);
+    doc.text("Note e condizioni speciali", marginX, y);
+    y += 4;
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(8);
+    doc.setTextColor(75, 75, 82);
+    const noteLines = doc.splitTextToSize(notesText, 85);
+    doc.text(noteLines, marginX, y);
+    y += noteLines.length * 3.8 + 2;
+  }
+  const leftEndSummaryY = y;
 
   // Colonna destra: quadro economico
   let boxY = startSummaryY;

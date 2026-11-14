@@ -241,6 +241,7 @@ export function PreventivoView({ onCountChange }: PreventivoViewProps) {
   const [posaFee, setPosaFee] = useState("");
   const [taxDeductionRate, setTaxDeductionRate] = useState(50);
   const [paymentTerms, setPaymentTerms] = useState("");
+  const [notes, setNotes] = useState("");
   const [status, setStatus] = useState("draft");
   const [followupDays, setFollowupDays] = useState("3");
   const [autoFollowup, setAutoFollowup] = useState(true);
@@ -279,6 +280,7 @@ export function PreventivoView({ onCountChange }: PreventivoViewProps) {
     setPosaFee("350.00");
     setTaxDeductionRate(50);
     setPaymentTerms(DEFAULT_PAYMENT);
+    setNotes("• Opere murarie, ponteggi e tinteggiatura a carico del committente.\n• Rilievo misure esecutivo vincolante solo a falsotelai/intonaci finiti.\n• Offerta valida 30 giorni.");
     setStatus("draft");
     setFollowupDays("3");
     setAutoFollowup(true);
@@ -304,6 +306,7 @@ export function PreventivoView({ onCountChange }: PreventivoViewProps) {
     setPosaFee(item.installationFee || item.monthlyFee || "0.00");
     setTaxDeductionRate(item.taxDeductionRate ?? 50);
     setPaymentTerms(item.paymentTerms || DEFAULT_PAYMENT);
+    setNotes(item.notes || "");
     setStatus(item.status || "draft");
     setFollowupDays(String(item.followupDays ?? 3));
     setAutoFollowup(Boolean(item.autoFollowup));
@@ -451,6 +454,7 @@ export function PreventivoView({ onCountChange }: PreventivoViewProps) {
       monthlyFee: "0.00",
       taxDeductionRate: Number(taxDeductionRate) || 0,
       paymentTerms: paymentTerms.trim(),
+      notes: notes.trim(),
       companyName: editingPreventivo?.companyName || DEFAULT_COMPANY,
       companyClaim: editingPreventivo?.companyClaim || DEFAULT_CLAIM,
       objective: objective.trim(),
@@ -1144,6 +1148,19 @@ export function PreventivoView({ onCountChange }: PreventivoViewProps) {
                 rows={2}
                 value={paymentTerms}
                 onChange={(e) => setPaymentTerms(e.target.value)}
+                className={inputCls}
+              />
+            </Field>
+
+            <Field
+              label="Note e avvertenze per il cliente (visibili sul PDF)"
+              hint="Es. Opere murarie escluse, cassonetti esclusi, validità offerta 30gg, vincolo rilievo a falsotelai finiti."
+            >
+              <textarea
+                rows={3}
+                placeholder="• Opere murarie, ponteggi e tinteggiature a carico del committente.&#10;• Rilievo misure esecutivo vincolante solo a falsotelai finiti."
+                value={notes}
+                onChange={(e) => setNotes(e.target.value)}
                 className={inputCls}
               />
             </Field>

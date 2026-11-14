@@ -244,6 +244,8 @@ export function PreventivoDocument({
     preventivo.paymentTerms ||
     "30% alla conferma dell'ordine e rilievo misure esecutivo, 40% alla consegna dei materiali, 30% a saldo ad ultimazione posa e collaudo.";
 
+  const notesText = preventivo.notes?.trim();
+
   const signatureCert = parseSignatureCertificate(preventivo.pdfUrl);
 
   return (
@@ -655,6 +657,16 @@ export function PreventivoDocument({
                     profili e ferramenta. Posa eseguita secondo norma UNI 11673.
                   </p>
                 </div>
+                {notesText && (
+                  <div className="pt-2 border-t border-neutral-200">
+                    <p className="font-semibold text-neutral-900 mb-0.5">
+                      Note e condizioni speciali
+                    </p>
+                    <p className="whitespace-pre-line text-neutral-700 bg-neutral-50 p-2.5 border border-neutral-200 rounded">
+                      {notesText}
+                    </p>
+                  </div>
+                )}
                 <p className="text-[11px] text-neutral-400">
                   Offerta valida 30 giorni dalla data di emissione. Escluse opere
                   murarie o elettriche non espressamente indicate.

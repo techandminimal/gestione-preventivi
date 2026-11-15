@@ -3,7 +3,7 @@
 import React, { Suspense, useEffect, useRef, useState } from "react";
 import { useParams, useSearchParams } from "next/navigation";
 import { PreventivoDocument } from "@/components/preventivi/preventivo-document";
-import type { Preventivo } from "@/types/preventivo";
+import type { Preventivo } from "@/types/preventive";
 import type { Customer } from "@/types/customer";
 import type { SignatureCertificate } from "@/lib/quote-signature";
 import { IconCheckCircle, IconAlertCircle, IconMail } from "@/components/ui/icons";

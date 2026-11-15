@@ -11,8 +11,8 @@ import {
   preventivoService,
   PreventivoFilters,
 } from "@/services/preventivo.service";
-import { Preventivo } from "@/types/preventivo";
-import { UpdatePreventivoInput } from "@/schemas/preventivo";
+import { Preventivo } from "@/types/preventive";
+import { UpdatePreventivoInput } from "@/schemas/preventive";
 
 /* -------------------------------------------------------------------------- */
 /*                       Query Options Factories (TanStack v5)                */

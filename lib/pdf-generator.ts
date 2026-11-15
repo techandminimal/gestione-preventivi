@@ -1,7 +1,7 @@
 import { jsPDF } from "jspdf";
-import type { Preventivo } from "@/types/preventivo";
+import type { Preventivo } from "@/types/preventive";
 import type { Customer } from "@/types/customer";
-import type { ModuleItem } from "@/schemas/preventivo";
+import type { ModuleItem } from "@/schemas/preventive";
 import { parseSignatureCertificate } from "@/lib/quote-signature";
 
 const CATEGORY_LABEL: Record<NonNullable<ModuleItem["category"]>, string> = {

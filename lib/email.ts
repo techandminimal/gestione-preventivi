@@ -1,5 +1,5 @@
 import nodemailer from "nodemailer";
-import type { Preventivo } from "@/types/preventivo";
+import type { Preventivo } from "@/types/preventive";
 import type { Customer } from "@/types/customer";
 import {
   generateQuoteActionToken,

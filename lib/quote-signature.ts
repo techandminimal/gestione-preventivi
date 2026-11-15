@@ -1,5 +1,5 @@
 import crypto from "node:crypto";
-import type { Preventivo } from "@/types/preventivo";
+import type { Preventivo } from "@/types/preventive";
 import type { Customer } from "@/types/customer";
 
 export interface SignatureCertificate {

@@ -1,9 +1,9 @@
 "use client";
 
 import React, { useState } from "react";
-import { Preventivo } from "@/types/preventivo";
+import { Preventivo } from "@/types/preventive";
 import { Customer } from "@/types/customer";
-import { ModuleItem } from "@/schemas/preventivo";
+import { ModuleItem } from "@/schemas/preventive";
 import { useSendEmail } from "@/hooks/queries/use-emails";
 import { parseSignatureCertificate } from "@/lib/quote-signature";
 import { IconEdit, IconMail, IconPrinter, IconX } from "@/components/ui/icons";

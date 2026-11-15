@@ -1,6 +1,6 @@
 import apiClient from "@/lib/axios";
-import { Preventivo } from "@/types/preventivo";
-import { CreatePreventivoInput, UpdatePreventivoInput } from "@/schemas/preventivo";
+import { Preventivo } from "@/types/preventive";
+import { CreatePreventivoInput, UpdatePreventivoInput } from "@/schemas/preventive";
 
 export interface PreventivoFilters {
   customerId?: number;

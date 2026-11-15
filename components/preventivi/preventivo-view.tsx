@@ -13,8 +13,8 @@ import { useSession } from "@/lib/auth-client";
 import { QueryResult } from "@/components/query-state/query-result";
 import { Modal } from "@/components/ui/modal";
 import { PreventivoDocument } from "./preventivo-document";
-import { Preventivo } from "@/types/preventivo";
-import { ModuleItem } from "@/schemas/preventivo";
+import { Preventivo } from "@/types/preventive";
+import { ModuleItem } from "@/schemas/preventive";
 import {
   IconPlus,
   IconSearch,
@@ -1153,8 +1153,7 @@ export function PreventivoView({ onCountChange }: PreventivoViewProps) {
             </Field>
 
             <Field
-              label="Note e avvertenze per il cliente (visibili sul PDF)"
-              hint="Es. Opere murarie escluse, cassonetti esclusi, validità offerta 30gg, vincolo rilievo a falsotelai finiti."
+              label="Note e avvertenze"
             >
               <textarea
                 rows={3}

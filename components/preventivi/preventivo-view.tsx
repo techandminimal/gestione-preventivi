@@ -531,7 +531,7 @@ export function PreventivoView({ onCountChange }: PreventivoViewProps) {
         <div>
           <h2 className="text-2xl font-semibold tracking-tight text-neutral-950">Preventivi</h2>
           <p className="text-sm text-neutral-500 mt-1">
-            Crea, modifica, invia via email e gestisci i solleciti ai clienti.
+            Crea, modifica e gestisci i solleciti ai clienti.
           </p>
         </div>
         <div className="flex items-center gap-2">

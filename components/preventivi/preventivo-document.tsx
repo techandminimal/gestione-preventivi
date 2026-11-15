@@ -331,22 +331,6 @@ export function PreventivoDocument({
                 Modifica
               </button>
             )}
-            {!inline && (
-              <button
-                type="button"
-                onClick={handleSendEmail}
-                disabled={sendEmailMutation.isPending || !customer?.email}
-                title={
-                  customer?.email
-                    ? `Invia preventivo a ${customer.email}`
-                    : "Email cliente non disponibile"
-                }
-                className="inline-flex items-center gap-2 px-3 py-1.5 text-xs font-medium text-neutral-800 bg-white border border-neutral-300 hover:bg-neutral-50 transition-colors disabled:opacity-50 cursor-pointer"
-              >
-                <IconMail className="w-3.5 h-3.5" />
-                {sendEmailMutation.isPending ? "Invio in corso…" : "Invia Email"}
-              </button>
-            )}
             <button
               type="button"
               onClick={() => window.print()}

@@ -124,6 +124,8 @@ export const preventive = pgTable(
     setupFee: numeric("setup_fee", { precision: 10, scale: 2 }).default("0.00"),
     installationFee: numeric("installation_fee", { precision: 10, scale: 2 }).default("0.00"),
     monthlyFee: numeric("monthly_fee", { precision: 10, scale: 2 }).default("0.00"),
+    discountRate: numeric("discount_rate", { precision: 5, scale: 2 }).default("0.00"),
+    discountAmount: numeric("discount_amount", { precision: 10, scale: 2 }).default("0.00"),
     taxDeductionRate: integer("tax_deduction_rate").default(50),
     paymentTerms: text("payment_terms"),
     notes: text("notes"),

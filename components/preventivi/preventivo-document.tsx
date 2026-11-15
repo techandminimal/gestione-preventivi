@@ -193,7 +193,14 @@ export function PreventivoDocument({
   const posaVal = parseFloat(
     preventivo.installationFee || preventivo.monthlyFee || "0"
   );
-  const imponibileTotale = fornituraVal + posaVal;
+  const lordoImponibile = fornituraVal + posaVal;
+  const discountRate = preventivo.discountRate
+    ? parseFloat(preventivo.discountRate)
+    : 0;
+  const scontoVal =
+    parseFloat(preventivo.discountAmount || "0") ||
+    (discountRate > 0 ? (lordoImponibile * discountRate) / 100 : 0);
+  const imponibileTotale = Math.max(0, lordoImponibile - scontoVal);
   const ivaVal = (imponibileTotale * vatRate) / 100;
   const totaleConIva = imponibileTotale + ivaVal;
 
@@ -215,18 +222,21 @@ export function PreventivoDocument({
   const companyName =
     preventivo.companyName &&
     preventivo.companyName !== "Infissi & Design S.r.l." &&
-    preventivo.companyName !== "Rossi Serramenti & Design"
+    preventivo.companyName !== "Rossi Serramenti & Design" &&
+    preventivo.companyName !== "SG Serramenti S.n.c."
       ? preventivo.companyName
-      : "SG Serramenti S.n.c.";
+      : "Aura Serramenti S.r.l.";
 
   const companyClaim =
     preventivo.companyClaim &&
     preventivo.companyClaim !==
       "Fornitura & Posa Certificata Serramenti ad Alta Efficienza" &&
     preventivo.companyClaim !==
-      "Fornitura & Posa Certificata Infissi ad Alta Efficienza Energetica"
+      "Fornitura & Posa Certificata Infissi ad Alta Efficienza Energetica" &&
+    preventivo.companyClaim !==
+      "di Sebastiani Giovanni & C. · Infissi, Grate e Serramenti su Misura"
       ? preventivo.companyClaim
-      : "di Sebastiani Giovanni & C. · Infissi, Grate e Serramenti su Misura";
+      : "Infissi ad Alta Efficienza, Grate e Sistemi di Sicurezza su Misura";
 
   const objectiveText =
     preventivo.objective ||
@@ -361,7 +371,7 @@ export function PreventivoDocument({
           <header className="flex flex-col sm:flex-row sm:items-start justify-between gap-6 pb-8 border-b-2 border-neutral-900">
             <div className="flex items-start gap-3.5">
               <div className="w-10 h-10 bg-neutral-900 text-white flex items-center justify-center font-semibold text-sm tracking-wider shrink-0 mt-0.5">
-                SG
+                AS
               </div>
               <div>
                 <h1 className="text-lg font-bold tracking-tight text-neutral-950">
@@ -369,11 +379,11 @@ export function PreventivoDocument({
                 </h1>
                 <p className="text-xs text-neutral-600">{companyClaim}</p>
                 <p className="text-[11px] text-neutral-500 mt-2 leading-5">
-                  Via Gina Mazza, 23 · 00156 Roma (RM)
+                  Via delle Industrie, 42 · 00100 Roma (RM)
                   <br />
-                  Tel. 06 4502201 · Cell. 328 1611811 · sgserramentisnc@libero.it
+                  Tel. 06 90001234 · info@auraserramenti.it
                   <br />
-                  www.sgserramentiroma.com
+                  www.auraserramenti.it
                 </p>
               </div>
             </div>
@@ -669,6 +679,21 @@ export function PreventivoDocument({
                       <dt>Posa in opera, smaltimento e materiali</dt>
                       <dd>{eur(posaVal)}</dd>
                     </div>
+                  )}
+                  {scontoVal > 0 && (
+                    <>
+                      <div className="flex justify-between text-neutral-500 pt-1 border-t border-dashed border-neutral-200">
+                        <dt>Subtotale Lordo Imponibile</dt>
+                        <dd>{eur(lordoImponibile)}</dd>
+                      </div>
+                      <div className="flex justify-between text-emerald-700 font-medium">
+                        <dt>
+                          Sconto Commerciale
+                          {discountRate > 0 ? ` (${discountRate}%)` : ""}
+                        </dt>
+                        <dd>- {eur(scontoVal)}</dd>
+                      </div>
+                    </>
                   )}
                   <div className="flex justify-between pt-2 border-t border-neutral-200 font-medium text-neutral-900">
                     <dt>Totale Imponibile</dt>

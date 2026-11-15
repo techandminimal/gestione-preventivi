@@ -53,9 +53,10 @@ export function generatePreventivoPdfBuffer(
   const companyName = sanitizePdfText(
     preventivo.companyName &&
       preventivo.companyName !== "Infissi & Design S.r.l." &&
-      preventivo.companyName !== "Rossi Serramenti & Design"
+      preventivo.companyName !== "Rossi Serramenti & Design" &&
+      preventivo.companyName !== "SG Serramenti S.n.c."
       ? preventivo.companyName
-      : "SG Serramenti S.n.c."
+      : "Aura Serramenti S.r.l."
   );
 
   const companyClaim = sanitizePdfText(
@@ -63,9 +64,11 @@ export function generatePreventivoPdfBuffer(
       preventivo.companyClaim !==
         "Fornitura & Posa Certificata Serramenti ad Alta Efficienza" &&
       preventivo.companyClaim !==
-        "Fornitura & Posa Certificata Infissi ad Alta Efficienza Energetica"
+        "Fornitura & Posa Certificata Infissi ad Alta Efficienza Energetica" &&
+      preventivo.companyClaim !==
+        "di Sebastiani Giovanni & C. - Infissi, Grate e Serramenti su Misura"
       ? preventivo.companyClaim
-      : "di Sebastiani Giovanni & C. - Infissi, Grate e Serramenti su Misura"
+      : "Infissi ad Alta Efficienza, Grate e Sistemi di Sicurezza su Misura"
   );
 
   const issuedAt = preventivo.createdAt
@@ -88,7 +91,7 @@ export function generatePreventivoPdfBuffer(
   doc.setTextColor(255, 255, 255);
   doc.setFont("helvetica", "bold");
   doc.setFontSize(10);
-  doc.text("SG", marginX + 5, y + 6.3, { align: "center" });
+  doc.text("AS", marginX + 5, y + 6.3, { align: "center" });
 
   doc.setTextColor(17, 17, 19);
   doc.setFont("helvetica", "bold");
@@ -103,12 +106,12 @@ export function generatePreventivoPdfBuffer(
   doc.setFontSize(8);
   doc.setTextColor(110, 110, 118);
   doc.text(
-    "Via Gina Mazza, 23 - 00156 Roma (RM) | Tel. 06 4502201 - Cell. 328 1611811",
+    "Via delle Industrie, 42 - 00100 Roma (RM) | Tel. 06 90001234",
     marginX + 13,
     y + 13.5
   );
   doc.text(
-    "sgserramentisnc@libero.it | www.sgserramentiroma.com",
+    "info@auraserramenti.it | www.auraserramenti.it",
     marginX + 13,
     y + 17.5
   );
@@ -444,7 +447,14 @@ export function generatePreventivoPdfBuffer(
   );
   ensureSpace(48);
 
-  const imponibileTotale = fornituraVal + posaVal;
+  const lordoImponibile = fornituraVal + posaVal;
+  const discountRate = preventivo.discountRate
+    ? parseFloat(preventivo.discountRate)
+    : 0;
+  const scontoVal =
+    parseFloat(preventivo.discountAmount || "0") ||
+    (discountRate > 0 ? (lordoImponibile * discountRate) / 100 : 0);
+  const imponibileTotale = Math.max(0, lordoImponibile - scontoVal);
   const vatRate = 10;
   const ivaVal = (imponibileTotale * vatRate) / 100;
   const totaleConIva = imponibileTotale + ivaVal;
@@ -510,7 +520,8 @@ export function generatePreventivoPdfBuffer(
 
   doc.setDrawColor(215, 215, 222);
   doc.setFillColor(250, 250, 252);
-  doc.rect(boxX, boxY - 3, boxW, deductionRate > 0 ? 44 : 30, "FD");
+  const boxHeight = (deductionRate > 0 ? 44 : 30) + (scontoVal > 0 ? 11 : 0);
+  doc.rect(boxX, boxY - 3, boxW, boxHeight, "FD");
 
   const drawPriceRow = (
     label: string,
@@ -533,6 +544,15 @@ export function generatePreventivoPdfBuffer(
   drawPriceRow("Fornitura serramenti", eurPdf(fornituraVal));
   if (posaVal > 0) {
     drawPriceRow("Posa in opera e smaltimento", eurPdf(posaVal));
+  }
+  if (scontoVal > 0) {
+    drawPriceRow("Subtotale lordo", eurPdf(lordoImponibile));
+    drawPriceRow(
+      `Sconto commerciale${discountRate > 0 ? ` (${discountRate}%)` : ""}`,
+      `- ${eurPdf(scontoVal)}`,
+      false,
+      true
+    );
   }
   drawPriceRow("Totale Imponibile", eurPdf(imponibileTotale), true);
   drawPriceRow(`IVA ${vatRate}% (agevolata stimata)`, eurPdf(ivaVal));

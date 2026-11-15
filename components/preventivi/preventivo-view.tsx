@@ -31,9 +31,9 @@ interface PreventivoViewProps {
   onCountChange?: (count: number) => void;
 }
 
-const DEFAULT_COMPANY = "SG Serramenti S.n.c.";
+const DEFAULT_COMPANY = "Aura Serramenti S.r.l.";
 const DEFAULT_CLAIM =
-  "di Sebastiani Giovanni & C. · Infissi, Grate e Serramenti su Misura";
+  "Infissi ad Alta Efficienza, Grate e Sistemi di Sicurezza su Misura";
 const DEFAULT_OBJECTIVE =
   "Fornitura e posa in opera qualificata di nuovi serramenti ad alta efficienza termoacustica, comprensiva di smontaggio e smaltimento dei vecchi telai, sigillatura perimetrale certificata e predisposizione della documentazione tecnica per l'accesso alle detrazioni fiscali vigenti.";
 const DEFAULT_TIMELINE =
@@ -239,6 +239,7 @@ export function PreventivoView({ onCountChange }: PreventivoViewProps) {
   const [timeline, setTimeline] = useState("");
   const [fornituraFee, setFornituraFee] = useState("");
   const [posaFee, setPosaFee] = useState("");
+  const [discountRate, setDiscountRate] = useState<number>(0);
   const [taxDeductionRate, setTaxDeductionRate] = useState(50);
   const [paymentTerms, setPaymentTerms] = useState("");
   const [notes, setNotes] = useState("");
@@ -278,6 +279,7 @@ export function PreventivoView({ onCountChange }: PreventivoViewProps) {
     setTimeline(DEFAULT_TIMELINE);
     setFornituraFee("1150.00");
     setPosaFee("350.00");
+    setDiscountRate(0);
     setTaxDeductionRate(50);
     setPaymentTerms(DEFAULT_PAYMENT);
     setNotes("• Opere murarie, ponteggi e tinteggiatura a carico del committente.\n• Rilievo misure esecutivo vincolante solo a falsotelai/intonaci finiti.\n• Offerta valida 30 giorni.");
@@ -304,6 +306,7 @@ export function PreventivoView({ onCountChange }: PreventivoViewProps) {
     setTimeline(item.timeline || DEFAULT_TIMELINE);
     setFornituraFee(item.setupFee || item.totalAmount || "0.00");
     setPosaFee(item.installationFee || item.monthlyFee || "0.00");
+    setDiscountRate(item.discountRate ? Number(item.discountRate) : 0);
     setTaxDeductionRate(item.taxDeductionRate ?? 50);
     setPaymentTerms(item.paymentTerms || DEFAULT_PAYMENT);
     setNotes(item.notes || "");
@@ -428,7 +431,12 @@ export function PreventivoView({ onCountChange }: PreventivoViewProps) {
 
   const fornituraNumeric = parseFloat(fornituraFee || "0") || 0;
   const posaNumeric = parseFloat(posaFee || "0") || 0;
-  const totaleCalcolato = fornituraNumeric + posaNumeric;
+  const lordoImponibile = fornituraNumeric + posaNumeric;
+  const scontoApplicato = Math.min(
+    lordoImponibile,
+    Math.max(0, (lordoImponibile * discountRate) / 100)
+  );
+  const totaleCalcolato = Math.max(0, lordoImponibile - scontoApplicato);
   const ivaStimata = totaleCalcolato * 0.1;
   const totaleConIva = totaleCalcolato + ivaStimata;
   const risparmioFiscale = (totaleConIva * taxDeductionRate) / 100;
@@ -452,6 +460,8 @@ export function PreventivoView({ onCountChange }: PreventivoViewProps) {
       setupFee: fornituraNumeric.toFixed(2),
       installationFee: posaNumeric.toFixed(2),
       monthlyFee: "0.00",
+      discountRate: Number(discountRate || 0).toFixed(2),
+      discountAmount: scontoApplicato.toFixed(2),
       taxDeductionRate: Number(taxDeductionRate) || 0,
       paymentTerms: paymentTerms.trim(),
       notes: notes.trim(),
@@ -1081,7 +1091,7 @@ export function PreventivoView({ onCountChange }: PreventivoViewProps) {
           </FormSection>
 
           <FormSection title="Prezzi e pagamento">
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
               <Field label="Fornitura (€)">
                 <input
                   type="number"
@@ -1103,6 +1113,21 @@ export function PreventivoView({ onCountChange }: PreventivoViewProps) {
                   className={`${inputCls} tabular-nums`}
                 />
               </Field>
+              <Field label="Sconto commerciale (%)">
+                <input
+                  type="number"
+                  step="0.5"
+                  min="0"
+                  max="100"
+                  value={discountRate === 0 ? "" : discountRate}
+                  placeholder="0%"
+                  onChange={(e) => {
+                    const val = parseFloat(e.target.value);
+                    setDiscountRate(isNaN(val) ? 0 : Math.min(100, Math.max(0, val)));
+                  }}
+                  className={`${inputCls} tabular-nums`}
+                />
+              </Field>
               <Field label="Detrazione fiscale">
                 <select
                   value={taxDeductionRate}
@@ -1117,8 +1142,20 @@ export function PreventivoView({ onCountChange }: PreventivoViewProps) {
             </div>
 
             <dl className="text-sm tabular-nums bg-neutral-50 rounded-md px-4 py-3 space-y-1">
+              {discountRate > 0 && (
+                <>
+                  <div className="flex justify-between text-neutral-500">
+                    <dt>Subtotale Lordo Imponibile</dt>
+                    <dd>{eur(lordoImponibile)}</dd>
+                  </div>
+                  <div className="flex justify-between text-emerald-600 font-medium">
+                    <dt>Sconto Commerciale ({discountRate}%)</dt>
+                    <dd>- {eur(scontoApplicato)}</dd>
+                  </div>
+                </>
+              )}
               <div className="flex justify-between text-neutral-600">
-                <dt>Totale Imponibile</dt>
+                <dt>Totale Imponibile Netto</dt>
                 <dd>{eur(totaleCalcolato)}</dd>
               </div>
               <div className="flex justify-between text-neutral-600">

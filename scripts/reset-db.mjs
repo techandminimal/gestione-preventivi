@@ -14,9 +14,9 @@ const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
 });
 
-const ADMIN_EMAIL = process.env.SEED_ADMIN_EMAIL || "admin@sgserramentiroma.it";
+const ADMIN_EMAIL = process.env.SEED_ADMIN_EMAIL || "admin@auraserramenti.it";
 const ADMIN_PASSWORD = process.env.SEED_ADMIN_PASSWORD || "AdminDemo2026!";
-const ADMIN_NAME = "Giovanni Sebastiani";
+const ADMIN_NAME = "Marco Valenti";
 
 async function resetAndSeed() {
   const client = await pool.connect();
@@ -250,7 +250,7 @@ async function resetAndSeed() {
          VALUES (
            $1, $2, $3, $4,
            $5, $6, $7, '0.00',
-           $8, $9, 'SG Serramenti S.n.c.', 'di Sebastiani Giovanni & C. · Infissi, Grate e Serramenti su Misura',
+           $8, $9, 'Aura Serramenti S.r.l.', 'Infissi ad Alta Efficienza, Grate e Sistemi di Sicurezza su Misura',
            $10, $11, $12, $13,
            $14::jsonb, $15, $16, $17, $17
          )`,

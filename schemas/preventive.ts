@@ -58,6 +58,16 @@ export const createpreventiveSchema = z.object({
     .regex(/^\d+(\.\d{1,2})?$/, { error: "Invalid monthly fee format" })
     .default("0.00")
     .optional(),
+  discountRate: z
+    .string()
+    .regex(/^\d+(\.\d{1,2})?$/, { error: "Invalid discount rate format" })
+    .default("0.00")
+    .optional(),
+  discountAmount: z
+    .string()
+    .regex(/^\d+(\.\d{1,2})?$/, { error: "Invalid discount amount format" })
+    .default("0.00")
+    .optional(),
   taxDeductionRate: z.number().int().min(0).max(100).default(50).optional(),
   paymentTerms: z.string().optional(),
   notes: z.string().optional(),

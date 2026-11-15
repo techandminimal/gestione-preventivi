@@ -19,15 +19,17 @@ apiClient.interceptors.response.use(
   (response) => response,
   (error: AxiosError<{ error?: string | unknown }>) => {
     const errorData = error.response?.data;
-    const serverMessage =
-      (errorData && typeof errorData === "object" && "error" in errorData
-        ? typeof errorData.error === "string"
+    let serverMessage;
+    if (errorData && typeof errorData === "object" && "error" in errorData) {
+      serverMessage =
+        typeof errorData.error === "string"
           ? errorData.error
-          : JSON.stringify(errorData.error)
-        : null) ||
-      error.message ||
-      "Si è verificato un errore di rete";
-
+          : JSON.stringify(errorData.error);
+    } else if (error.message) {
+      serverMessage = error.message;
+    } else {
+      serverMessage = "Si è verificato un errore di rete";
+    }
     const customError = new Error(serverMessage);
     // Conserva lo status code HTTP per eventuali controlli a monte
     (customError as Error & { status?: number }).status = error.response?.status;

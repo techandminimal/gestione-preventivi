@@ -1,14 +1,7 @@
 import apiClient from "@/lib/axios";
-import { Reminder } from "@/types/reminder";
+import { Reminder, ReminderFilters, ProcessFollowupsResult } from "@/types/reminder";
+export { type ReminderFilters } from "@/types/reminder";
 import { CreateReminderInput, UpdateReminderInput } from "@/schemas/reminder";
-import type { ProcessFollowupsResult } from "@/lib/followup";
-
-export interface ReminderFilters {
-  preventivoId?: number;
-  preventiveId?: number;
-  commercialId?: string;
-  status?: string;
-}
 
 export const reminderService = {
   async getAll(filters?: ReminderFilters): Promise<Reminder[]> {

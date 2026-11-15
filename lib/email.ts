@@ -1,6 +1,11 @@
 import nodemailer from "nodemailer";
 import type { Preventivo } from "@/types/preventive";
 import type { Customer } from "@/types/customer";
+import type {
+  BuildPreventivoEmailOptions,
+  EmailAttachment,
+  SendEmailOptions,
+} from "@/types/email";
 import {
   generateQuoteActionToken,
   getPublicBaseUrl,
@@ -45,13 +50,6 @@ function escapeHtml(value: string): string {
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&#39;");
-}
-
-export interface BuildPreventivoEmailOptions {
-  preventivo: Preventivo;
-  customer: Customer;
-  customMessage?: string;
-  emailType?: string;
 }
 
 export function buildPreventivoEmailHtml({
@@ -208,21 +206,6 @@ export function buildPreventivoEmailHtml({
       </body>
     </html>
   `;
-}
-
-export interface EmailAttachment {
-  filename: string;
-  content: Buffer;
-  contentType?: string;
-}
-
-export interface SendEmailOptions {
-  to: string;
-  toName?: string;
-  subject: string;
-  htmlContent: string;
-  fromOverride?: string;
-  attachments?: EmailAttachment[];
 }
 
 export async function sendEmail({

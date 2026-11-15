@@ -2,19 +2,9 @@ import { db } from "@/lib/db";
 import { customer, email, preventive, reminder } from "@/lib/db/schema";
 import { parseSender, sendPreventivoEmail } from "@/lib/email";
 import { and, eq, lte } from "drizzle-orm";
+import type { ProcessFollowupsResult } from "@/types/reminder";
 
-export interface ProcessFollowupsResult {
-  processed: number;
-  sent: number;
-  cancelled: number;
-  failed: number;
-  details: Array<{
-    preventiveId: number;
-    quoteNumber: string;
-    recipient: string;
-    status: "sent" | "cancelled" | "failed";
-  }>;
-}
+export type { ProcessFollowupsResult };
 
 let isProcessing = false;
 

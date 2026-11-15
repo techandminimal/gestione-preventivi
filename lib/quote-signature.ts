@@ -1,19 +1,8 @@
 import crypto from "node:crypto";
-import type { Preventivo } from "@/types/preventive";
+import type { Preventivo, SignatureCertificate } from "@/types/preventive";
 import type { Customer } from "@/types/customer";
 
-export interface SignatureCertificate {
-  decision: "accepted" | "rejected";
-  signerName?: string;
-  signerEmail?: string;
-  signatureDataUrl?: string;
-  signedAt: string;
-  signerIp?: string;
-  signerUserAgent?: string;
-  documentHash?: string;
-  otpVerified?: boolean;
-  rejectionReason?: string;
-}
+export type { SignatureCertificate };
 
 function getSecret(): string {
   return (

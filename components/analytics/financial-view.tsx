@@ -4,6 +4,7 @@ import React from "react";
 import { usePreventivi } from "@/hooks/queries/use-preventivi";
 import { QueryResult } from "@/components/query-state/query-result";
 import { StatCard } from "@/components/dashboard/stat-card";
+import type { MonthBucket } from "@/types/preventive";
 import {
   IconTrendingUp,
   IconCheckCircle,
@@ -58,17 +59,6 @@ export function FinancialView() {
   // -------------------------------------------------------------
   // Grouping by Month (Monthly Earnings Breakdown)
   // -------------------------------------------------------------
-  interface MonthBucket {
-    key: string;
-    monthName: string;
-    year: number;
-    totalQuotes: number;
-    acceptedQuotes: number;
-    fornituraRevenue: number;
-    posaRevenue: number;
-    totalVolume: number;
-  }
-
   const monthlyBucketsMap = new Map<string, MonthBucket>();
 
   preventivi.forEach((p) => {

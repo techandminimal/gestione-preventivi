@@ -1,11 +1,7 @@
 import apiClient from "@/lib/axios";
-import { Preventivo } from "@/types/preventive";
+import { Preventivo, PreventivoFilters } from "@/types/preventive";
+export { type PreventivoFilters } from "@/types/preventive";
 import { CreatePreventivoInput, UpdatePreventivoInput } from "@/schemas/preventive";
-
-export interface PreventivoFilters {
-  customerId?: number;
-  commercialId?: string;
-}
 
 export const preventivoService = {
   async getAll(filters?: PreventivoFilters): Promise<Preventivo[]> {

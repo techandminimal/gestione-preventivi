@@ -17,6 +17,43 @@ export type PreventiveWithRelations = Preventive & {
   reminders?: Reminder[];
 };
 
+export interface PreventivoFilters {
+  customerId?: number;
+  commercialId?: string;
+  status?: string;
+}
+
+export interface SignatureCertificate {
+  decision: "accepted" | "rejected";
+  signerName?: string;
+  signerEmail?: string;
+  signatureDataUrl?: string;
+  signedAt: string;
+  signerIp?: string;
+  signerUserAgent?: string;
+  documentHash?: string;
+  otpVerified?: boolean;
+  rejectionReason?: string;
+}
+
+export interface PublicQuoteResponse {
+  preventivo: Preventive;
+  customer: Customer | null;
+  documentHash: string;
+  signature: SignatureCertificate | null;
+}
+
+export interface MonthBucket {
+  key: string;
+  monthName: string;
+  year: number;
+  totalQuotes: number;
+  acceptedQuotes: number;
+  fornituraRevenue: number;
+  posaRevenue: number;
+  totalVolume: number;
+}
+
 // Aliases for compatibility
 export type Preventivo = Preventive;
 export type NewPreventivo = NewPreventive;

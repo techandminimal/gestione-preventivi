@@ -1,10 +1,6 @@
 import apiClient from "@/lib/axios";
-import { Service } from "@/types/service";
+import { Service, ServiceFilters } from "@/types/service";
 import { CreateServiceInput, UpdateServiceInput } from "@/schemas/service";
-
-export interface ServiceFilters {
-  preventivoId?: number;
-}
 
 export const serviceService = {
   async getAll(filters?: ServiceFilters): Promise<Service[]> {

@@ -1,11 +1,7 @@
 import apiClient from "@/lib/axios";
-import { Email } from "@/types/email";
+import { Email, EmailFilters } from "@/types/email";
+export { type EmailFilters } from "@/types/email";
 import { CreateEmailInput, UpdateEmailInput } from "@/schemas/email";
-
-export interface EmailFilters {
-  preventivoId?: number;
-  commercialId?: string;
-}
 
 export const emailService = {
   async getAll(filters?: EmailFilters): Promise<Email[]> {

@@ -12,3 +12,22 @@ export type ReminderWithRelations = Reminder & {
   email?: Email;
   commercial?: Commercial;
 };
+
+export interface ReminderFilters {
+  preventiveId?: number;
+  commercialId?: string;
+  status?: string;
+}
+
+export interface ProcessFollowupsResult {
+  processed: number;
+  sent: number;
+  cancelled: number;
+  failed: number;
+  details: Array<{
+    preventiveId: number;
+    quoteNumber: string;
+    recipient: string;
+    status: "sent" | "cancelled" | "failed";
+  }>;
+}

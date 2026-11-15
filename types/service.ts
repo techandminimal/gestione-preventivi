@@ -8,3 +8,7 @@ export type NewService = InferInsertModel<typeof service>;
 export type ServiceWithpreventive = Service & {
   preventive?: preventive;
 };
+
+export interface ServiceFilters {
+  preventiveId?: number;
+}

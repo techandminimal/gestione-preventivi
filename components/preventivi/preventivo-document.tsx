@@ -779,11 +779,6 @@ export function PreventivoDocument({
                   </div>
                   <div>IP Firmatario: {signatureCert.signerIp || "N/D"}</div>
                 </div>
-                {signatureCert.documentHash && (
-                  <div className="truncate text-neutral-500 pt-0.5">
-                    Impronta SHA-256 documento: {signatureCert.documentHash}
-                  </div>
-                )}
               </div>
             )}
           </footer>

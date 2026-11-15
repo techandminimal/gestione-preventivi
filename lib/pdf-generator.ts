@@ -633,13 +633,6 @@ export function generatePreventivoPdfBuffer(
       marginX + 3,
       y + 8
     );
-    if (signatureCert.documentHash) {
-      doc.text(
-        `SHA-256: ${signatureCert.documentHash}`,
-        marginX + 3,
-        y + 12
-      );
-    }
   } else {
     doc.text("FIRMA E DATA", marginX + contentWidth / 2 + 6, y);
   }

@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { eq } from "drizzle-orm";
 import { updateCustomerSchema } from "@/schemas/customer";
-import { customer } from "@/lib/db/schema";
+import { customer, preventive } from "@/lib/db/schema";
 import { z } from "zod";
 
 type RouteContext = {
@@ -39,7 +39,7 @@ export async function PUT(request: Request, { params }: RouteContext) {
         const customerId = Number(id);
 
         if (isNaN(customerId)) {
-            return NextResponse.json({ error: "Invalid customer ID" }, { status: 400 });
+            return NextResponse.json({ error: "ID cliente non valido" }, { status: 400 });
         }
 
         const body = await request.json();
@@ -52,15 +52,22 @@ export async function PUT(request: Request, { params }: RouteContext) {
             .returning();
 
         if (updatedCustomer.length === 0) {
-            return NextResponse.json({ error: "Customer not found" }, { status: 404 });
+            return NextResponse.json({ error: "Cliente non trovato" }, { status: 404 });
         }
 
         return NextResponse.json(updatedCustomer[0], { status: 200 });
-    } catch (error) {
+    } catch (error: any) {
         if (error instanceof z.ZodError) {
-            return NextResponse.json({ error: error.issues }, { status: 400 });
+            const firstIssue = error.issues[0]?.message || "Dati inseriti non validi";
+            return NextResponse.json({ error: firstIssue }, { status: 400 });
         }
-        return NextResponse.json({ error: "Failed to update customer" }, { status: 500 });
+        if (error?.code === "23505" || error?.message?.includes("customer_email_unique")) {
+            return NextResponse.json(
+                { error: "Un cliente con questo indirizzo email è già presente in archivio." },
+                { status: 409 }
+            );
+        }
+        return NextResponse.json({ error: "Impossibile aggiornare i dati del cliente." }, { status: 500 });
     }
 }
 
@@ -70,7 +77,22 @@ export async function DELETE(request: Request, { params }: RouteContext) {
         const customerId = Number(id);
 
         if (isNaN(customerId)) {
-            return NextResponse.json({ error: "Invalid customer ID" }, { status: 400 });
+            return NextResponse.json({ error: "ID cliente non valido" }, { status: 400 });
+        }
+
+        // Verifica se ci sono preventivi collegati a questo cliente
+        const associatedPreventives = await db
+            .select({ id: preventive.id, quoteNumber: preventive.quoteNumber })
+            .from(preventive)
+            .where(eq(preventive.customerId, customerId));
+
+        if (associatedPreventives.length > 0) {
+            return NextResponse.json(
+                {
+                    error: `Impossibile eliminare il cliente: sono presenti ${associatedPreventives.length} preventivi associati. Elimina prima i preventivi collegati.`
+                },
+                { status: 409 }
+            );
         }
 
         const deletedCustomer = await db
@@ -79,11 +101,15 @@ export async function DELETE(request: Request, { params }: RouteContext) {
             .returning();
 
         if (deletedCustomer.length === 0) {
-            return NextResponse.json({ error: "Customer not found" }, { status: 404 });
+            return NextResponse.json({ error: "Cliente non trovato" }, { status: 404 });
         }
 
-        return NextResponse.json({ message: "Customer deleted successfully" }, { status: 200 });
+        return NextResponse.json({ message: "Cliente eliminato con successo" }, { status: 200 });
     } catch (error) {
-        return NextResponse.json({ error: "Failed to delete customer" }, { status: 500 });
+        console.error("[DELETE /api/customer/[id]] Error:", error);
+        return NextResponse.json(
+            { error: "Errore durante l'eliminazione del cliente. Riprova più tardi." },
+            { status: 500 }
+        );
     }
 }

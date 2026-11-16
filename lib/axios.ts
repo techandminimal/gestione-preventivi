@@ -17,19 +17,28 @@ export const apiClient = axios.create({
 // Response interceptor per estrarre e normalizzare gli errori
 apiClient.interceptors.response.use(
   (response) => response,
-  (error: AxiosError<{ error?: string | unknown }>) => {
+  (error: AxiosError<{ error?: string | Array<{ message?: string; path?: string[] }> | unknown }>) => {
     const errorData = error.response?.data;
-    let serverMessage;
+    let serverMessage = "";
+
     if (errorData && typeof errorData === "object" && "error" in errorData) {
-      serverMessage =
-        typeof errorData.error === "string"
-          ? errorData.error
-          : JSON.stringify(errorData.error);
+      if (typeof errorData.error === "string") {
+        serverMessage = errorData.error;
+      } else if (Array.isArray(errorData.error)) {
+        // Se è un errore di validazione Zod con array di issue
+        serverMessage = errorData.error
+          .map((item) => (typeof item === "object" && item && "message" in item ? item.message : JSON.stringify(item)))
+          .filter(Boolean)
+          .join(", ");
+      } else {
+        serverMessage = JSON.stringify(errorData.error);
+      }
     } else if (error.message) {
       serverMessage = error.message;
     } else {
-      serverMessage = "Si è verificato un errore di rete";
+      serverMessage = "Si è verificato un errore di comunicazione con il server";
     }
+
     const customError = new Error(serverMessage);
     // Conserva lo status code HTTP per eventuali controlli a monte
     (customError as Error & { status?: number }).status = error.response?.status;

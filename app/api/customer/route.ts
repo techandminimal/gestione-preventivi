@@ -13,11 +13,19 @@ export async function POST(request: Request) {
         return NextResponse.json(newCustomer[0], { status: 201 });
     } catch (error: any) {
         if (error instanceof z.ZodError) {
-            return NextResponse.json({ error: error.issues }, { status: 400 });
+            const firstIssue = error.issues[0]?.message || "Dati inseriti non validi";
+            return NextResponse.json({ error: firstIssue }, { status: 400 });
+        }
+        // Gestione duplicato su email univoca (PostgreSQL error code 23505)
+        if (error?.code === "23505" || error?.message?.includes("customer_email_unique")) {
+            return NextResponse.json(
+                { error: "Un cliente con questo indirizzo email è già presente in archivio." },
+                { status: 409 }
+            );
         }
         console.error("POST /api/customer error:", error);
         return NextResponse.json(
-            { error: error?.message || "Failed to create customer" },
+            { error: "Impossibile salvare il cliente. Verifica i dati inseriti o riprova." },
             { status: 500 }
         );
     }

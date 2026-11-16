@@ -28,6 +28,7 @@ export function CustomerLedger({ onCountChange }: CustomerLedgerProps) {
     phone: string;
     vatNumber: string;
   }>({ name: "", email: "", phone: "", vatNumber: "" });
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   // Server state via TanStack Query
   const customersQuery = useCustomers();
@@ -233,6 +234,18 @@ export function CustomerLedger({ onCountChange }: CustomerLedgerProps) {
         </div>
 
         {/* Ledger Content */}
+        {errorMessage && (
+          <div className="p-3 bg-neutral-100 dark:bg-neutral-800 border border-neutral-900 dark:border-neutral-100 text-neutral-900 dark:text-neutral-100 text-xs font-mono flex items-center justify-between">
+            <span>[AVVISO]: {errorMessage}</span>
+            <button
+              type="button"
+              onClick={() => setErrorMessage(null)}
+              className="ml-4 underline hover:opacity-70"
+            >
+              [CHIUDI]
+            </button>
+          </div>
+        )}
         <QueryResult query={customersQuery}>
           {(customers) => {
             const filtered = customers.filter(
@@ -383,7 +396,16 @@ export function CustomerLedger({ onCountChange }: CustomerLedgerProps) {
                                   type="button"
                                   onClick={() => {
                                     if (confirm(`Eliminare la scheda "${customer.name}"?`)) {
-                                      deleteMutation.mutate(customer.id);
+                                      setErrorMessage(null);
+                                      deleteMutation.mutate(customer.id, {
+                                        onError: (err) => {
+                                          setErrorMessage(
+                                            err instanceof Error
+                                              ? err.message
+                                              : "Impossibile eliminare il cliente."
+                                          );
+                                        },
+                                      });
                                     }
                                   }}
                                   className="text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100 transition-colors"

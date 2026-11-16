@@ -21,6 +21,8 @@ import {
   IconRefresh,
   IconMail,
   IconClock,
+  IconAlertCircle,
+  IconX,
 } from "@/components/ui/icons";
 
 interface CustomerViewProps {
@@ -39,6 +41,8 @@ export function CustomerView({ onCountChange }: CustomerViewProps) {
   const [vatNumber, setVatNumber] = useState("");
   const [address, setAddress] = useState("");
   const [contactPerson, setContactPerson] = useState("");
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [formError, setFormError] = useState<string | null>(null);
 
   const customersQuery = useCustomers();
   const createMutation = useCreateCustomer();
@@ -59,6 +63,7 @@ export function CustomerView({ onCountChange }: CustomerViewProps) {
     setVatNumber("");
     setAddress("");
     setContactPerson("");
+    setFormError(null);
     setIsModalOpen(true);
   };
 
@@ -70,12 +75,14 @@ export function CustomerView({ onCountChange }: CustomerViewProps) {
     setVatNumber(c.vatNumber || "");
     setAddress(c.address || "");
     setContactPerson(c.contactPerson || "");
+    setFormError(null);
     setIsModalOpen(true);
   };
 
   const handleFormSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim() || !email.trim()) return;
+    setFormError(null);
 
     if (editingCustomer) {
       updateMutation.mutate(
@@ -92,6 +99,9 @@ export function CustomerView({ onCountChange }: CustomerViewProps) {
         },
         {
           onSuccess: () => setIsModalOpen(false),
+          onError: (err) => {
+            setFormError(err instanceof Error ? err.message : "Errore durante l'aggiornamento del cliente.");
+          },
         }
       );
     } else {
@@ -106,6 +116,9 @@ export function CustomerView({ onCountChange }: CustomerViewProps) {
         },
         {
           onSuccess: () => setIsModalOpen(false),
+          onError: (err) => {
+            setFormError(err instanceof Error ? err.message : "Errore durante la creazione del cliente.");
+          },
         }
       );
     }
@@ -124,6 +137,26 @@ export function CustomerView({ onCountChange }: CustomerViewProps) {
 
   return (
     <div className="space-y-6">
+      {/* Error Alert Banner */}
+      {errorMessage && (
+        <div className="flex items-start justify-between gap-3 p-4 bg-rose-50 border border-rose-200 text-rose-800 rounded-lg animate-in fade-in">
+          <div className="flex items-start gap-2.5">
+            <IconAlertCircle className="w-5 h-5 text-rose-600 shrink-0 mt-0.5" />
+            <div className="text-xs leading-relaxed font-medium">
+              {errorMessage}
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => setErrorMessage(null)}
+            className="text-rose-500 hover:text-rose-700 p-1 -mr-1 -mt-1 rounded transition-colors"
+            title="Chiudi avviso"
+          >
+            <IconX className="w-4 h-4" />
+          </button>
+        </div>
+      )}
+
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
@@ -307,7 +340,16 @@ export function CustomerView({ onCountChange }: CustomerViewProps) {
                                 type="button"
                                 onClick={() => {
                                   if (confirm(`Eliminare definitivamente l'anagrafica di "${customer.name}"?`)) {
-                                    deleteMutation.mutate(customer.id);
+                                    setErrorMessage(null);
+                                    deleteMutation.mutate(customer.id, {
+                                      onError: (error) => {
+                                        setErrorMessage(
+                                          error instanceof Error
+                                            ? error.message
+                                            : "Impossibile eliminare il cliente."
+                                        );
+                                      },
+                                    });
                                   }
                                 }}
                                 className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-md transition-colors"
@@ -336,6 +378,12 @@ export function CustomerView({ onCountChange }: CustomerViewProps) {
         subtitle="Inserisci i dettagli fiscali e i recapiti per l'emissione dei preventivi."
       >
         <form onSubmit={handleFormSubmit} className="space-y-4">
+          {formError && (
+            <div className="flex items-center gap-2 p-3 bg-rose-50 border border-rose-200 text-rose-800 text-xs rounded-lg">
+              <IconAlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
+              <span>{formError}</span>
+            </div>
+          )}
           <div>
             <label className="block text-xs font-semibold text-slate-700 mb-1">
               Ragione Sociale o Nome Completo *
@@ -371,9 +419,9 @@ export function CustomerView({ onCountChange }: CustomerViewProps) {
               </label>
               <input
                 type="text"
-                placeholder="IT01234567890"
+                placeholder="IT01234567890 o CF 16 caratteri"
                 value={vatNumber}
-                onChange={(e) => setVatNumber(e.target.value)}
+                onChange={(e) => setVatNumber(e.target.value.toUpperCase())}
                 className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-colors font-mono"
               />
             </div>
@@ -386,7 +434,11 @@ export function CustomerView({ onCountChange }: CustomerViewProps) {
                 type="tel"
                 placeholder="+39 02 9876543"
                 value={phone}
-                onChange={(e) => setPhone(e.target.value)}
+                onChange={(e) => {
+                  // Permette solo cifre, +, -, spazi, parentesi
+                  const val = e.target.value.replace(/[^0-9+\-\s()/]/g, "");
+                  setPhone(val);
+                }}
                 className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-colors"
               />
             </div>

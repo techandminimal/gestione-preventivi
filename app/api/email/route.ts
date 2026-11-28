@@ -4,6 +4,7 @@ import { createEmailSchema } from "@/schemas/email";
 import { customer, email, preventive, reminder } from "@/lib/db/schema";
 import { parseSender, sendPreventivoEmail } from "@/lib/email";
 import { scheduleAutoFollowupReminder } from "@/lib/followup";
+import { resolveCompanyName } from "@/lib/company-name";
 import { eq, and } from "drizzle-orm";
 import { z } from "zod";
 
@@ -32,12 +33,10 @@ export async function POST(request: Request) {
 
         const sender = parseSender(validatedData.mittente);
         const recipientEmail = (validatedData.destinatario || foundCustomer.email).trim();
-        const companyName =
-            foundPreventive.companyName &&
-            foundPreventive.companyName !== "Infissi & Design S.r.l." &&
-            foundPreventive.companyName !== "Rossi Serramenti & Design"
-                ? foundPreventive.companyName
-                : "SG Serramenti S.n.c.";
+        const companyName = resolveCompanyName(
+            foundPreventive.companyName,
+            "SG Serramenti S.n.c."
+        );
 
         const isFollowup = validatedData.emailType === "followup";
         const resolvedSubject =
@@ -158,7 +157,7 @@ export async function GET(request: Request) {
             : await db.select().from(email);
 
         return NextResponse.json(emails);
-    } catch (error) {
+    } catch {
         return NextResponse.json({ error: "Failed to fetch emails" }, { status: 500 });
     }
 }

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { PREVENTIVE_STATUSES } from "@/lib/preventive-workflow";
 
 export const moduleItemSchema = z.object({
   id: z.string().optional(),
@@ -34,11 +35,7 @@ export const createpreventiveSchema = z.object({
     .string()
     .trim()
     .min(1, { error: "Commercial ID is required" }),
-  status: z
-    .string()
-    .trim()
-    .max(30, { error: "Status is too long" })
-    .default("draft"),
+  status: z.enum(PREVENTIVE_STATUSES).default("draft"),
   totalAmount: z
     .string()
     .regex(/^\d+(\.\d{1,2})?$/, { error: "Invalid total amount format" })

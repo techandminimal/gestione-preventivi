@@ -8,9 +8,7 @@ import {
 } from "@/lib/quote-signature";
 import { eq } from "drizzle-orm";
 
-type RouteContext = {
-  params: Promise<{ id: string }>;
-};
+import type { RouteContext } from "@/types/api";
 
 export async function GET(request: Request, { params }: RouteContext) {
   try {

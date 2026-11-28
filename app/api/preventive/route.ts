@@ -9,12 +9,18 @@ import {
 } from "@/lib/followup";
 import { eq, and } from "drizzle-orm";
 import { z } from "zod";
+import { generatePreventiveQuoteNumber } from "@/lib/quote-number";
+import { resolveCompanyName } from "@/lib/company-name";
 
 export async function POST(request: Request) {
     try {
         const body = await request.json();
         const shouldSendEmail = body?.sendEmail !== false;
-        const validatedData = createpreventiveSchema.parse(body);
+        const quoteNumber = await generatePreventiveQuoteNumber();
+        const validatedData = createpreventiveSchema.parse({
+            ...body,
+            quoteNumber,
+        });
 
         const newpreventive = await db
             .insert(preventive)
@@ -32,12 +38,10 @@ export async function POST(request: Request) {
 
                 if (foundCustomer?.email) {
                     const sender = parseSender();
-                    const companyName =
-                        createdPreventive.companyName &&
-                        createdPreventive.companyName !== "Infissi & Design S.r.l." &&
-                        createdPreventive.companyName !== "Rossi Serramenti & Design"
-                            ? createdPreventive.companyName
-                            : "SG Serramenti S.n.c.";
+                    const companyName = resolveCompanyName(
+                        createdPreventive.companyName,
+                        "SG Serramenti S.n.c."
+                    );
                     const subject = `Preventivo ${createdPreventive.quoteNumber} — ${companyName}`;
 
                     const emailSent = await sendPreventivoEmail({
@@ -140,7 +144,7 @@ export async function GET(request: Request) {
             : await db.select().from(preventive);
 
         return NextResponse.json(preventivi);
-    } catch (error) {
+    } catch {
         return NextResponse.json({ error: "Failed to fetch preventivi" }, { status: 500 });
     }
 }

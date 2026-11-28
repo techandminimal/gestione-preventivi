@@ -4,11 +4,10 @@ import { db } from "@/lib/db";
 import { customer, preventive, verification } from "@/lib/db/schema";
 import { sendQuoteOtpEmail } from "@/lib/email";
 import { verifyQuoteActionToken } from "@/lib/quote-signature";
+import { resolveCompanyName } from "@/lib/company-name";
 import { eq } from "drizzle-orm";
 
-type RouteContext = {
-  params: Promise<{ id: string }>;
-};
+import type { RouteContext } from "@/types/api";
 
 function maskEmail(email: string): string {
   const [local, domain] = email.split("@");
@@ -71,12 +70,10 @@ export async function POST(request: Request, { params }: RouteContext) {
       expiresAt,
     });
 
-    const companyName =
-      foundPreventive.companyName &&
-      foundPreventive.companyName !== "Infissi & Design S.r.l." &&
-      foundPreventive.companyName !== "Rossi Serramenti & Design"
-        ? foundPreventive.companyName
-        : "SG Serramenti S.n.c.";
+    const companyName = resolveCompanyName(
+      foundPreventive.companyName,
+      "SG Serramenti S.n.c."
+    );
 
     const sent = await sendQuoteOtpEmail({
       to: foundCustomer.email,

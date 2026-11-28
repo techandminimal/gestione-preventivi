@@ -9,10 +9,9 @@ import {
 } from "@/hooks/queries/use-customers";
 import { QueryResult } from "@/components/query-state/query-result";
 import { Customer } from "@/types/customer";
-
-interface CustomerLedgerProps {
-  onCountChange?: (count: number) => void;
-}
+import { IconSearch } from "@/components/ui/icons";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import type { CustomerLedgerProps } from "@/types/components";
 
 export function CustomerLedger({ onCountChange }: CustomerLedgerProps) {
   // Client UI state
@@ -29,6 +28,7 @@ export function CustomerLedger({ onCountChange }: CustomerLedgerProps) {
     vatNumber: string;
   }>({ name: "", email: "", phone: "", vatNumber: "" });
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [deleteCandidate, setDeleteCandidate] = useState<Customer | null>(null);
 
   // Server state via TanStack Query
   const customersQuery = useCustomers();
@@ -97,7 +97,7 @@ export function CustomerLedger({ onCountChange }: CustomerLedgerProps) {
         <div className="lg:sticky lg:top-24 space-y-8">
           <div>
             <div className="text-[11px] font-mono uppercase tracking-widest text-neutral-400 dark:text-neutral-500 mb-1">
-              // SEZIONE 01
+              {"// SEZIONE 01"}
             </div>
             <h2 className="text-xl font-bold tracking-tight text-neutral-900 dark:text-neutral-100 uppercase">
               Registrazione Cliente
@@ -215,7 +215,7 @@ export function CustomerLedger({ onCountChange }: CustomerLedgerProps) {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-neutral-900 dark:border-neutral-100">
           <div>
             <div className="text-[11px] font-mono uppercase tracking-widest text-neutral-400 dark:text-neutral-500 mb-1">
-              // REGISTRO MASTER
+              {"// REGISTRO MASTER"}
             </div>
             <h1 className="text-xl font-bold tracking-tight text-neutral-900 dark:text-neutral-100 uppercase">
               Indice Anagrafiche
@@ -223,13 +223,16 @@ export function CustomerLedger({ onCountChange }: CustomerLedgerProps) {
           </div>
 
           <div className="flex items-center gap-3 font-mono text-xs">
+            <div className="relative">
+              <IconSearch className="absolute left-2 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-500 pointer-events-none" />
             <input
               type="search"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="FILTRA INDICE..."
-              className="bg-transparent border-b border-neutral-400 dark:border-neutral-600 px-2 py-1 uppercase text-neutral-900 dark:text-neutral-100 placeholder:text-neutral-400 focus:border-neutral-900 dark:focus:border-neutral-100 focus:outline-none"
+              className="bg-white border border-slate-300 rounded-md pl-7 pr-2 py-1 uppercase text-slate-900 placeholder:text-slate-500 focus:border-[#4f8a68] focus:outline-none"
             />
+            </div>
           </div>
         </div>
 
@@ -394,20 +397,7 @@ export function CustomerLedger({ onCountChange }: CustomerLedgerProps) {
                                 </button>
                                 <button
                                   type="button"
-                                  onClick={() => {
-                                    if (confirm(`Eliminare la scheda "${customer.name}"?`)) {
-                                      setErrorMessage(null);
-                                      deleteMutation.mutate(customer.id, {
-                                        onError: (err) => {
-                                          setErrorMessage(
-                                            err instanceof Error
-                                              ? err.message
-                                              : "Impossibile eliminare il cliente."
-                                          );
-                                        },
-                                      });
-                                    }
-                                  }}
+                                  onClick={() => setDeleteCandidate(customer)}
                                   className="text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100 transition-colors"
                                 >
                                   [ELIMINA]
@@ -425,6 +415,33 @@ export function CustomerLedger({ onCountChange }: CustomerLedgerProps) {
           }}
         </QueryResult>
       </section>
+      <ConfirmDialog
+        isOpen={deleteCandidate !== null}
+        title="Elimina cliente"
+        description={
+          deleteCandidate
+            ? `Vuoi eliminare la scheda "${deleteCandidate.name}"?`
+            : ""
+        }
+        confirmLabel="Elimina"
+        loading={deleteMutation.isPending}
+        onCancel={() => setDeleteCandidate(null)}
+        onConfirm={() => {
+          if (!deleteCandidate) return;
+          setErrorMessage(null);
+          deleteMutation.mutate(deleteCandidate.id, {
+            onSuccess: () => setDeleteCandidate(null),
+            onError: (err) => {
+              setErrorMessage(
+                err instanceof Error
+                  ? err.message
+                  : "Impossibile eliminare il cliente."
+              );
+              setDeleteCandidate(null);
+            },
+          });
+        }}
+      />
     </div>
   );
 }

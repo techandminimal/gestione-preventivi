@@ -1,12 +1,5 @@
 import React from "react";
-
-interface StatCardProps {
-  title: string;
-  value: string | number;
-  subtitle?: string;
-  icon: React.ReactNode;
-  iconBgColor?: string;
-}
+import type { StatCardProps } from "@/types/components";
 
 export function StatCard({
   title,
@@ -16,7 +9,9 @@ export function StatCard({
   iconBgColor = "bg-blue-50 text-blue-600",
 }: StatCardProps) {
   return (
-    <div className="bg-white rounded-lg border border-[#e5e5e0] p-5 transition-colors hover:border-[#c9cec7]">
+    <div
+      className="surface-card p-5"
+    >
       <div className="flex items-center justify-between">
         <div>
           <p className="text-xs font-medium text-slate-500 uppercase tracking-wider">

@@ -1,18 +1,9 @@
 "use client";
 
 import React from "react";
-import { UseQueryResult } from "@tanstack/react-query";
 import { IconAlertCircle, IconRefresh } from "@/components/ui/icons";
 
-interface QueryResultProps<TData, TError = Error> {
-  query: UseQueryResult<TData, TError>;
-  loadingFallback?: React.ReactNode;
-  errorFallback?: (error: TError, refetch: () => void) => React.ReactNode;
-  emptyFallback?: React.ReactNode;
-  showBackgroundFetching?: boolean;
-  isEmpty?: (data: TData) => boolean;
-  children: (data: TData) => React.ReactNode;
-}
+import type { QueryResultProps } from "@/types/components";
 
 export function QueryResult<TData, TError = Error>({
   query,
@@ -46,7 +37,7 @@ export function QueryResult<TData, TError = Error>({
     }
 
     return (
-      <div className="m-4 p-5 rounded-xl border border-rose-200 bg-rose-50/70 text-rose-900 flex items-start justify-between gap-4">
+      <div className="query-error-state m-4 p-5 rounded-xl border border-rose-200 bg-white/90 text-rose-800 flex items-start justify-between gap-4">
         <div className="flex items-start gap-3">
           <IconAlertCircle className="w-5 h-5 text-rose-600 shrink-0 mt-0.5" />
           <div>

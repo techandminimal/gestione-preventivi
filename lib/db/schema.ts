@@ -129,7 +129,7 @@ export const preventive = pgTable(
     taxDeductionRate: integer("tax_deduction_rate").default(50),
     paymentTerms: text("payment_terms"),
     notes: text("notes"),
-    companyName: text("company_name").default("Infissi & Design S.r.l."),
+    companyName: text("company_name").default("SG Serramenti S.n.c."),
     companyClaim: text("company_claim").default("Fornitura & Posa Certificata Serramenti ad Alta Efficienza"),
     recipientAddress: text("recipient_address"),
     recipientContact: text("recipient_contact"),

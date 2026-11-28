@@ -19,7 +19,7 @@ export function DashboardView() {
   const preventivoCount = preventiviQuery.data?.length ?? 0;
 
   return (
-    <div className="min-h-screen bg-[#f7f7f5] flex flex-col lg:flex-row font-sans text-[#20211f]">
+    <div className="app-shell min-h-screen flex flex-col lg:flex-row">
       <AppSidebar
         activeTab={activeTab}
         onTabChange={setActiveTab}
@@ -28,7 +28,7 @@ export function DashboardView() {
       />
 
       {/* Main Content Area */}
-      <main className="flex-1 p-3 sm:p-8 lg:px-12 lg:py-10 max-w-[1480px] mx-auto w-full">
+      <main className="app-main flex-1">
         {activeTab === "clienti" && <CustomerView />}
         {activeTab === "preventivi" && <PreventivoView />}
         {activeTab === "analytics" && <FinancialView />}

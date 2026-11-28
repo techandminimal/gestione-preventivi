@@ -1,7 +1,6 @@
 import "dotenv/config";
 import crypto from "node:crypto";
 import pg from "pg";
-import { hashPassword } from "better-auth/crypto";
 
 const { Pool } = pg;
 
@@ -10,12 +9,27 @@ if (!process.env.DATABASE_URL) {
   process.exit(1);
 }
 
+if (process.env.NODE_ENV === "production" || process.env.SEED_ENABLE !== "true") {
+  console.error("Errore: reset disabilitato. Imposta SEED_ENABLE=true solo in un ambiente di sviluppo esplicito.");
+  process.exit(1);
+}
+
+if (!process.env.SEED_ADMIN_PASSWORD) {
+  console.error("Errore: configura SEED_ADMIN_PASSWORD prima di eseguire il reset.");
+  process.exit(1);
+}
+
+if (!process.env.SEED_ADMIN_EMAIL) {
+  console.error("Errore: configura SEED_ADMIN_EMAIL prima di eseguire il reset.");
+  process.exit(1);
+}
+
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
 });
 
-const ADMIN_EMAIL = process.env.SEED_ADMIN_EMAIL || "admin@auraserramenti.it";
-const ADMIN_PASSWORD = process.env.SEED_ADMIN_PASSWORD || "AdminDemo2026!";
+const ADMIN_EMAIL = process.env.SEED_ADMIN_EMAIL;
+const ADMIN_PASSWORD = process.env.SEED_ADMIN_PASSWORD;
 const ADMIN_NAME = "Marco Valenti";
 
 async function resetAndSeed() {
@@ -124,36 +138,7 @@ async function resetAndSeed() {
         recipientContact: "Sig. Marco Rossi",
         objective: "Sostituzione integrale serramenti ad alta efficienza termoacustica",
         timeline: "Rilievo misure esecutivo (settimana 1)\nProduzione in stabilimento (3 settimane)\nPosa qualificata UNI 11673 e smaltimento vecchi infissi",
-        modules: [
-          {
-            code: "V01",
-            category: "infisso",
-            name: "Finestra 2 Ante PVC 76mm",
-            dimensions: "1200 x 1400 mm",
-            openingType: "Battente + Anta ribalta",
-            materialProfile: "PVC 76 mm 5 camere Classe A",
-            glassType: "4/16/4 B.E. + Gas Argon",
-            finishColor: "Bianco Satinato",
-            description: "Finestra isolante a risparmio energetico",
-            practicalBenefit: "Uw 1.1 W/m²K, taglio termico e acustico",
-            quantity: 2,
-            unitPrice: 1400.0,
-          },
-          {
-            code: "V02",
-            category: "infisso",
-            name: "Portafinestra 2 Ante PVC 76mm",
-            dimensions: "1400 x 2200 mm",
-            openingType: "Battente con soglia ribassata 20mm",
-            materialProfile: "PVC 76 mm 5 camere Classe A",
-            glassType: "33.1/14/33.1 B.E. Antinfortunio",
-            finishColor: "Bianco Satinato",
-            description: "Portafinestra zona giorno",
-            practicalBenefit: "Soglia calpestabile a norma barriere architettoniche",
-            quantity: 1,
-            unitPrice: 2100.0,
-          },
-        ],
+        modules: [],
         followupDays: 3,
         autoFollowup: true,
       },
@@ -171,35 +156,7 @@ async function resetAndSeed() {
         recipientContact: "Arch. Elena Bianchi",
         objective: "Fornitura e posa serramenti profilo minimale per studio professionale",
         timeline: "Rilievo esecutivo\nProduzione 4 settimane\nPosa certificata",
-        modules: [
-          {
-            code: "V01",
-            category: "infisso",
-            name: "Scorrevole Parallelo PVC",
-            dimensions: "2400 x 2300 mm",
-            openingType: "Scorrevole alzante/parallelo",
-            materialProfile: "PVC 76 mm rinforzo in acciaio zincato",
-            glassType: "Doppia camera selettivo 4S",
-            finishColor: "Grigio Antracite RAL 7016",
-            description: "Vetrata panoramica sala riunioni",
-            practicalBenefit: "Luminosità massima e totale tenuta all'aria",
-            quantity: 1,
-            unitPrice: 3800.0,
-          },
-          {
-            code: "V02",
-            category: "sicurezza",
-            name: "Grata di Sicurezza RC3",
-            dimensions: "1200 x 1400 mm",
-            openingType: "Snodo e serratura a cilindro europeo",
-            materialProfile: "Acciaio zincato a caldo e verniciato",
-            finishColor: "Grigio Antracite RAL 7016",
-            description: "Protezione antintrusione classe 3",
-            practicalBenefit: "Massima sicurezza passiva certificata",
-            quantity: 2,
-            unitPrice: 1200.0,
-          },
-        ],
+        modules: [],
         followupDays: 3,
         autoFollowup: true,
       },
@@ -217,22 +174,7 @@ async function resetAndSeed() {
         recipientContact: "Amm. Rag. Paolo Ferrari",
         objective: "Sostituzione portoncino d'ingresso condominiale e specchiature fisse",
         timeline: "Conferma ordine -> Consegna 20 gg",
-        modules: [
-          {
-            code: "V01",
-            category: "infisso",
-            name: "Portone Alluminio a Taglio Termico",
-            dimensions: "1300 x 2400 mm",
-            openingType: "Battente con maniglione antipanico",
-            materialProfile: "Alluminio a taglio termico 75mm",
-            glassType: "Vetro stratificato antivandalismo",
-            finishColor: "Verde Muschio RAL 6005",
-            description: "Ingresso principale scala A",
-            practicalBenefit: "Chiusura automatica elettroassistita",
-            quantity: 1,
-            unitPrice: 3200.0,
-          },
-        ],
+        modules: [],
         followupDays: 0,
         autoFollowup: true,
       },

@@ -10,12 +10,27 @@ if (!process.env.DATABASE_URL) {
   process.exit(1);
 }
 
+if (process.env.NODE_ENV === "production" || process.env.SEED_ENABLE !== "true") {
+  console.error("Errore: seed disabilitato. Imposta SEED_ENABLE=true solo in un ambiente di sviluppo esplicito.");
+  process.exit(1);
+}
+
+if (!process.env.SEED_ADMIN_PASSWORD) {
+  console.error("Errore: configura SEED_ADMIN_PASSWORD prima di eseguire il seed.");
+  process.exit(1);
+}
+
+if (!process.env.SEED_ADMIN_EMAIL) {
+  console.error("Errore: configura SEED_ADMIN_EMAIL prima di eseguire il seed.");
+  process.exit(1);
+}
+
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
 });
 
-const ADMIN_EMAIL = process.env.SEED_ADMIN_EMAIL || "admin@auraserramenti.it";
-const ADMIN_PASSWORD = process.env.SEED_ADMIN_PASSWORD || "AdminDemo2026!";
+const ADMIN_EMAIL = process.env.SEED_ADMIN_EMAIL;
+const ADMIN_PASSWORD = process.env.SEED_ADMIN_PASSWORD;
 const ADMIN_NAME = "Marco Valenti";
 
 const DEMO_CUSTOMERS = [
@@ -71,83 +86,7 @@ function buildPreventivi(customerIdsByEmail, adminId) {
       customerId: customerIdsByEmail.get("marco.rossi@esempio.it"),
       commercialId: adminId,
       status: "accepted",
-      modules: [
-        {
-          code: "V01",
-          category: "infisso",
-          name: "Zona Giorno — Finestra 2 Ante",
-          dimensions: "120 × 140 cm",
-          openingType: "Battente + Anta-ribalta",
-          materialProfile: "PVC 76 mm 5 camere Classe A",
-          glassType: "Doppio vetro 4/16/4 B.E. + Argon, canalina warm-edge",
-          finishColor: "Bianco Satinato",
-          accessories: "Maniglia Hoppe Secustik, microventilazione, controtelaio termico",
-          description: "Infisso ad alta tenuta termoacustica.",
-          practicalBenefit: "Uw 1,1 W/m²K · Isolamento acustico 38 dB",
-          quantity: 2,
-          unitPrice: 1150,
-        },
-        {
-          code: "V01.A",
-          category: "complemento",
-          parentCode: "V01",
-          name: "Zanzariera Plissettata Laterale",
-          dimensions: "120 × 140 cm",
-          openingType: "Scorrimento laterale frizionato",
-          materialProfile: "Alluminio estruso guida bassa 4 mm",
-          finishColor: "Bianco RAL 9010",
-          accessories: "Rete plissettata nera ad alta visibilità",
-          description: "Complemento abbinato al vano V01.",
-          practicalBenefit: "Ingombro ridotto · Facile pulizia",
-          quantity: 2,
-          unitPrice: 180,
-        },
-        {
-          code: "V02",
-          category: "infisso",
-          name: "Zona Notte — Portafinestra 2 Ante",
-          dimensions: "140 × 230 cm",
-          openingType: "Battente + Anta-ribalta",
-          materialProfile: "PVC 76 mm 5 camere, soglia ribassata H 20 mm",
-          glassType: "Stratificato di sicurezza 33.1/14/33.1 B.E. + Argon",
-          finishColor: "Bianco Satinato",
-          accessories: "Soglia a taglio termico antinciampo, maniglia con chiave",
-          description: "Portafinestra di sicurezza senza barriere architettoniche.",
-          practicalBenefit: "Vetro antinfortunio · Zero spifferi",
-          quantity: 1,
-          unitPrice: 1790,
-        },
-        {
-          code: "V02.A",
-          category: "sicurezza",
-          parentCode: "V02",
-          name: "Avvolgibile Coibentato Motorizzato",
-          dimensions: "140 × 230 cm",
-          openingType: "Motorizzato con radiocomando",
-          materialProfile: "Alluminio alta densità coibentato",
-          finishColor: "Grigio Chiaro",
-          accessories: "Motore tubolare 40 Nm, telecomando, catenaccioli",
-          description: "Sistema oscurante abbinato al vano V02.",
-          practicalBenefit: "Schermatura solare · Comfort automatizzato",
-          quantity: 1,
-          unitPrice: 650,
-        },
-        {
-          code: "V03",
-          category: "infisso",
-          name: "Studio — Portafinestra 1 Anta",
-          dimensions: "80 × 220 cm",
-          openingType: "Battente + Anta-ribalta",
-          materialProfile: "PVC 76 mm 5 camere Classe A",
-          glassType: "Doppio vetro 4/16/4 B.E. + Argon",
-          finishColor: "Bianco Satinato",
-          accessories: "Maniglia con chiave di sicurezza, soglia ribassata",
-          description: "Portafinestra a singola anta ad alta luminosità.",
-          practicalBenefit: "Tenuta aria/acqua certificata · Massima luminosità",
-          quantity: 1,
-          unitPrice: 700,
-        },
-      ],
+      modules: [],
       taxDeductionRate: 50,
       objective:
         "Sostituzione completa dei serramenti esistenti con nuovi infissi in PVC ad alta efficienza termoacustica, installazione avvolgibili motorizzati, zanzariere plissettate e smaltimento vecchi telai.",
@@ -180,24 +119,7 @@ function buildPreventivi(customerIdsByEmail, adminId) {
         "30% all'ordine, 40% all'inizio posa, 30% al collaudo e consegna certificazioni.",
       recipientAddress: "Via Ugo Ojetti, 94 - 00137 Roma (RM)",
       recipientContact: "C.A. Dott.ssa Giulia Conti",
-      modules: [
-        {
-          name: "Salone — Scorrevole Alzante Alluminio Taglio Termico (260 × 230 cm)",
-          description:
-            "Profilo in alluminio a taglio termico bicolore (Noce esterno / Bianco interno), vetrocamera doppio stratificato 44.1/16/33.1 B.E. con Argon.",
-          practicalBenefit: "Massima luce naturale · Scorrimento leggero fino a 300 kg",
-          quantity: 1,
-          unitPrice: 4300,
-        },
-        {
-          name: "Grate di Sicurezza Apribili con Snodo (120 × 140 cm)",
-          description:
-            "Acciaio zincato e verniciato a forno micaceo, serratura a triplice espansione con cilindro europeo antitrapano (Classe RC3).",
-          practicalBenefit: "Protezione antintrusione certificata · Apertura totale verso esterno",
-          quantity: 4,
-          unitPrice: 1150,
-        },
-      ],
+      modules: [],
       createdAt: daysAgo(7),
       sentAt: daysAgo(6),
     },
@@ -217,24 +139,7 @@ function buildPreventivi(customerIdsByEmail, adminId) {
       paymentTerms: "30% acconto, 70% bonifico 30 gg d.f.f.m.",
       recipientAddress: "Via Nomentana, 185 - 00161 Roma (RM)",
       recipientContact: "C.A. Arch. Elena Bianchi",
-      modules: [
-        {
-          name: "Finestra Alluminio Taglio Termico Acustica (140 × 160 cm)",
-          description:
-            "Profilo minimale grigio antracite RAL 7016, vetro stratificato acustico 55.2/16/44.1 B.E. per fronte strada ad alta percorrenza.",
-          practicalBenefit: "Abbattimento acustico Rw 44 dB · Comfort lavorativo",
-          quantity: 6,
-          unitPrice: 1650,
-        },
-        {
-          name: "Porta Ingresso Blindata Vetrata Antipanico",
-          description:
-            "Telaio in acciaio zincato coibentato, vetro antisfondamento P4A e maniglione antipanico certificato EN 1125.",
-          practicalBenefit: "Sicurezza normativa uffici · Eleganza estetica",
-          quantity: 1,
-          unitPrice: 2500,
-        },
-      ],
+      modules: [],
       createdAt: daysAgo(12),
       sentAt: daysAgo(11),
     },
@@ -254,24 +159,7 @@ function buildPreventivi(customerIdsByEmail, adminId) {
       paymentTerms: "40% alla delibera e ordine, 60% a collaudo avvenuto.",
       recipientAddress: "Via dei Castani, 48 - 00172 Roma (RM)",
       recipientContact: "C.A. Amm. Rag. Paolo Ferrari",
-      modules: [
-        {
-          name: "Portone Condominiale 2 Ante Alluminio (180 × 250 cm)",
-          description:
-            "Profilo rinforzato ad alto traffico, vetro stratificato antisfondamento, elettroserratura di sicurezza e chiudiporta idraulico aereo.",
-          practicalBenefit: "Lunga durata ad uso intensivo · Bassa manutenzione",
-          quantity: 1,
-          unitPrice: 3400,
-        },
-        {
-          name: "Casellario Postale Condominiale 16 Posti",
-          description:
-            "Struttura in lamiera d'alluminio verniciata in tinta con portone, sportelli con serratura indipendente e targhette portanome.",
-          practicalBenefit: "Integrazione estetica perfetta · Resistente alle intemperie",
-          quantity: 1,
-          unitPrice: 800,
-        },
-      ],
+      modules: [],
       createdAt: daysAgo(4),
       sentAt: daysAgo(3),
     },
@@ -291,16 +179,7 @@ function buildPreventivi(customerIdsByEmail, adminId) {
       paymentTerms: "50% alla conferma d'ordine, 50% a fine posa.",
       recipientAddress: "Via Prenestina, 310 - 00177 Roma (RM)",
       recipientContact: "C.A. Sig. Lorenzo Moretti",
-      modules: [
-        {
-          name: "Vetrata Pieghevole a Libro 4 Ante (300 × 240 cm)",
-          description:
-            "Alluminio nero opaco RAL 9005, guida inferiore ribassata calpestabile e vetri temperati di sicurezza.",
-          practicalBenefit: "Apertura totale del fronte locale · Massima flessibilità",
-          quantity: 1,
-          unitPrice: 3600,
-        },
-      ],
+      modules: [],
       createdAt: daysAgo(1),
       sentAt: null,
     },
@@ -320,16 +199,7 @@ function buildPreventivi(customerIdsByEmail, adminId) {
       paymentTerms: "30% acconto, 70% a saldo.",
       recipientAddress: "Via Tiburtina, 412 - 00159 Roma (RM)",
       recipientContact: "C.A. Sig. Marco Rossi",
-      modules: [
-        {
-          name: "Persiana Blindata 2 Ante Orizzontali (120 × 140 cm)",
-          description:
-            "Acciaio zincato spessore 20/10, rostri antistrappo, serratura a 3 punti di chiusura e lamelle fisse ovali.",
-          practicalBenefit: "Sicurezza passiva certificata · Zero manutenzione",
-          quantity: 2,
-          unitPrice: 1050,
-        },
-      ],
+      modules: [],
       createdAt: daysAgo(25),
       sentAt: daysAgo(24),
     },

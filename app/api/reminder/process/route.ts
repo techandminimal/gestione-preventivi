@@ -1,25 +1,13 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { headers } from "next/headers";
-import { auth } from "@/lib/auth";
 import { processDueFollowups } from "@/lib/followup";
+import { isAuthorizedCronRequest } from "@/lib/cron-auth";
 
 async function isAuthorizedCronOrUser(request: NextRequest): Promise<boolean> {
-    const cronSecret = process.env.CRON_SECRET?.trim();
-    const authHeader = request.headers.get("authorization");
-
-    // 1. Se è configurato CRON_SECRET, accetta la chiamata da Vercel Cron / scheduler esterno
-    if (cronSecret && authHeader === `Bearer ${cronSecret}`) {
-        return true;
-    }
-
-    // 2. Se non è impostato CRON_SECRET ma arriva l'header di Vercel Cron in produzione
-    if (!cronSecret && request.headers.get("x-vercel-cron") === "1") {
-        return true;
-    }
-
-    // 3. Altrimenti richiede una sessione utente autenticata
-    const session = await auth.api.getSession({ headers: await headers() });
-    return Boolean(session);
+    return isAuthorizedCronRequest({
+        authorization: request.headers.get("authorization"),
+        cronSecret: process.env.CRON_SECRET,
+        nodeEnv: process.env.NODE_ENV,
+    });
 }
 
 export async function GET(request: NextRequest) {

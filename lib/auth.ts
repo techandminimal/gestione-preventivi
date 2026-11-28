@@ -6,19 +6,13 @@ import * as schema from "@/lib/db/schema";
 
 export const auth = betterAuth({
   baseURL: process.env.BETTER_AUTH_URL || "http://localhost:3000",
-  trustedOrigins: (request?: Request) => {
+  trustedOrigins: () => {
     const origins = [
       "http://localhost:3000",
-      "https://gestione-preventivi-gilt.vercel.app",
       process.env.BETTER_AUTH_URL,
+      process.env.NEXT_PUBLIC_BETTER_AUTH_URL,
+      process.env.NEXT_PUBLIC_APP_URL,
     ];
-
-    if (request) {
-      const origin = request.headers.get("origin");
-      if (origin && /^https:\/\/gestione-preventivi.*\.vercel\.app$/.test(origin)) {
-        origins.push(origin);
-      }
-    }
 
     return origins.filter(Boolean) as string[];
   },

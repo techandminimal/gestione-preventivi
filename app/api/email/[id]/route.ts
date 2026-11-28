@@ -4,10 +4,7 @@ import { eq } from "drizzle-orm";
 import { updateEmailSchema } from "@/schemas/email";
 import { email } from "@/lib/db/schema";
 import { z } from "zod";
-
-type RouteContext = {
-    params: Promise<{ id: string }>;
-};
+import type { RouteContext } from "@/types/api";
 
 export async function GET(request: Request, { params }: RouteContext) {
     try {
@@ -28,7 +25,7 @@ export async function GET(request: Request, { params }: RouteContext) {
         }
 
         return NextResponse.json(foundEmail[0], { status: 200 });
-    } catch (error) {
+    } catch {
         return NextResponse.json({ error: "Failed to fetch email" }, { status: 500 });
     }
 }
@@ -83,7 +80,7 @@ export async function DELETE(request: Request, { params }: RouteContext) {
         }
 
         return NextResponse.json({ message: "Email deleted successfully" }, { status: 200 });
-    } catch (error) {
+    } catch {
         return NextResponse.json({ error: "Failed to delete email" }, { status: 500 });
     }
 }

@@ -4,10 +4,7 @@ import { eq } from "drizzle-orm";
 import { updateCommercialSchema } from "@/schemas/commercial";
 import { user } from "@/lib/db/schema";
 import { z } from "zod";
-
-type RouteContext = {
-    params: Promise<{ id: string }>;
-};
+import type { RouteContext } from "@/types/api";
 
 export async function GET(request: Request, { params }: RouteContext) {
     try {
@@ -27,7 +24,7 @@ export async function GET(request: Request, { params }: RouteContext) {
         }
 
         return NextResponse.json(foundCommercial[0], { status: 200 });
-    } catch (error) {
+    } catch {
         return NextResponse.json({ error: "Failed to fetch commercial" }, { status: 500 });
     }
 }
@@ -80,7 +77,7 @@ export async function DELETE(request: Request, { params }: RouteContext) {
         }
 
         return NextResponse.json({ message: "Commercial deleted successfully" }, { status: 200 });
-    } catch (error) {
+    } catch {
         return NextResponse.json({ error: "Failed to delete commercial" }, { status: 500 });
     }
 }

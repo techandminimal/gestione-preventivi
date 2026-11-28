@@ -5,8 +5,8 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { signIn } from "@/lib/auth-client";
 
 const inputClass =
-  "w-full rounded-md border border-[#dedfd9] bg-white px-3 py-2.5 text-sm text-[#20211f] outline-none transition focus:border-[#789184] focus:ring-2 focus:ring-[#355b4c]/10";
-const labelClass = "text-xs font-medium text-[#565952]";
+  "ui-input";
+const labelClass = "text-xs font-semibold text-slate-700";
 
 function LoginForm() {
   const router = useRouter();
@@ -35,11 +35,12 @@ function LoginForm() {
       const target = next && next.startsWith("/") && !next.startsWith("//") ? next : "/";
       router.replace(target);
       router.refresh();
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error("Login error:", err);
       setError(
-        err?.message ||
-          "Errore di connessione durante l'accesso. Verifica che il server sia attivo e riprova."
+        err instanceof Error
+          ? err.message
+          : "Errore di connessione durante l'accesso. Verifica che il server sia attivo e riprova."
       );
       setLoading(false);
     }
@@ -83,7 +84,7 @@ function LoginForm() {
       <button
         type="submit"
         disabled={loading}
-        className="w-full rounded-md bg-[#355b4c] px-3 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#294b3e] disabled:opacity-60 cursor-pointer"
+        className="ui-button-primary w-full"
       >
         {loading ? "Accesso in corso..." : "Accedi"}
       </button>
@@ -93,14 +94,21 @@ function LoginForm() {
 
 export default function LoginPage() {
   return (
-    <main className="flex min-h-screen items-center justify-center bg-[#f7f7f5] px-4">
-      <div className="w-full max-w-sm rounded-lg border border-[#e5e5e0] bg-white p-7 sm:p-8">
+    <main className="min-h-screen bg-[#202c29] flex items-center justify-center px-4 py-10 relative overflow-hidden">
+      <div aria-hidden="true" className="absolute inset-0 opacity-[.08]" style={{ backgroundImage: "linear-gradient(rgba(255,255,255,.18) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.18) 1px, transparent 1px)", backgroundSize: "64px 64px" }} />
+      <div className="relative w-full max-w-[420px] border border-[#d9d8cf] bg-[#fffefa] p-8 sm:p-10 shadow-2xl">
+        <div className="mb-9 flex items-center gap-3">
+          <div className="h-10 w-10 border border-[#b89b68]/50 bg-[#29463d] text-[#d0b989] flex items-center justify-center font-semibold tracking-tight">
+            T<span className="text-white">&amp;</span>M
+          </div>
+          <div className="text-[10px] uppercase tracking-[.16em] text-[#777d75]">Studio digitale</div>
+        </div>
         <div className="mb-6 space-y-1">
-          <h1 className="text-base font-semibold tracking-tight text-[#20211f]">
-            Sistema Gestione Preventivi
+          <h1 className="text-xl font-semibold tracking-tight text-[#202c29]">
+            Bentornato
           </h1>
-          <p className="text-sm text-[#74766f]">
-            Accesso riservato
+          <p className="text-sm text-[#74766f] mt-1">
+            Accedi alla gestione clienti e preventivi.
           </p>
         </div>
         <Suspense>

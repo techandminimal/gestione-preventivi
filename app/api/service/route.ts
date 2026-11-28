@@ -42,7 +42,7 @@ export async function GET(request: Request) {
 
         const services = await db.select().from(service);
         return NextResponse.json(services);
-    } catch (error) {
+    } catch {
         return NextResponse.json({ error: "Failed to fetch services" }, { status: 500 });
     }
 }

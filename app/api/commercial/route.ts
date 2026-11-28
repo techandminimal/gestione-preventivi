@@ -34,7 +34,7 @@ export async function GET() {
             .from(user)
             .where(eq(user.role, "sales"));
         return NextResponse.json(commercials);
-    } catch (error) {
+    } catch {
         return NextResponse.json({ error: "Failed to fetch commercials" }, { status: 500 });
     }
 }

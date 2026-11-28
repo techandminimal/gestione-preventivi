@@ -1,8 +1,9 @@
 import { db } from "@/lib/db";
 import { customer, email, preventive, reminder } from "@/lib/db/schema";
 import { parseSender, sendPreventivoEmail } from "@/lib/email";
-import { and, eq, lte } from "drizzle-orm";
+import { and, eq, inArray, lte } from "drizzle-orm";
 import type { ProcessFollowupsResult } from "@/types/reminder";
+import { resolveCompanyName } from "@/lib/company-name";
 
 export type { ProcessFollowupsResult };
 
@@ -33,15 +34,34 @@ export async function processDueFollowups(): Promise<ProcessFollowupsResult> {
     const now = new Date();
     const sender = parseSender();
 
-    // 1. Recupera tutti i reminder 'pending' con scheduledAt <= now
+    // 1. Recupera tutti i reminder dovuti, inclusi quelli falliti da ritentare.
+    // Il passaggio a processing è atomico e evita invii duplicati su cron concorrenti.
     const dueReminders = await db
       .select()
       .from(reminder)
-      .where(and(eq(reminder.status, "pending"), lte(reminder.scheduledAt, now)));
+      .where(
+        and(
+          inArray(reminder.status, ["pending", "failed"]),
+          lte(reminder.scheduledAt, now)
+        )
+      );
 
     const processedPreventiveIds = new Set<number>();
 
     for (const rem of dueReminders) {
+      const [claimed] = await db
+        .update(reminder)
+        .set({ status: "processing" })
+        .where(
+          and(
+            eq(reminder.id, rem.id),
+            inArray(reminder.status, ["pending", "failed"])
+          )
+        )
+        .returning();
+
+      if (!claimed) continue;
+
       result.processed += 1;
       processedPreventiveIds.add(rem.preventiveId);
 
@@ -82,12 +102,10 @@ export async function processDueFollowups(): Promise<ProcessFollowupsResult> {
         continue;
       }
 
-      const companyName =
-        prev.companyName &&
-        prev.companyName !== "Infissi & Design S.r.l." &&
-        prev.companyName !== "Rossi Serramenti & Design"
-          ? prev.companyName
-          : "SG Serramenti S.n.c.";
+      const companyName = resolveCompanyName(
+        prev.companyName,
+        "SG Serramenti S.n.c."
+      );
 
       const subject = `Promemoria Preventivo ${prev.quoteNumber} — ${companyName}`;
 
@@ -197,12 +215,10 @@ export async function processDueFollowups(): Promise<ProcessFollowupsResult> {
 
       result.processed += 1;
 
-      const companyName =
-        prev.companyName &&
-        prev.companyName !== "Infissi & Design S.r.l." &&
-        prev.companyName !== "Rossi Serramenti & Design"
-          ? prev.companyName
-          : "SG Serramenti S.n.c.";
+      const companyName = resolveCompanyName(
+        prev.companyName,
+        "SG Serramenti S.n.c."
+      );
 
       const subject = `Promemoria Preventivo ${prev.quoteNumber} — ${companyName}`;
       const reminderText = `Gentile ${cust.name}, ti inviamo un cortese promemoria in merito alla nostra proposta commerciale ${prev.quoteNumber} del ${referenceDate.toLocaleDateString("it-IT")}. Restiamo a disposizione per qualsiasi chiarimento o per concordare il rilievo misure in cantiere.`;
@@ -262,9 +278,6 @@ export async function processDueFollowups(): Promise<ProcessFollowupsResult> {
       }
     }
 
-    return result;
-  } catch (err) {
-    console.error("[Followup Service] Errore durante processDueFollowups:", err);
     return result;
   } finally {
     isProcessing = false;

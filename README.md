@@ -1,7 +1,7 @@
 # Sistema Gestione Preventivi — Infissi & Serramenti
 
 Piattaforma web gestionale progettata per showroom, installatori e aziende di **infissi, grate di sicurezza e serramenti su misura**.
-Automatizza l'intero ciclo di vita del preventivo commerciale: dalla creazione rapida con abaco vani e calcolo delle detrazioni fiscali (Bonus Casa 50% / Ecobonus 65%), fino all'**invio del PDF via email**, ai **solleciti automatici** e alla **firma elettronica con codice OTP** da smartphone o PC.
+Automatizza l'intero ciclo di vita del preventivo commerciale: dalla creazione del preventivo e calcolo delle detrazioni fiscali (Bonus Casa 50% / Ecobonus 65%), fino all'**invio del PDF via email**, ai **solleciti automatici** e alla **firma elettronica con codice OTP** da smartphone o PC.
 
 ---
 
@@ -12,7 +12,6 @@ Automatizza l'intero ciclo di vita del preventivo commerciale: dalla creazione r
 - Quando si seleziona un cliente nella creazione di un preventivo, l'indirizzo del cantiere e il referente vengono precompilati automaticamente.
 
 ### 2. Creazione Preventivo e Listino Rapido (`Preventivi`)
-- **Abaco Vani e Listino Rapido**: permette di inserire le voci del preventivo specificando codice vano (`V01`, `V01.A`, `POSA`), dimensioni in mm, tipologia di apertura, profilo/materiale, vetrocamera, finitura e accessori, oppure di caricare in **1 click** le tipologie più usate (*Finestra PVC 2 Ante*, *Portafinestra PVC*, *Grata Sicurezza RC3*, *Zanzariera Plissettata*, *Avvolgibile Motorizzato*).
 - **Calcolo economico e fiscale in tempo reale**:
   - Separa **Fornitura serramenti** e **Posa in opera certificata + smaltimento**.
   - Calcola automaticamente l'IVA agevolata (10% o 22%) e la **Detrazione Fiscale IRPEF (50% o 65% in 10 anni)**, mostrando al cliente il **costo netto reale** dell'intervento.
@@ -81,6 +80,8 @@ DATABASE_URL="postgresql://user:password@host/dbname?sslmode=require"
 BETTER_AUTH_SECRET="chiave-segreta-lunga-almeno-32-caratteri"
 BETTER_AUTH_URL="http://localhost:3000"
 NEXT_PUBLIC_APP_URL="http://localhost:3000"
+AUTH_ENABLED="true"
+ALLOW_SIGNUP="false"
 
 # Credenziali Brevo per invio email e PDF
 BREVO_API_KEY="xsmtpsib-..."
@@ -89,6 +90,7 @@ EMAIL_FROM="Nome Azienda <tua-email-verificata@dominio.it>"
 
 # Opzionale: segreto per proteggere il Cron Job /api/reminder/process
 CRON_SECRET="segreto-cron-produzione"
+COMPANY_NAME="SG Serramenti S.n.c."
 ```
 
 ### 2. Installazione e avvio
@@ -113,5 +115,21 @@ Apri `http://localhost:3000` nel browser.
 - `components/analytics/financial-view.tsx` — Dashboard fatturato e riepilogo mensile fornitura vs posa
 - `lib/pdf-generator.ts` — Generatore server-side del PDF A4 allegato alle email
 - `lib/email.ts` — Integrazione Brevo SMTP/API con template HTML e allegati PDF
+
+## 🗄️ Backup e migrazioni
+
+```bash
+# Crea un backup JSON locale in backups/
+npm run db:backup
+
+# Ripristina un backup solo in ambiente non produttivo
+npm run db:restore -- backups/backup-file.json --confirm
+
+# Genera migrazioni Drizzle dopo modifiche allo schema
+npm run db:generate
+
+# Applica le migrazioni/configurazione al database
+npm run db:migrate
+```
 - `lib/followup.ts` — Motore di pianificazione ed esecuzione dei solleciti automatici
 - `lib/quote-signature.ts` — Firma crittografica HMAC dei link, calcolo hash SHA-256 del preventivo e certificato eIDAS

@@ -6,6 +6,14 @@ import type { Service } from "./service";
 import type { Email } from "./email";
 import type { Reminder } from "./reminder";
 
+export type PreventiveStatus =
+  | "draft"
+  | "sent"
+  | "accepted"
+  | "rejected"
+  | "cancelled"
+  | "failed";
+
 export type Preventive = InferSelectModel<typeof preventivo>;
 export type NewPreventive = InferInsertModel<typeof preventivo>;
 
@@ -20,7 +28,7 @@ export type PreventiveWithRelations = Preventive & {
 export interface PreventivoFilters {
   customerId?: number;
   commercialId?: string;
-  status?: string;
+  status?: PreventiveStatus;
 }
 
 export interface SignatureCertificate {

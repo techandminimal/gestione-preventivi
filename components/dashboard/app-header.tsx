@@ -3,12 +3,7 @@
 import React from "react";
 import { useRouter } from "next/navigation";
 import { signOut } from "@/lib/auth-client";
-
-interface AppHeaderProps {
-  activeTab: "clienti" | "preventivi";
-  onTabChange: (tab: "clienti" | "preventivi") => void;
-  recordCount: number;
-}
+import type { AppHeaderProps } from "@/types/components";
 
 export function AppHeader({
   activeTab,

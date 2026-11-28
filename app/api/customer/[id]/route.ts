@@ -4,10 +4,7 @@ import { eq } from "drizzle-orm";
 import { updateCustomerSchema } from "@/schemas/customer";
 import { customer, preventive } from "@/lib/db/schema";
 import { z } from "zod";
-
-type RouteContext = {
-    params: Promise<{ id: string }>;
-};
+import type { RouteContext } from "@/types/api";
 
 export async function GET(request: Request, { params }: RouteContext) {
     try {
@@ -28,7 +25,7 @@ export async function GET(request: Request, { params }: RouteContext) {
         }
 
         return NextResponse.json(foundCustomer[0], { status: 200 });
-    } catch (error) {
+    } catch {
         return NextResponse.json({ error: "Failed to fetch customer" }, { status: 500 });
     }
 }
@@ -56,12 +53,13 @@ export async function PUT(request: Request, { params }: RouteContext) {
         }
 
         return NextResponse.json(updatedCustomer[0], { status: 200 });
-    } catch (error: any) {
+    } catch (error: unknown) {
         if (error instanceof z.ZodError) {
             const firstIssue = error.issues[0]?.message || "Dati inseriti non validi";
             return NextResponse.json({ error: firstIssue }, { status: 400 });
         }
-        if (error?.code === "23505" || error?.message?.includes("customer_email_unique")) {
+        const databaseError = error as { code?: string; message?: string };
+        if (databaseError.code === "23505" || databaseError.message?.includes("customer_email_unique")) {
             return NextResponse.json(
                 { error: "Un cliente con questo indirizzo email è già presente in archivio." },
                 { status: 409 }

@@ -9,10 +9,9 @@ import {
     scheduleAutoFollowupReminder,
 } from "@/lib/followup";
 import { z } from "zod";
+import { resolveCompanyName } from "@/lib/company-name";
 
-type RouteContext = {
-    params: Promise<{ id: string }>;
-};
+import type { RouteContext } from "@/types/api";
 
 export async function GET(request: Request, { params }: RouteContext) {
     try {
@@ -33,7 +32,7 @@ export async function GET(request: Request, { params }: RouteContext) {
         }
 
         return NextResponse.json(foundpreventive[0], { status: 200 });
-    } catch (error) {
+    } catch {
         return NextResponse.json({ error: "Failed to fetch preventive" }, { status: 500 });
     }
 }
@@ -50,6 +49,26 @@ export async function PUT(request: Request, { params }: RouteContext) {
         const body = await request.json();
         const resendEmail = body?.resendEmail === true;
         const validatedData = updatepreventiveSchema.parse(body);
+
+        const [currentPreventive] = await db
+            .select()
+            .from(preventive)
+            .where(eq(preventive.id, preventiveId));
+
+        if (!currentPreventive) {
+            return NextResponse.json({ error: "preventive not found" }, { status: 404 });
+        }
+
+        if (
+            resendEmail &&
+            (currentPreventive.status === "accepted" ||
+                currentPreventive.status === "rejected")
+        ) {
+            return NextResponse.json(
+                { error: "Un preventivo accettato o rifiutato non può essere reinviato" },
+                { status: 409 }
+            );
+        }
 
         const updatedpreventive = await db
             .update(preventive)
@@ -75,12 +94,10 @@ export async function PUT(request: Request, { params }: RouteContext) {
 
                 if (foundCustomer?.email) {
                     const sender = parseSender();
-                    const companyName =
-                        updated.companyName &&
-                        updated.companyName !== "Infissi & Design S.r.l." &&
-                        updated.companyName !== "Rossi Serramenti & Design"
-                            ? updated.companyName
-                            : "SG Serramenti S.n.c.";
+                    const companyName = resolveCompanyName(
+                        updated.companyName,
+                        "SG Serramenti S.n.c."
+                    );
                     const subject = `Preventivo aggiornato ${updated.quoteNumber} — ${companyName}`;
 
                     const emailSent = await sendPreventivoEmail({
@@ -213,7 +230,7 @@ export async function DELETE(request: Request, { params }: RouteContext) {
         }
 
         return NextResponse.json({ message: "preventive deleted successfully" }, { status: 200 });
-    } catch (error) {
+    } catch {
         return NextResponse.json({ error: "Failed to delete preventive" }, { status: 500 });
     }
 }

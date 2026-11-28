@@ -3,7 +3,6 @@ import type { Preventivo } from "@/types/preventive";
 import type { Customer } from "@/types/customer";
 import type {
   BuildPreventivoEmailOptions,
-  EmailAttachment,
   SendEmailOptions,
 } from "@/types/email";
 import {
@@ -11,6 +10,7 @@ import {
   getPublicBaseUrl,
 } from "@/lib/quote-signature";
 import { generatePreventivoPdfBuffer } from "@/lib/pdf-generator";
+import { resolveCompanyName } from "@/lib/company-name";
 
 const BREVO_API_ENDPOINT = "https://api.brevo.com/v3/smtp/email";
 const BREVO_SMTP_HOST = "smtp-relay.brevo.com";
@@ -58,12 +58,10 @@ export function buildPreventivoEmailHtml({
   customMessage,
   emailType = "initial_quote",
 }: BuildPreventivoEmailOptions): string {
-  const companyName =
-    preventivo.companyName &&
-    preventivo.companyName !== "Infissi & Design S.r.l." &&
-    preventivo.companyName !== "Rossi Serramenti & Design"
-      ? preventivo.companyName
-      : DEFAULT_SENDER_NAME;
+  const companyName = resolveCompanyName(
+    preventivo.companyName,
+    DEFAULT_SENDER_NAME
+  );
 
   const companyClaim =
     preventivo.companyClaim &&
@@ -373,12 +371,10 @@ export async function sendPreventivoEmail(options: {
     return false;
   }
 
-  const companyName =
-    preventivo.companyName &&
-    preventivo.companyName !== "Infissi & Design S.r.l." &&
-    preventivo.companyName !== "Rossi Serramenti & Design"
-      ? preventivo.companyName
-      : DEFAULT_SENDER_NAME;
+  const companyName = resolveCompanyName(
+    preventivo.companyName,
+    DEFAULT_SENDER_NAME
+  );
 
   const resolvedSubject =
     subject?.trim() ||

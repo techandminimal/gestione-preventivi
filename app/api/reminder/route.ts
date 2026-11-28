@@ -74,7 +74,7 @@ export async function GET(request: Request) {
             : await db.select().from(reminder);
 
         return NextResponse.json(reminders);
-    } catch (error) {
+    } catch {
         return NextResponse.json({ error: "Failed to fetch reminders" }, { status: 500 });
     }
 }

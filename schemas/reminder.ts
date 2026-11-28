@@ -21,9 +21,7 @@ export const createReminderSchema = z.object({
     .max(30, { error: "Trigger type is too long" }),
   scheduledAt: z.coerce.date({ error: "Scheduled date is required" }),
   status: z
-    .string()
-    .trim()
-    .max(20, { error: "Status is too long" })
+    .enum(["pending", "processing", "sent", "failed", "cancelled"])
     .default("pending"),
 });
 

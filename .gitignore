@@ -41,6 +41,9 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
+# Database backups
+backups/
+
 # temp test files
 test-db.mjs
 

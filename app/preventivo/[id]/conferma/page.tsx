@@ -3,12 +3,8 @@
 import React, { Suspense, useEffect, useRef, useState } from "react";
 import { useParams, useSearchParams } from "next/navigation";
 import { PreventivoDocument } from "@/components/preventivi/preventivo-document";
-import type {
-  Preventivo,
-  PublicQuoteResponse,
-  SignatureCertificate,
-} from "@/types/preventive";
-import type { Customer } from "@/types/customer";
+import publicPreventivoService from "@/services/public-preventivo.service";
+import type { PublicQuoteResponse } from "@/types/preventive";
 import { IconCheckCircle, IconAlertCircle, IconMail } from "@/components/ui/icons";
 
 function ConfermaPreventivoContent() {
@@ -20,8 +16,11 @@ function ConfermaPreventivoContent() {
     searchParams.get("action") === "reject" ? "reject" : "accept";
 
   const [data, setData] = useState<PublicQuoteResponse | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const missingAccessData = !id || !token;
+  const [loading, setLoading] = useState(!missingAccessData);
+  const [error, setError] = useState<string | null>(
+    missingAccessData ? "Link di accesso mancante o non valido." : null
+  );
 
   const [mode, setMode] = useState<"accept" | "reject">(initialAction);
   const [signerName, setSignerName] = useState("");
@@ -39,19 +38,11 @@ function ConfermaPreventivoContent() {
 
   useEffect(() => {
     if (!id || !token) {
-      setError("Link di accesso mancante o non valido.");
-      setLoading(false);
       return;
     }
 
-    fetch(`/api/public/preventivo/${id}?token=${encodeURIComponent(token)}`)
-      .then(async (res) => {
-        const json = await res.json();
-        if (!res.ok) {
-          throw new Error(json.error || "Impossibile caricare il preventivo");
-        }
-        return json as PublicQuoteResponse;
-      })
+    publicPreventivoService
+      .getByToken(id, token)
       .then((loaded) => {
         setData(loaded);
         setSignerName(
@@ -138,16 +129,11 @@ function ConfermaPreventivoContent() {
     setSendingOtp(true);
     setSubmitError(null);
     try {
-      const res = await fetch(`/api/public/preventivo/${id}/otp`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ token }),
-      });
-      const json = await res.json();
-      if (!res.ok) {
-        throw new Error(json.error || "Errore nell'invio del codice OTP");
-      }
-      setOtpSentTo(json.maskedEmail || data?.customer?.email || "tua email");
+      const { maskedEmail } = await publicPreventivoService.requestOtp(
+        id,
+        token
+      );
+      setOtpSentTo(maskedEmail || data?.customer?.email || "tua email");
     } catch (err) {
       setSubmitError(
         err instanceof Error ? err.message : "Errore nell'invio del codice OTP"
@@ -171,31 +157,14 @@ function ConfermaPreventivoContent() {
 
     try {
       const signatureDataUrl = canvasRef.current.toDataURL("image/png");
-      const res = await fetch(`/api/public/preventivo/${id}/respond`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          token,
-          action: "accept",
-          signerName,
-          signatureDataUrl,
-          otpCode,
-          acceptedTerms,
-        }),
+      const response = await publicPreventivoService.respond(id, token, {
+        action: "accept",
+        signerName,
+        signatureDataUrl,
+        otpCode,
+        acceptedTerms,
       });
-      const json = await res.json();
-      if (!res.ok) {
-        throw new Error(json.error || "Errore durante la firma del preventivo");
-      }
-      setData((prev) =>
-        prev
-          ? {
-              ...prev,
-              preventivo: json.preventivo,
-              signature: json.signature,
-            }
-          : prev
-      );
+      setData((prev) => (prev ? { ...prev, ...response } : prev));
     } catch (err) {
       setSubmitError(
         err instanceof Error ? err.message : "Errore durante la conferma"
@@ -213,28 +182,11 @@ function ConfermaPreventivoContent() {
     setSubmitError(null);
 
     try {
-      const res = await fetch(`/api/public/preventivo/${id}/respond`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          token,
-          action: "reject",
-          rejectionReason,
-        }),
+      const response = await publicPreventivoService.respond(id, token, {
+        action: "reject",
+        rejectionReason,
       });
-      const json = await res.json();
-      if (!res.ok) {
-        throw new Error(json.error || "Errore durante il rifiuto del preventivo");
-      }
-      setData((prev) =>
-        prev
-          ? {
-              ...prev,
-              preventivo: json.preventivo,
-              signature: json.signature,
-            }
-          : prev
-      );
+      setData((prev) => (prev ? { ...prev, ...response } : prev));
     } catch (err) {
       setSubmitError(
         err instanceof Error ? err.message : "Errore durante l'operazione"
@@ -275,9 +227,9 @@ function ConfermaPreventivoContent() {
   const isAlreadyRejected = preventivo.status === "rejected";
 
   return (
-    <div className="min-h-screen bg-neutral-100 py-6 px-3 sm:px-6 space-y-6 print:bg-white print:p-0">
+    <div className="min-h-screen bg-slate-100 py-6 px-3 sm:px-6 space-y-6 print:bg-white print:p-0">
       {/* Pannello superiore di Stato / Firma Elettronica (nascosto in stampa) */}
-      <div className="max-w-[860px] mx-auto bg-white border border-neutral-200 shadow-xs p-5 sm:p-6 print:hidden">
+      <div className="max-w-[860px] mx-auto bg-white border border-slate-200 rounded-xl shadow-sm p-5 sm:p-6 print:hidden">
         {isAlreadyAccepted ? (
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-emerald-50 border border-emerald-200 rounded-lg p-4">
             <div className="flex items-start gap-3">
@@ -332,8 +284,8 @@ function ConfermaPreventivoContent() {
                   }}
                   className={`px-3 py-1.5 text-xs font-semibold rounded transition-colors cursor-pointer ${
                     mode === "accept"
-                      ? "bg-neutral-900 text-white"
-                      : "text-neutral-600 hover:text-neutral-900"
+                      ? "bg-blue-600 text-white"
+                      : "text-slate-600 hover:text-slate-900"
                   }`}
                 >
                   Accetta e Firma
@@ -468,7 +420,7 @@ function ConfermaPreventivoContent() {
                   <button
                     type="submit"
                     disabled={submitting}
-                    className="px-5 py-2.5 text-xs font-semibold text-white bg-neutral-900 hover:bg-neutral-700 rounded-md transition-colors disabled:opacity-50 cursor-pointer"
+                    className="ui-button-primary"
                   >
                     {submitting
                       ? "Registrazione firma in corso…"

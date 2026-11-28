@@ -10,6 +10,7 @@ import {
 import { QueryResult } from "@/components/query-state/query-result";
 import { Customer } from "@/types/customer";
 import { Modal } from "@/components/ui/modal";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { StatCard } from "@/components/dashboard/stat-card";
 import {
   IconUsers,
@@ -18,21 +19,19 @@ import {
   IconSearch,
   IconEdit,
   IconTrash,
-  IconRefresh,
   IconMail,
   IconClock,
   IconAlertCircle,
   IconX,
 } from "@/components/ui/icons";
 
-interface CustomerViewProps {
-  onCountChange?: (count: number) => void;
-}
+import type { CustomerViewProps } from "@/types/components";
 
 export function CustomerView({ onCountChange }: CustomerViewProps) {
   const [search, setSearch] = useState("");
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingCustomer, setEditingCustomer] = useState<Customer | null>(null);
+  const [deleteCandidate, setDeleteCandidate] = useState<Customer | null>(null);
 
   // Form state
   const [name, setName] = useState("");
@@ -136,7 +135,7 @@ export function CustomerView({ onCountChange }: CustomerViewProps) {
   const lastCustomer = customers[customers.length - 1];
 
   return (
-    <div className="space-y-6">
+    <div className="customer-section space-y-6">
       {/* Error Alert Banner */}
       {errorMessage && (
         <div className="flex items-start justify-between gap-3 p-4 bg-rose-50 border border-rose-200 text-rose-800 rounded-lg animate-in fade-in">
@@ -160,10 +159,10 @@ export function CustomerView({ onCountChange }: CustomerViewProps) {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-semibold text-[#20211f] tracking-tight">
+          <h2 className="text-2xl font-bold text-slate-900 tracking-tight">
             Clienti
           </h2>
-          <p className="text-sm text-slate-500 mt-0.5">
+          <p className="text-sm text-slate-500 mt-1">
             Gestione clienti, partite IVA e recapiti di fatturazione dello studio.
           </p>
         </div>
@@ -172,7 +171,7 @@ export function CustomerView({ onCountChange }: CustomerViewProps) {
           <button
             type="button"
             onClick={openCreateModal}
-            className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-[#355b4c] rounded-md hover:bg-[#294b3e] transition-colors"
+            className="ui-button-primary"
           >
             <IconPlus className="w-4 h-4" />
             <span>Nuovo Cliente</span>
@@ -188,6 +187,7 @@ export function CustomerView({ onCountChange }: CustomerViewProps) {
           subtitle="Anagrafiche attive in archivio"
           icon={<IconUsers className="w-5 h-5" />}
           iconBgColor="bg-blue-50 text-blue-600"
+          tone="green"
         />
         <StatCard
           title="Partite IVA / Società"
@@ -195,6 +195,7 @@ export function CustomerView({ onCountChange }: CustomerViewProps) {
           subtitle={`${Math.round((vatCount / (customers.length || 1)) * 100)}% con posizione fiscale`}
           icon={<IconBuilding className="w-5 h-5" />}
           iconBgColor="bg-emerald-50 text-emerald-600"
+          tone="green"
         />
         <StatCard
           title="Ultima Registrazione"
@@ -206,15 +207,16 @@ export function CustomerView({ onCountChange }: CustomerViewProps) {
           }
           icon={<IconClock className="w-5 h-5" />}
           iconBgColor="bg-amber-50 text-amber-600"
+          tone="green"
         />
       </div>
 
       {/* Main Table Card */}
-      <div className="bg-white rounded-lg border border-[#e5e5e0] overflow-hidden">
+      <div className="surface-card overflow-hidden">
         {/* Table Toolbar */}
         <div className="p-4 sm:p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="relative w-full sm:max-w-xs">
-            <span className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-slate-400">
+            <span className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-slate-600">
               <IconSearch className="w-4 h-4" />
             </span>
             <input
@@ -222,7 +224,7 @@ export function CustomerView({ onCountChange }: CustomerViewProps) {
               placeholder="Cerca per nome, email o P.IVA..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full pl-9 pr-3 py-2 text-xs text-slate-900 bg-white border border-[#dedfd9] rounded-md focus:outline-none focus:ring-2 focus:ring-[#355b4c]/15 focus:border-[#789184] transition-all placeholder:text-slate-400"
+              className="ui-input pl-9"
             />
           </div>
 
@@ -252,7 +254,7 @@ export function CustomerView({ onCountChange }: CustomerViewProps) {
 
             return (
               <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs border-collapse">
+                <table className="surface-table text-left text-xs">
                   <thead>
                     <tr className="bg-slate-50/80 border-b border-slate-200 text-slate-500 font-semibold uppercase tracking-wider">
                       <th className="py-3 px-5">Cliente / Ragione Sociale</th>
@@ -338,20 +340,7 @@ export function CustomerView({ onCountChange }: CustomerViewProps) {
                               </button>
                               <button
                                 type="button"
-                                onClick={() => {
-                                  if (confirm(`Eliminare definitivamente l'anagrafica di "${customer.name}"?`)) {
-                                    setErrorMessage(null);
-                                    deleteMutation.mutate(customer.id, {
-                                      onError: (error) => {
-                                        setErrorMessage(
-                                          error instanceof Error
-                                            ? error.message
-                                            : "Impossibile eliminare il cliente."
-                                        );
-                                      },
-                                    });
-                                  }
-                                }}
+                                onClick={() => setDeleteCandidate(customer)}
                                 className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-md transition-colors"
                                 title="Elimina cliente"
                               >
@@ -494,6 +483,34 @@ export function CustomerView({ onCountChange }: CustomerViewProps) {
           </div>
         </form>
       </Modal>
+
+      <ConfirmDialog
+        isOpen={deleteCandidate !== null}
+        title="Elimina cliente"
+        description={
+          deleteCandidate
+            ? `Vuoi eliminare definitivamente la scheda di "${deleteCandidate.name}"?`
+            : ""
+        }
+        confirmLabel="Elimina"
+        loading={deleteMutation.isPending}
+        onCancel={() => setDeleteCandidate(null)}
+        onConfirm={() => {
+          if (!deleteCandidate) return;
+          setErrorMessage(null);
+          deleteMutation.mutate(deleteCandidate.id, {
+            onSuccess: () => setDeleteCandidate(null),
+            onError: (error) => {
+              setErrorMessage(
+                error instanceof Error
+                  ? error.message
+                  : "Impossibile eliminare il cliente."
+              );
+              setDeleteCandidate(null);
+            },
+          });
+        }}
+      />
     </div>
   );
 }

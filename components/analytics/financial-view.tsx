@@ -101,16 +101,65 @@ export function FinancialView() {
     b.key.localeCompare(a.key)
   );
 
+  const exportMonthlyCsv = () => {
+    const escapeCsv = (value: string | number) =>
+      `"${String(value).replaceAll('"', '""')}"`;
+
+    const rows = [
+      [
+        "Mese",
+        "Preventivi emessi",
+        "Commesse chiuse",
+        "Fornitura",
+        "Posa",
+        "Totale",
+      ],
+      ...monthlyBuckets.map((bucket) => [
+        bucket.monthName,
+        bucket.totalQuotes,
+        bucket.acceptedQuotes,
+        bucket.fornituraRevenue.toFixed(2),
+        bucket.posaRevenue.toFixed(2),
+        (bucket.fornituraRevenue + bucket.posaRevenue).toFixed(2),
+      ]),
+    ];
+
+    const csv = rows
+      .map((row) => row.map((value) => escapeCsv(value)).join(","))
+      .join("\r\n");
+    const blob = new Blob([`\ufeff${csv}`], {
+      type: "text/csv;charset=utf-8",
+    });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `riepilogo-fatturato-${new Date().toISOString().slice(0, 10)}.csv`;
+    link.click();
+    URL.revokeObjectURL(url);
+  };
+
   return (
     <div className="space-y-8">
       {/* Page Header */}
-      <div>
-        <h2 className="text-2xl font-bold text-slate-900 tracking-tight">
-          Controllo Fatturato &amp; Andamento Mensile
-        </h2>
-        <p className="text-sm text-slate-500 mt-0.5">
-          Monitoraggio delle commesse chiuse, ripartizione tra fornitura serramenti e posa in opera, e valore delle trattative attive.
-        </p>
+      <div className="page-heading">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 className="text-2xl font-bold text-slate-900 tracking-tight">
+              Controllo Fatturato &amp; Andamento Mensile
+            </h2>
+            <p className="text-sm text-slate-500 mt-0.5">
+              Monitoraggio delle commesse chiuse, ripartizione tra fornitura serramenti e posa in opera, e valore delle trattative attive.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={exportMonthlyCsv}
+            disabled={monthlyBuckets.length === 0}
+            className="ui-button-secondary shrink-0"
+          >
+            Esporta CSV
+          </button>
+        </div>
       </div>
 
       {/* Financial Executive Cards */}
@@ -124,6 +173,7 @@ export function FinancialView() {
           subtitle={`Da ${acceptedQuotes.length} commesse confermate`}
           icon={<IconCheckCircle className="w-5 h-5" />}
           iconBgColor="bg-emerald-50 text-emerald-600"
+          tone="green"
         />
 
         <StatCard
@@ -135,6 +185,7 @@ export function FinancialView() {
           subtitle="Manodopera certificata UNI 11673"
           icon={<IconTrendingUp className="w-5 h-5" />}
           iconBgColor="bg-blue-50 text-blue-600"
+          tone="green"
         />
 
         <StatCard
@@ -146,6 +197,7 @@ export function FinancialView() {
           subtitle="Scontrino medio per cliente"
           icon={<IconChartBar className="w-5 h-5" />}
           iconBgColor="bg-indigo-50 text-indigo-600"
+          tone="green"
         />
 
         <StatCard
@@ -157,13 +209,14 @@ export function FinancialView() {
           subtitle={`${pendingQuotes.length} preventivi in attesa (${winRate}% win rate)`}
           icon={<IconClock className="w-5 h-5" />}
           iconBgColor="bg-amber-50 text-amber-600"
+          tone="green"
         />
       </div>
 
       {/* ========================================================= */}
       {/* Monthly Earnings Breakdown (Mese per Mese)                */}
       {/* ========================================================= */}
-      <div className="bg-white rounded-xl border border-slate-200/90 shadow-xs overflow-hidden">
+      <div className="financial-summary-card surface-card overflow-hidden">
         <div className="p-5 border-b border-slate-100 flex items-center justify-between">
           <div>
             <h3 className="text-base font-bold text-slate-900 tracking-tight">
@@ -187,7 +240,7 @@ export function FinancialView() {
 
             return (
               <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs border-collapse">
+                <table className="surface-table text-left text-xs">
                   <thead>
                     <tr className="bg-slate-50/80 border-b border-slate-200 text-slate-500 font-semibold uppercase tracking-wider">
                       <th className="py-3 px-5">Mese di Riferimento</th>

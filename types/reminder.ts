@@ -16,7 +16,7 @@ export type ReminderWithRelations = Reminder & {
 export interface ReminderFilters {
   preventiveId?: number;
   commercialId?: string;
-  status?: string;
+  status?: "pending" | "processing" | "sent" | "failed" | "cancelled";
 }
 
 export interface ProcessFollowupsResult {

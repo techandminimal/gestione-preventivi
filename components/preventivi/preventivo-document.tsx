@@ -1,30 +1,13 @@
 "use client";
 
 import React, { useState } from "react";
-import { Preventivo } from "@/types/preventive";
-import { Customer } from "@/types/customer";
-import { ModuleItem } from "@/schemas/preventive";
-import { useSendEmail } from "@/hooks/queries/use-emails";
 import { parseSignatureCertificate } from "@/lib/quote-signature";
-import { IconEdit, IconMail, IconPrinter, IconX } from "@/components/ui/icons";
-
-interface PreventivoDocumentProps {
-  preventivo: Preventivo;
-  customer?: Customer;
-  onClose?: () => void;
-  onEdit?: () => void;
-  inline?: boolean;
-}
+import { resolveCompanyName } from "@/lib/company-name";
+import { IconEdit, IconPrinter, IconX } from "@/components/ui/icons";
+import type { PreventivoDocumentProps } from "@/types/components";
 
 const eur = (n: number) =>
   n.toLocaleString("it-IT", { style: "currency", currency: "EUR" });
-
-const CATEGORY_LABEL: Record<NonNullable<ModuleItem["category"]>, string> = {
-  infisso: "Infisso",
-  sicurezza: "Sicurezza",
-  complemento: "Complemento",
-  posa: "Posa",
-};
 
 function Section({
   n,
@@ -50,71 +33,6 @@ function Section({
   );
 }
 
-const DEFAULT_DEMO_MODULES: ModuleItem[] = [
-  {
-    code: "V01",
-    category: "infisso",
-    name: "Zona Giorno — Finestra 2 Ante",
-    dimensions: "120 × 140 cm",
-    openingType: "Battente + Anta-ribalta",
-    materialProfile: "PVC 76 mm 5 camere Classe A",
-    glassType: "Doppio vetro 4/16/4 B.E. + Argon, canalina warm-edge",
-    finishColor: "Bianco Satinato",
-    accessories: "Maniglia Hoppe Secustik, microventilazione, controtelaio termico",
-    description:
-      "Infisso ad alta tenuta termoacustica con ferramenta a nastro perimetrale.",
-    practicalBenefit: "Uw 1,1 W/m²K · Abbattimento acustico 38 dB",
-    quantity: 2,
-    unitPrice: 1150,
-  },
-  {
-    code: "V01.A",
-    category: "complemento",
-    parentCode: "V01",
-    name: "Zanzariera Plissettata Laterale",
-    dimensions: "120 × 140 cm",
-    openingType: "Scorrimento laterale frizionato",
-    materialProfile: "Alluminio estruso guida bassa 4 mm",
-    finishColor: "Bianco RAL 9010",
-    accessories: "Rete plissettata nera ad alta visibilità",
-    description: "Complemento abbinato al vano V01.",
-    practicalBenefit: "Ingombro ridotto · Facile pulizia",
-    quantity: 2,
-    unitPrice: 180,
-  },
-  {
-    code: "V02",
-    category: "infisso",
-    name: "Zona Notte — Portafinestra 2 Ante",
-    dimensions: "140 × 230 cm",
-    openingType: "Battente + Anta-ribalta",
-    materialProfile: "PVC 76 mm 5 camere, soglia ribassata H 20 mm",
-    glassType: "Stratificato di sicurezza 33.1/14/33.1 B.E. + Argon",
-    finishColor: "Bianco Satinato",
-    accessories: "Soglia a taglio termico antinciampo, maniglia con chiave",
-    description:
-      "Portafinestra di sicurezza senza barriere architettoniche.",
-    practicalBenefit: "Vetro antinfortunio · Zero spifferi",
-    quantity: 1,
-    unitPrice: 1790,
-  },
-  {
-    code: "V02.A",
-    category: "sicurezza",
-    parentCode: "V02",
-    name: "Avvolgibile Coibentato Motorizzato",
-    dimensions: "140 × 230 cm",
-    openingType: "Motorizzato con radiocomando",
-    materialProfile: "Alluminio alta densità coibentato",
-    finishColor: "Grigio Chiaro",
-    accessories: "Motore tubolare 40 Nm, telecomando monocanale, catenaccioli",
-    description: "Sistema oscurante e di protezione abbinato al vano V02.",
-    practicalBenefit: "Schermatura solare estiva · Comfort automatizzato",
-    quantity: 1,
-    unitPrice: 650,
-  },
-];
-
 export function PreventivoDocument({
   preventivo,
   customer,
@@ -124,50 +42,6 @@ export function PreventivoDocument({
 }: PreventivoDocumentProps) {
   const [vatRate, setVatRate] = useState<10 | 22>(10);
   const [eneaIncluded, setEneaIncluded] = useState(true);
-  const [emailStatusMsg, setEmailStatusMsg] = useState<{
-    type: "success" | "error";
-    text: string;
-  } | null>(null);
-  const sendEmailMutation = useSendEmail();
-
-  const handleSendEmail = () => {
-    setEmailStatusMsg(null);
-    sendEmailMutation.mutate(
-      {
-        preventiveId: preventivo.id,
-        commercialId: preventivo.commercialId,
-        destinatario: customer?.email,
-        emailType: preventivo.status === "sent" ? "followup" : "initial_quote",
-        status: "queued",
-      },
-      {
-        onSuccess: (created) => {
-          if (created.status === "sent") {
-            setEmailStatusMsg({
-              type: "success",
-              text: `Email inviata a ${created.destinatario}`,
-            });
-          } else {
-            setEmailStatusMsg({
-              type: "error",
-              text: "Invio email non riuscito (verifica configurazione Brevo)",
-            });
-          }
-        },
-        onError: () => {
-          setEmailStatusMsg({
-            type: "error",
-            text: "Errore durante l'invio dell'email",
-          });
-        },
-      }
-    );
-  };
-  const modules: ModuleItem[] =
-    Array.isArray(preventivo.modules) && preventivo.modules.length > 0
-      ? (preventivo.modules as ModuleItem[])
-      : DEFAULT_DEMO_MODULES;
-
   const issuedAt = new Date(preventivo.createdAt);
   const validUntil = new Date(issuedAt.getTime() + 30 * 24 * 60 * 60 * 1000);
 
@@ -178,18 +52,8 @@ export function PreventivoDocument({
       year: "numeric",
     });
 
-  const modulesSubtotal = modules.reduce((acc, m) => {
-    if (typeof m.unitPrice === "number") {
-      return acc + m.unitPrice * (m.quantity ?? 1);
-    }
-    return acc;
-  }, 0);
-
-  const hasItemizedPrices = modules.some((m) => typeof m.unitPrice === "number");
   const fornituraVal =
-    parseFloat(preventivo.setupFee || preventivo.totalAmount || "0") ||
-    modulesSubtotal ||
-    5800;
+    parseFloat(preventivo.setupFee || preventivo.totalAmount || "0") || 0;
   const posaVal = parseFloat(
     preventivo.installationFee || preventivo.monthlyFee || "0"
   );
@@ -209,23 +73,18 @@ export function PreventivoDocument({
   const annualTaxSaving = taxSavings / 10;
   const netCost = totaleConIva - taxSavings;
 
-  const clientName = customer?.name || "Sig. Marco Rossi";
+  const clientName = customer?.name || "Cliente";
   const clientAddress =
     preventivo.recipientAddress ||
-    customer?.address ||
-    "Via Tiburtina, 412 - 00159 Roma (RM)";
+    customer?.address || "";
   const clientContact =
     preventivo.recipientContact ||
-    customer?.contactPerson ||
-    "C.A. Sig. Marco Rossi (Committente)";
+    customer?.contactPerson || "";
 
-  const companyName =
-    preventivo.companyName &&
-    preventivo.companyName !== "Infissi & Design S.r.l." &&
-    preventivo.companyName !== "Rossi Serramenti & Design" &&
-    preventivo.companyName !== "SG Serramenti S.n.c."
-      ? preventivo.companyName
-      : "Aura Serramenti S.r.l.";
+  const companyName = resolveCompanyName(
+    preventivo.companyName,
+    "Aura Serramenti S.r.l."
+  );
 
   const companyClaim =
     preventivo.companyClaim &&
@@ -319,23 +178,12 @@ export function PreventivoDocument({
           </div>
 
           <div className="flex items-center gap-2">
-            {!inline && emailStatusMsg && (
-              <span
-                className={`text-[11px] font-medium px-2 py-1 rounded ${
-                  emailStatusMsg.type === "success"
-                    ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
-                    : "bg-red-50 text-red-700 border border-red-200"
-                }`}
-              >
-                {emailStatusMsg.text}
-              </span>
-            )}
             {!inline && onEdit && (
               <button
                 type="button"
                 onClick={onEdit}
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-neutral-800 bg-white border border-neutral-300 hover:bg-neutral-50 transition-colors cursor-pointer"
-                title="Modifica voci, importi o intestazione di questo preventivo"
+                title="Modifica preventivo"
               >
                 <IconEdit className="w-3.5 h-3.5" />
                 Modifica
@@ -438,160 +286,7 @@ export function PreventivoDocument({
             <p className="text-neutral-700 max-w-[68ch]">{objectiveText}</p>
           </Section>
 
-          <Section n={2} title="Abaco vani, specifiche tecniche e sicurezza">
-            <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse">
-                <thead>
-                  <tr className="border-b border-neutral-300 text-[10px] font-semibold uppercase tracking-wider text-neutral-500">
-                    <th className="py-2 pr-4">Vano / Specifiche Tecniche</th>
-                    <th className="py-2 px-3 text-right w-14">Qtà</th>
-                    <th className="py-2 px-3 text-right w-28">Prezzo Unit.</th>
-                    <th className="py-2 pl-3 text-right w-28">Importo</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-neutral-100">
-                  {modules.map((m, idx) => {
-                    const qty = m.quantity ?? 1;
-                    const hasPrice = typeof m.unitPrice === "number";
-                    const rowTotal = hasPrice ? (m.unitPrice ?? 0) * qty : null;
-                    const isChild = Boolean(m.parentCode);
-                    const hasStructuredSpecs = Boolean(
-                      m.materialProfile ||
-                        m.glassType ||
-                        m.finishColor ||
-                        m.accessories
-                    );
-
-                    return (
-                      <tr key={idx} className="break-inside-avoid align-top">
-                        <td className={`py-3.5 pr-4 ${isChild ? "pl-5" : ""}`}>
-                          <div className="flex flex-wrap items-baseline gap-2">
-                            {m.code && (
-                              <span className="font-mono text-[11px] font-semibold text-neutral-900 bg-neutral-100 px-1.5 py-0.5">
-                                {m.code}
-                              </span>
-                            )}
-                            <span className="font-semibold text-neutral-950">
-                              {m.name}
-                            </span>
-                            {m.category && (
-                              <span className="text-[10px] uppercase tracking-wider text-neutral-400">
-                                · {CATEGORY_LABEL[m.category]}
-                                {m.parentCode ? ` (abb. ${m.parentCode})` : ""}
-                              </span>
-                            )}
-                          </div>
-
-                          {(m.dimensions || m.openingType) && (
-                            <p className="text-[12px] text-neutral-700 mt-1">
-                              {m.dimensions && (
-                                <span>
-                                  <span className="text-neutral-400">Misure: </span>
-                                  <span className="font-mono">{m.dimensions}</span>
-                                </span>
-                              )}
-                              {m.dimensions && m.openingType && " · "}
-                              {m.openingType && (
-                                <span>
-                                  <span className="text-neutral-400">Apertura: </span>
-                                  {m.openingType}
-                                </span>
-                              )}
-                            </p>
-                          )}
-
-                          {hasStructuredSpecs ? (
-                            <dl className="mt-1.5 space-y-0.5 text-[12px] text-neutral-600">
-                              {m.materialProfile && (
-                                <div>
-                                  <dt className="inline text-neutral-400">Profilo / Materiale: </dt>
-                                  <dd className="inline">{m.materialProfile}</dd>
-                                </div>
-                              )}
-                              {m.glassType && (
-                                <div>
-                                  <dt className="inline text-neutral-400">Vetro: </dt>
-                                  <dd className="inline">{m.glassType}</dd>
-                                </div>
-                              )}
-                              {m.finishColor && (
-                                <div>
-                                  <dt className="inline text-neutral-400">Finitura: </dt>
-                                  <dd className="inline">{m.finishColor}</dd>
-                                </div>
-                              )}
-                              {m.accessories && (
-                                <div>
-                                  <dt className="inline text-neutral-400">Accessori: </dt>
-                                  <dd className="inline">{m.accessories}</dd>
-                                </div>
-                              )}
-                            </dl>
-                          ) : (
-                            <p className="text-neutral-600 mt-1 text-[12px] leading-snug">
-                              {m.description}
-                            </p>
-                          )}
-
-                          {m.practicalBenefit && (
-                            <p className="text-neutral-500 mt-1 text-[11px]">
-                              Prestazioni: {m.practicalBenefit}
-                            </p>
-                          )}
-                        </td>
-                        <td className="py-3.5 px-3 text-right tabular-nums text-neutral-700">
-                          {hasPrice ? qty : "—"}
-                        </td>
-                        <td className="py-3.5 px-3 text-right tabular-nums text-neutral-700">
-                          {hasPrice ? eur(m.unitPrice ?? 0) : "—"}
-                        </td>
-                        <td className="py-3.5 pl-3 text-right tabular-nums font-medium text-neutral-950">
-                          {rowTotal !== null ? eur(rowTotal) : "—"}
-                        </td>
-                      </tr>
-                    );
-                  })}
-
-                  {posaVal > 0 && (
-                    <tr className="break-inside-avoid align-top">
-                      <td className="py-3.5 pr-4">
-                        <div className="flex items-baseline gap-2">
-                          <span className="font-mono text-[11px] font-semibold text-neutral-900 bg-neutral-100 px-1.5 py-0.5">
-                            POSA
-                          </span>
-                          <span className="font-semibold text-neutral-950">
-                            Posa in Opera Qualificata, Smaltimento e Materiali di Consumo
-                          </span>
-                        </div>
-                        <p className="text-neutral-600 mt-1 text-[12px] leading-snug">
-                          Smontaggio accurato dei vecchi telai e trasporto a discarica autorizzata;
-                          posa certificata a norma UNI 11673 con nastri autoespandenti, schiume
-                          isolanti certificate e sigillanti elastici perimetrali; pulizia di fine
-                          cantiere e collaudo finale.
-                        </p>
-                      </td>
-                      <td className="py-3.5 px-3 text-right tabular-nums text-neutral-700">
-                        1
-                      </td>
-                      <td className="py-3.5 px-3 text-right tabular-nums text-neutral-700">
-                        {eur(posaVal)}
-                      </td>
-                      <td className="py-3.5 pl-3 text-right tabular-nums font-medium text-neutral-950">
-                        {eur(posaVal)}
-                      </td>
-                    </tr>
-                  )}
-                </tbody>
-              </table>
-              {!hasItemizedPrices && (
-                <p className="text-[11px] text-neutral-400 mt-2">
-                  Importo fornitura calcolato a corpo come da riepilogo economico.
-                </p>
-              )}
-            </div>
-          </Section>
-
-          <Section n={3} title="Tempistiche di produzione e consegna">
+          <Section n={2} title="Tempistiche di produzione e consegna">
             <ol className="space-y-1.5">
               {timelineLines.map((line, idx) => (
                 <li
@@ -607,7 +302,7 @@ export function PreventivoDocument({
             </ol>
           </Section>
 
-          <Section n={4} title="Condizioni fiscali, pagamento e riepilogo economico">
+          <Section n={3} title="Condizioni fiscali, pagamento e riepilogo economico">
             <div className="grid grid-cols-1 sm:grid-cols-12 gap-8 items-start">
               {/* Condizioni e garanzie a sinistra */}
               <div className="sm:col-span-6 space-y-3 text-[12px] text-neutral-600">

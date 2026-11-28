@@ -1,0 +1,1 @@
+ALTER TABLE "preventive" ALTER COLUMN "company_name" SET DEFAULT 'SG Serramenti S.n.c.';

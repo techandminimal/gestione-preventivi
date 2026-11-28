@@ -1,15 +1,8 @@
 import { jsPDF } from "jspdf";
 import type { Preventivo } from "@/types/preventive";
 import type { Customer } from "@/types/customer";
-import type { ModuleItem } from "@/schemas/preventive";
 import { parseSignatureCertificate } from "@/lib/quote-signature";
-
-const CATEGORY_LABEL: Record<NonNullable<ModuleItem["category"]>, string> = {
-  infisso: "Infisso",
-  sicurezza: "Sicurezza",
-  complemento: "Complemento",
-  posa: "Posa",
-};
+import { resolveCompanyName } from "@/lib/company-name";
 
 function sanitizePdfText(input?: string | null): string {
   if (!input) return "";
@@ -51,12 +44,7 @@ export function generatePreventivoPdfBuffer(
   };
 
   const companyName = sanitizePdfText(
-    preventivo.companyName &&
-      preventivo.companyName !== "Infissi & Design S.r.l." &&
-      preventivo.companyName !== "Rossi Serramenti & Design" &&
-      preventivo.companyName !== "SG Serramenti S.n.c."
-      ? preventivo.companyName
-      : "Aura Serramenti S.r.l."
+    resolveCompanyName(preventivo.companyName, "Aura Serramenti S.r.l.")
   );
 
   const companyClaim = sanitizePdfText(
@@ -249,172 +237,12 @@ export function generatePreventivoPdfBuffer(
   doc.text(objLines, marginX, y);
   y += objLines.length * 4.3 + 4;
 
-  // ================= 02 ABACO VANI E SPECIFICHE =================
-  drawSectionHeader("02", "Abaco vani, specifiche tecniche e sicurezza");
-
-  const modules: ModuleItem[] = Array.isArray(preventivo.modules)
-    ? (preventivo.modules as ModuleItem[])
-    : [];
-
-  // Header tabella
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(7.5);
-  doc.setTextColor(110, 110, 118);
-  doc.text("VANO / SPECIFICHE TECNICHE", marginX, y);
-  doc.text("QTA", marginX + 118, y, { align: "right" });
-  doc.text("PREZZO UNIT.", marginX + 147, y, { align: "right" });
-  doc.text("IMPORTO", pageWidth - marginX, y, { align: "right" });
-  y += 2;
-  doc.setDrawColor(180, 180, 188);
-  doc.setLineWidth(0.3);
-  doc.line(marginX, y, pageWidth - marginX, y);
-  y += 4.5;
-
-  const descColWidth = 108;
-
-  for (const m of modules) {
-    const qty = m.quantity ?? 1;
-    const hasPrice = typeof m.unitPrice === "number";
-    const rowTotal = hasPrice ? (m.unitPrice ?? 0) * qty : null;
-
-    const titleParts = [
-      m.code ? `[${sanitizePdfText(m.code)}]` : "",
-      sanitizePdfText(m.name),
-      m.category ? `(${CATEGORY_LABEL[m.category]})` : "",
-    ]
-      .filter(Boolean)
-      .join(" ");
-
-    const detailLines: string[] = [];
-    if (m.dimensions || m.openingType) {
-      detailLines.push(
-        [
-          m.dimensions ? `Misure: ${sanitizePdfText(m.dimensions)}` : "",
-          m.openingType ? `Apertura: ${sanitizePdfText(m.openingType)}` : "",
-        ]
-          .filter(Boolean)
-          .join(" | ")
-      );
-    }
-    if (m.materialProfile) {
-      detailLines.push(`Profilo: ${sanitizePdfText(m.materialProfile)}`);
-    }
-    if (m.glassType) {
-      detailLines.push(`Vetro: ${sanitizePdfText(m.glassType)}`);
-    }
-    if (m.finishColor || m.accessories) {
-      detailLines.push(
-        [
-          m.finishColor ? `Finitura: ${sanitizePdfText(m.finishColor)}` : "",
-          m.accessories ? `Accessori: ${sanitizePdfText(m.accessories)}` : "",
-        ]
-          .filter(Boolean)
-          .join(" | ")
-      );
-    }
-    if (!m.materialProfile && !m.glassType && m.description) {
-      detailLines.push(sanitizePdfText(m.description));
-    }
-    if (m.practicalBenefit) {
-      detailLines.push(`Prestazioni: ${sanitizePdfText(m.practicalBenefit)}`);
-    }
-
-    const wrappedTitle = doc.splitTextToSize(titleParts, descColWidth);
-    const wrappedDetails = detailLines.flatMap((line) =>
-      doc.splitTextToSize(line, descColWidth)
-    );
-    const rowHeight =
-      wrappedTitle.length * 4.2 + wrappedDetails.length * 3.8 + 4;
-
-    ensureSpace(rowHeight + 2);
-
-    doc.setFont("helvetica", "bold");
-    doc.setFontSize(9);
-    doc.setTextColor(17, 17, 19);
-    doc.text(wrappedTitle, marginX, y);
-
-    doc.setFont("helvetica", "normal");
-    doc.setFontSize(8.5);
-    doc.setTextColor(60, 60, 68);
-    doc.text(hasPrice ? String(qty) : "-", marginX + 118, y, {
-      align: "right",
-    });
-    doc.text(
-      hasPrice ? eurPdf(m.unitPrice ?? 0) : "-",
-      marginX + 147,
-      y,
-      { align: "right" }
-    );
-
-    doc.setFont("helvetica", "bold");
-    doc.setTextColor(17, 17, 19);
-    doc.text(
-      rowTotal !== null ? eurPdf(rowTotal) : "-",
-      pageWidth - marginX,
-      y,
-      { align: "right" }
-    );
-
-    let subY = y + wrappedTitle.length * 4.2;
-    if (wrappedDetails.length > 0) {
-      doc.setFont("helvetica", "normal");
-      doc.setFontSize(8);
-      doc.setTextColor(95, 95, 105);
-      doc.text(wrappedDetails, marginX, subY);
-      subY += wrappedDetails.length * 3.8;
-    }
-
-    y = subY + 2.5;
-    doc.setDrawColor(235, 235, 240);
-    doc.setLineWidth(0.2);
-    doc.line(marginX, y, pageWidth - marginX, y);
-    y += 4;
-  }
-
-  const modulesSubtotal = modules.reduce((acc, m) => {
-    if (typeof m.unitPrice === "number") {
-      return acc + m.unitPrice * (m.quantity ?? 1);
-    }
-    return acc;
-  }, 0);
-
   const fornituraVal =
-    parseFloat(preventivo.setupFee || preventivo.totalAmount || "0") ||
-    modulesSubtotal ||
-    0;
+    parseFloat(preventivo.setupFee || preventivo.totalAmount || "0") || 0;
   const posaVal =
     parseFloat(preventivo.installationFee || preventivo.monthlyFee || "0") || 0;
 
-  if (posaVal > 0) {
-    ensureSpace(16);
-    doc.setFont("helvetica", "bold");
-    doc.setFontSize(9);
-    doc.setTextColor(17, 17, 19);
-    doc.text(
-      "[POSA] Posa in Opera Qualificata, Smaltimento e Materiali",
-      marginX,
-      y
-    );
-    doc.setFont("helvetica", "normal");
-    doc.setFontSize(8.5);
-    doc.text("1", marginX + 118, y, { align: "right" });
-    doc.text(eurPdf(posaVal), marginX + 147, y, { align: "right" });
-    doc.setFont("helvetica", "bold");
-    doc.text(eurPdf(posaVal), pageWidth - marginX, y, { align: "right" });
-
-    y += 4.2;
-    doc.setFont("helvetica", "normal");
-    doc.setFontSize(8);
-    doc.setTextColor(95, 95, 105);
-    const posaDesc = doc.splitTextToSize(
-      "Smontaggio vecchi telai e trasporto a discarica autorizzata; posa certificata a norma UNI 11673 e collaudo finale.",
-      descColWidth
-    );
-    doc.text(posaDesc, marginX, y);
-    y += posaDesc.length * 3.8 + 4;
-  }
-
-  // ================= 03 TEMPISTICHE =================
+  // ================= 02 TEMPISTICHE =================
   const timelineLines = sanitizePdfText(
     preventivo.timeline ||
       "Rilievo misure esecutivo in cantiere con tecnico specializzato\nProduzione su misura e controllo qualita in stabilimento (3-4 settimane)\nPosa in opera certificata (norma UNI 11673) e smaltimento vecchi infissi"
@@ -423,7 +251,7 @@ export function generatePreventivoPdfBuffer(
     .map((l) => l.replace(/^\s*Fase\s*\d+\s*:\s*/i, "").trim())
     .filter(Boolean);
 
-  drawSectionHeader("03", "Tempistiche di produzione e consegna");
+  drawSectionHeader("02", "Tempistiche di produzione e consegna");
   for (let i = 0; i < timelineLines.length; i++) {
     ensureSpace(7);
     doc.setFont("courier", "normal");
@@ -440,9 +268,9 @@ export function generatePreventivoPdfBuffer(
   }
   y += 2;
 
-  // ================= 04 RIEPILOGO ECONOMICO E CONDIZIONI =================
+  // ================= 03 RIEPILOGO ECONOMICO E CONDIZIONI =================
   drawSectionHeader(
-    "04",
+    "03",
     "Condizioni fiscali, pagamento e riepilogo economico"
   );
   ensureSpace(48);

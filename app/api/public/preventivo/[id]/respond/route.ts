@@ -7,10 +7,9 @@ import {
   verifyQuoteActionToken,
 } from "@/lib/quote-signature";
 import { and, eq } from "drizzle-orm";
+import { canRespondToPreventive, type PreventiveStatus } from "@/lib/preventive-workflow";
 
-type RouteContext = {
-  params: Promise<{ id: string }>;
-};
+import type { RouteContext } from "@/types/api";
 
 export async function POST(request: Request, { params }: RouteContext) {
   try {
@@ -37,6 +36,13 @@ export async function POST(request: Request, { params }: RouteContext) {
       return NextResponse.json(
         { error: "Preventivo non trovato" },
         { status: 404 }
+      );
+    }
+
+    if (!canRespondToPreventive(foundPreventive.status as PreventiveStatus)) {
+      return NextResponse.json(
+        { error: "Il preventivo non è più disponibile per accettazione o rifiuto" },
+        { status: 409 }
       );
     }
 

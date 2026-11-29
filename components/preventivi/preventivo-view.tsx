@@ -161,6 +161,10 @@ export function PreventivoView({ onCountChange }: PreventivoViewProps) {
   };
 
   const openEditModal = (item: Preventivo) => {
+    if (item.status === "accepted") {
+      alert("Questo preventivo è già stato accettato e firmato: non può più essere modificato.");
+      return;
+    }
     setEditingPreventivo(item);
     setQuoteNumber(item.quoteNumber);
     setCustomerId(item.customerId);
@@ -202,7 +206,26 @@ export function PreventivoView({ onCountChange }: PreventivoViewProps) {
 
   const handleSubmitPreventivo = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!quoteNumber.trim() || !customerId) return;
+    if (editingPreventivo && editingPreventivo.status === "accepted") {
+      alert("I preventivi accettati e firmati non possono essere modificati.");
+      return;
+    }
+    if (!quoteNumber.trim()) {
+      alert("Il numero del preventivo è obbligatorio.");
+      return;
+    }
+    if (!customerId) {
+      alert("Seleziona un cliente per il preventivo.");
+      return;
+    }
+    if (!objective.trim()) {
+      alert("L'oggetto dell'intervento è obbligatorio.");
+      return;
+    }
+    if (fornituraNumeric <= 0 && posaNumeric <= 0) {
+      alert("Inserisci un importo valido per fornitura o posa.");
+      return;
+    }
 
     const parsedFollowupDays = Number.parseInt(followupDays, 10);
     const resolvedFollowupDays = Number.isNaN(parsedFollowupDays)

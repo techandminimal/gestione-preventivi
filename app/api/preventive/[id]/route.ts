@@ -60,6 +60,13 @@ export async function PUT(request: Request, { params }: RouteContext) {
             return NextResponse.json({ error: "preventive not found" }, { status: 404 });
         }
 
+        if (currentPreventive.status === "accepted") {
+            return NextResponse.json(
+                { error: "Un preventivo firmato e accettato è immutabile e non può essere modificato" },
+                { status: 409 }
+            );
+        }
+
         if (
             resendEmail &&
             (currentPreventive.status === "accepted" ||

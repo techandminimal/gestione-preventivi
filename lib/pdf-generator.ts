@@ -79,73 +79,77 @@ export function generatePreventivoPdfBuffer(
     );
 
   // ================= INTESTAZIONE AZIENDALE =================
-  doc.setFillColor(17, 17, 19);
-  doc.rect(marginX, y, 10, 10, "F");
+  doc.setFillColor(15, 23, 42); // slate-900
+  doc.roundedRect(marginX, y, 11, 11, 1.5, 1.5, "F");
   doc.setTextColor(255, 255, 255);
   doc.setFont("helvetica", "bold");
-  doc.setFontSize(10);
-  doc.text("AS", marginX + 5, y + 6.3, { align: "center" });
+  doc.setFontSize(10.5);
+  doc.text("AS", marginX + 5.5, y + 7.2, { align: "center" });
 
-  doc.setTextColor(17, 17, 19);
+  doc.setTextColor(15, 23, 42);
   doc.setFont("helvetica", "bold");
-  doc.setFontSize(13);
-  doc.text(companyName, marginX + 13, y + 4.5);
+  doc.setFontSize(13.5);
+  doc.text(companyName, marginX + 14, y + 4.5);
 
   doc.setFont("helvetica", "normal");
   doc.setFontSize(8.5);
-  doc.setTextColor(90, 90, 98);
-  doc.text(companyClaim, marginX + 13, y + 9);
+  doc.setTextColor(71, 85, 105);
+  doc.text(companyClaim, marginX + 14, y + 9);
 
-  doc.setFontSize(8);
-  doc.setTextColor(110, 110, 118);
+  doc.setFontSize(7.5);
+  doc.setTextColor(100, 116, 139);
   doc.text(
     "Via delle Industrie, 42 - 00100 Roma (RM) | Tel. 06 90001234",
-    marginX + 13,
+    marginX + 14,
     y + 13.5
   );
   doc.text(
-    "info@auraserramenti.it | www.auraserramenti.it",
-    marginX + 13,
+    "info@sgserramenti.it | Certificazione Posa Qualificata UNI 11673",
+    marginX + 14,
     y + 17.5
   );
 
   // Box destra Numero Preventivo
+  doc.setFillColor(248, 250, 252);
+  doc.setDrawColor(226, 232, 240);
+  doc.roundedRect(pageWidth - marginX - 58, y - 1, 58, 21, 1.5, 1.5, "FD");
+
   doc.setFont("helvetica", "bold");
-  doc.setFontSize(7.5);
-  doc.setTextColor(130, 130, 138);
-  doc.text("PROPOSTA COMMERCIALE", pageWidth - marginX, y + 3.5, {
+  doc.setFontSize(7);
+  doc.setTextColor(100, 116, 139);
+  doc.text("PROPOSTA COMMERCIALE", pageWidth - marginX - 4, y + 3.5, {
     align: "right",
   });
 
   doc.setFont("courier", "bold");
   doc.setFontSize(12);
-  doc.setTextColor(17, 17, 19);
+  doc.setTextColor(15, 23, 42);
   doc.text(
     sanitizePdfText(preventivo.quoteNumber),
-    pageWidth - marginX,
+    pageWidth - marginX - 4,
     y + 9,
     { align: "right" }
   );
 
   doc.setFont("helvetica", "normal");
-  doc.setFontSize(8);
-  doc.setTextColor(100, 100, 108);
+  doc.setFontSize(7.5);
+  doc.setTextColor(71, 85, 105);
   doc.text(
-    `Data emissione: ${formatDate(issuedAt)}`,
-    pageWidth - marginX,
+    `Emissione: ${formatDate(issuedAt)}`,
+    pageWidth - marginX - 4,
     y + 13.5,
     { align: "right" }
   );
   doc.text(
-    `Validita offerta: ${formatDate(validUntil)} (30 gg)`,
-    pageWidth - marginX,
+    `Validita: ${formatDate(validUntil)} (30 gg)`,
+    pageWidth - marginX - 4,
     y + 17.5,
     { align: "right" }
   );
 
-  y += 22;
-  doc.setDrawColor(17, 17, 19);
-  doc.setLineWidth(0.5);
+  y += 24;
+  doc.setDrawColor(15, 23, 42);
+  doc.setLineWidth(0.6);
   doc.line(marginX, y, pageWidth - marginX, y);
   y += 7;
 

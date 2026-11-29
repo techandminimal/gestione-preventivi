@@ -12,21 +12,30 @@ const eur = (n: number) =>
 function Section({
   n,
   title,
+  subtitle,
   children,
 }: {
   n: number;
   title: string;
+  subtitle?: string;
   children: React.ReactNode;
 }) {
   return (
-    <section className="py-5 border-t border-neutral-200 break-inside-avoid">
-      <div className="flex items-baseline gap-3 mb-3">
-        <span className="text-[10px] font-mono text-neutral-400 tabular-nums">
-          {String(n).padStart(2, "0")}
-        </span>
-        <h3 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-neutral-900">
-          {title}
-        </h3>
+    <section className="py-6 border-t border-slate-200/80 break-inside-avoid">
+      <div className="flex items-baseline justify-between gap-3 mb-3.5">
+        <div className="flex items-center gap-2.5">
+          <span className="w-5 h-5 rounded flex items-center justify-center bg-slate-900 text-white font-mono text-[10px] font-semibold tabular-nums">
+            {n}
+          </span>
+          <h3 className="text-xs font-bold uppercase tracking-[0.16em] text-slate-900">
+            {title}
+          </h3>
+        </div>
+        {subtitle && (
+          <span className="text-[11px] text-slate-400 font-medium">
+            {subtitle}
+          </span>
+        )}
       </div>
       {children}
     </section>
@@ -213,216 +222,264 @@ export function PreventivoDocument({
         {/* Foglio A4 */}
         <article
           id="preventivo-print-sheet"
-          className="bg-white text-neutral-800 px-8 py-10 sm:px-14 sm:py-12 font-sans text-[13px] leading-relaxed shadow-xl print:shadow-none print:p-0"
+          className="bg-white text-slate-800 px-8 py-10 sm:px-14 sm:py-12 font-sans text-[13px] leading-relaxed shadow-2xl rounded-sm print:rounded-none print:shadow-none print:p-0 border border-slate-200/60 print:border-none"
         >
+          {/* Barra decorativa superiore per eleganza professionale */}
+          <div className="h-1.5 w-full bg-gradient-to-r from-slate-900 via-slate-800 to-amber-600 rounded-t mb-8 -mt-2 print:hidden" />
+
           {/* Intestazione Aziendale */}
-          <header className="flex flex-col sm:flex-row sm:items-start justify-between gap-6 pb-8 border-b-2 border-neutral-900">
-            <div className="flex items-start gap-3.5">
-              <div className="w-10 h-10 bg-neutral-900 text-white flex items-center justify-center font-semibold text-sm tracking-wider shrink-0 mt-0.5">
+          <header className="flex flex-col sm:flex-row sm:items-start justify-between gap-6 pb-8 border-b-2 border-slate-900">
+            <div className="flex items-start gap-4">
+              <div className="w-12 h-12 rounded-lg bg-slate-900 text-white flex items-center justify-center font-bold text-base tracking-wider shrink-0 shadow-sm">
                 AS
               </div>
               <div>
-                <h1 className="text-lg font-bold tracking-tight text-neutral-950">
+                <div className="inline-block px-2 py-0.5 mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-slate-700 bg-slate-100 rounded">
+                  SG Serramenti S.n.c.
+                </div>
+                <h1 className="text-xl font-black tracking-tight text-slate-950">
                   {companyName}
                 </h1>
-                <p className="text-xs text-neutral-600">{companyClaim}</p>
-                <p className="text-[11px] text-neutral-500 mt-2 leading-5">
-                  Via delle Industrie, 42 · 00100 Roma (RM)
-                  <br />
-                  Tel. 06 90001234 · info@auraserramenti.it
-                  <br />
-                  www.auraserramenti.it
-                </p>
+                <p className="text-xs font-medium text-slate-600 mt-0.5">{companyClaim}</p>
+                <div className="text-[11px] text-slate-500 mt-2.5 leading-relaxed space-y-0.5">
+                  <p>Sede Operativa: Via delle Industrie, 42 · 00100 Roma (RM)</p>
+                  <p>Tel. 06 90001234 · Assistenza &amp; Ordini: info@sgserramenti.it</p>
+                  <p className="text-slate-400 font-mono text-[10px]">P.IVA / C.F. IT01234567890 · Certificazione Posa Qualificata UNI 11673</p>
+                </div>
               </div>
             </div>
 
-            <div className="sm:text-right shrink-0 space-y-1">
-              <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-neutral-400">
+            <div className="sm:text-right shrink-0 bg-slate-50 p-4 rounded-lg border border-slate-200/80 min-w-[220px]">
+              <span className="inline-block text-[10px] font-bold uppercase tracking-[0.2em] text-slate-500 mb-1">
                 Proposta Commerciale
-              </p>
-              <p className="font-mono text-base font-semibold text-neutral-950">
+              </span>
+              <p className="font-mono text-lg font-bold text-slate-950 tracking-tight">
                 {preventivo.quoteNumber}
               </p>
-              <div className="text-[11px] text-neutral-500 pt-1 space-y-0.5">
-                <p>Data emissione: {formatDate(issuedAt)}</p>
-                <p>Validità offerta: {formatDate(validUntil)} (30 gg)</p>
+              <div className="text-[11px] text-slate-600 pt-2 border-t border-slate-200 mt-2 space-y-1">
+                <div className="flex sm:justify-end gap-2">
+                  <span className="text-slate-400">Emissione:</span>
+                  <span className="font-medium text-slate-800">{formatDate(issuedAt)}</span>
+                </div>
+                <div className="flex sm:justify-end gap-2">
+                  <span className="text-slate-400">Validità:</span>
+                  <span className="font-medium text-slate-800">{formatDate(validUntil)} (30 gg)</span>
+                </div>
               </div>
             </div>
           </header>
 
-          {/* Destinatario */}
-          <div className="py-6 grid grid-cols-1 sm:grid-cols-2 gap-6">
-            <div>
-              <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-neutral-400 mb-1">
+          {/* Destinatario e Cantiere */}
+          <div className="py-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="p-4 rounded-lg bg-slate-50/60 border border-slate-200/70">
+              <span className="text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400 block mb-1">
                 Spett.le Committente
-              </p>
-              <p className="text-[15px] font-semibold text-neutral-950">
+              </span>
+              <p className="text-[15px] font-bold text-slate-950">
                 {clientName}
               </p>
               {clientContact && (
-                <p className="text-neutral-600 mt-0.5">{clientContact}</p>
+                <p className="text-xs text-slate-600 mt-1 flex items-center gap-1.5">
+                  <span className="font-medium text-slate-700">C.A.:</span> {clientContact}
+                </p>
               )}
               {customer?.vatNumber && (
-                <p className="text-neutral-500 font-mono text-[11px] mt-1">
-                  C.F. / P.IVA {customer.vatNumber}
+                <p className="text-slate-500 font-mono text-[11px] mt-1.5 bg-white px-2 py-0.5 rounded border border-slate-200 inline-block">
+                  C.F. / P.IVA: {customer.vatNumber}
                 </p>
               )}
             </div>
 
-            <div>
-              <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-neutral-400 mb-1">
+            <div className="p-4 rounded-lg bg-slate-50/60 border border-slate-200/70">
+              <span className="text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400 block mb-1">
                 Luogo di Esecuzione / Cantiere
+              </span>
+              <p className="text-sm font-semibold text-slate-900">
+                {clientAddress || "Indirizzo cliente / Da concordare"}
               </p>
-              <p className="text-neutral-800">{clientAddress}</p>
               {customer?.phone && (
-                <p className="text-neutral-500 text-[12px] mt-0.5">
-                  Tel. {customer.phone}
+                <p className="text-slate-600 text-xs mt-1">
+                  Recapito tel: <span className="font-medium">{customer.phone}</span>
+                </p>
+              )}
+              {customer?.email && (
+                <p className="text-slate-500 text-[11px] mt-0.5 truncate">
+                  Email: {customer.email}
                 </p>
               )}
             </div>
           </div>
 
-          <Section n={1} title="Oggetto dell'intervento">
-            <p className="text-neutral-700 max-w-[68ch]">{objectiveText}</p>
+          <Section n={1} title="Oggetto dell'intervento" subtitle="Capitolato &amp; Prestazioni">
+            <div className="bg-slate-50/40 rounded-lg p-4 border border-slate-200/60">
+              <p className="text-slate-700 text-xs sm:text-[13px] leading-relaxed max-w-[72ch]">
+                {objectiveText}
+              </p>
+            </div>
           </Section>
 
-          <Section n={2} title="Tempistiche di produzione e consegna">
-            <ol className="space-y-1.5">
+          <Section n={2} title="Fasi operative e cronoprogramma" subtitle="Dalla conferma al collaudo">
+            <div className="space-y-2">
               {timelineLines.map((line, idx) => (
-                <li
+                <div
                   key={idx}
-                  className="grid grid-cols-[4.5rem_1fr] text-neutral-700"
+                  className="flex items-start gap-3 p-3 rounded-lg bg-white border border-slate-200/70 shadow-2xs hover:border-slate-300 transition-colors"
                 >
-                  <span className="text-neutral-400 font-mono text-[11px] pt-0.5">
-                    FASE {String(idx + 1).padStart(2, "0")}
-                  </span>
-                  <span>{line}</span>
-                </li>
+                  <div className="shrink-0 flex items-center justify-center w-7 h-7 rounded-full bg-slate-100 text-slate-800 font-mono text-xs font-bold border border-slate-200">
+                    {idx + 1}
+                  </div>
+                  <div className="pt-0.5">
+                    <p className="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-0.5">
+                      Fase {String(idx + 1).padStart(2, "0")}
+                    </p>
+                    <p className="text-xs sm:text-[13px] text-slate-800 font-medium">
+                      {line}
+                    </p>
+                  </div>
+                </div>
               ))}
-            </ol>
+            </div>
           </Section>
 
-          <Section n={3} title="Condizioni fiscali, pagamento e riepilogo economico">
+          <Section n={3} title="Condizioni contrattuali e riepilogo economico" subtitle="Quadro finanziario">
             <div className="grid grid-cols-1 sm:grid-cols-12 gap-8 items-start">
               {/* Condizioni e garanzie a sinistra */}
-              <div className="sm:col-span-6 space-y-3 text-[12px] text-neutral-600">
-                <div>
-                  <p className="font-semibold text-neutral-900 mb-0.5">
-                    Termini di pagamento
+              <div className="sm:col-span-6 space-y-4 text-xs text-slate-600">
+                <div className="p-3.5 rounded-lg border border-slate-200/80 bg-slate-50/50">
+                  <p className="font-bold text-slate-900 mb-1 flex items-center gap-1.5">
+                    <span className="w-1.5 h-1.5 rounded-full bg-slate-900"></span>
+                    Termini e modalità di pagamento
                   </p>
-                  <p>{paymentTermsText}</p>
+                  <p className="text-slate-700 leading-relaxed">{paymentTermsText}</p>
                 </div>
-                <div>
-                  <p className="font-semibold text-neutral-900 mb-0.5">
-                    Regime IVA e pratica ENEA
+
+                <div className="p-3.5 rounded-lg border border-slate-200/80 bg-slate-50/50">
+                  <p className="font-bold text-slate-900 mb-1 flex items-center gap-1.5">
+                    <span className="w-1.5 h-1.5 rounded-full bg-slate-900"></span>
+                    Regime fiscale e Pratica ENEA
                   </p>
-                  <p>
+                  <p className="text-slate-700 leading-relaxed">
                     Aliquota applicata:{" "}
-                    <span className="font-medium text-neutral-900">
-                      IVA {vatRate}%
-                    </span>
+                    <strong className="text-slate-900">IVA {vatRate}%</strong>
                     {vatRate === 10
-                      ? " (agevolata per interventi di manutenzione/ristrutturazione su edilizia residenziale, L. 488/99, previa dichiarazione del committente)."
-                      : " (aliquota ordinaria)."}
+                      ? " (agevolata su beni significativi ed edilizia residenziale, L. 488/99)."
+                      : " (aliquota ordinaria di legge)."}
                   </p>
                   {deductionRate > 0 && (
-                    <p className="mt-1">
-                      Pratica di asseverazione ENEA:{" "}
-                      <span className="font-medium text-neutral-900">
+                    <p className="mt-1 text-slate-700 leading-relaxed">
+                      Gestione asseverazione e pratica ENEA:{" "}
+                      <strong className="text-slate-900">
                         {eneaIncluded
-                          ? "Inclusa nella presente offerta"
-                          : "Esclusa (a carico del committente o del tecnico incaricato)"}
-                      </span>
-                      .
+                          ? "Inclusa nel servizio"
+                          : "A cura del committente o suo tecnico"}
+                      </strong>.
                     </p>
                   )}
                 </div>
-                <div>
-                  <p className="font-semibold text-neutral-900 mb-0.5">
-                    Garanzie e conformità
+
+                <div className="p-3.5 rounded-lg border border-slate-200/80 bg-slate-50/50">
+                  <p className="font-bold text-slate-900 mb-1 flex items-center gap-1.5">
+                    <span className="w-1.5 h-1.5 rounded-full bg-slate-900"></span>
+                    Garanzie, Marcatura CE e Posa Qualificata
                   </p>
-                  <p>
-                    Serramenti marcati CE (EN 14351-1) con garanzia di legge su
-                    profili e ferramenta. Posa eseguita secondo norma UNI 11673.
+                  <p className="text-slate-700 leading-relaxed">
+                    Infissi provvisti di marcatura CE (normativa armonizzata EN 14351-1). 
+                    Posa eseguita secondo criteri ad alta efficienza e norma UNI 11673.
                   </p>
                 </div>
+
                 {notesText && (
-                  <div className="pt-2 border-t border-neutral-200">
-                    <p className="font-semibold text-neutral-900 mb-0.5">
-                      Note e condizioni speciali
+                  <div className="p-3.5 rounded-lg border border-amber-200 bg-amber-50/40 text-amber-950">
+                    <p className="font-bold text-amber-900 mb-1 flex items-center gap-1.5">
+                      <span className="w-1.5 h-1.5 rounded-full bg-amber-600"></span>
+                      Note e prescrizioni esecutive
                     </p>
-                    <p className="whitespace-pre-line text-neutral-700 bg-neutral-50 p-2.5 border border-neutral-200 rounded">
+                    <p className="whitespace-pre-line text-xs leading-relaxed text-amber-900">
                       {notesText}
                     </p>
                   </div>
                 )}
-                <p className="text-[11px] text-neutral-400">
-                  Offerta valida 30 giorni dalla data di emissione. Escluse opere
-                  murarie o elettriche non espressamente indicate.
+
+                <p className="text-[11px] text-slate-400 italic">
+                  * Offerta valida 30 giorni dalla data di emissione. Salvo errori od omissioni di stampa.
                 </p>
               </div>
 
               {/* Totali a destra */}
               <div className="sm:col-span-6">
-                <dl className="tabular-nums space-y-1.5 border border-neutral-200 p-4">
-                  <div className="flex justify-between text-neutral-600">
-                    <dt>Fornitura serramenti e complementi</dt>
-                    <dd>{eur(fornituraVal)}</dd>
+                <div className="rounded-xl border border-slate-300 shadow-sm overflow-hidden bg-white">
+                  <div className="bg-slate-900 text-white px-4 py-2.5 flex items-center justify-between">
+                    <span className="text-xs font-bold uppercase tracking-wider">Computo Economico</span>
+                    <span className="font-mono text-xs text-slate-300">EUR</span>
                   </div>
-                  {posaVal > 0 && (
-                    <div className="flex justify-between text-neutral-600">
-                      <dt>Posa in opera, smaltimento e materiali</dt>
-                      <dd>{eur(posaVal)}</dd>
+
+                  <dl className="p-4 tabular-nums space-y-2 text-xs">
+                    <div className="flex justify-between text-slate-600">
+                      <dt>Fornitura serramenti e complementi</dt>
+                      <dd className="font-medium text-slate-900">{eur(fornituraVal)}</dd>
                     </div>
-                  )}
-                  {scontoVal > 0 && (
-                    <>
-                      <div className="flex justify-between text-neutral-500 pt-1 border-t border-dashed border-neutral-200">
-                        <dt>Subtotale Lordo Imponibile</dt>
-                        <dd>{eur(lordoImponibile)}</dd>
+                    {posaVal > 0 && (
+                      <div className="flex justify-between text-slate-600">
+                        <dt>Posa qualificata e smaltimento vecchi telai</dt>
+                        <dd className="font-medium text-slate-900">{eur(posaVal)}</dd>
                       </div>
-                      <div className="flex justify-between text-emerald-700 font-medium">
-                        <dt>
-                          Sconto Commerciale
-                          {discountRate > 0 ? ` (${discountRate}%)` : ""}
-                        </dt>
-                        <dd>- {eur(scontoVal)}</dd>
+                    )}
+
+                    {scontoVal > 0 && (
+                      <>
+                        <div className="flex justify-between text-slate-400 pt-2 border-t border-dashed border-slate-200">
+                          <dt>Subtotale Lordo Imponibile</dt>
+                          <dd>{eur(lordoImponibile)}</dd>
+                        </div>
+                        <div className="flex justify-between text-emerald-700 font-semibold bg-emerald-50/70 px-2 py-1 rounded">
+                          <dt>
+                            Sconto Commerciale Applicato
+                            {discountRate > 0 ? ` (${discountRate}%)` : ""}
+                          </dt>
+                          <dd>- {eur(scontoVal)}</dd>
+                        </div>
+                      </>
+                    )}
+
+                    <div className="flex justify-between pt-2 border-t border-slate-200 font-semibold text-slate-900">
+                      <dt>Totale Imponibile Netto</dt>
+                      <dd className="text-sm">{eur(imponibileTotale)}</dd>
+                    </div>
+
+                    <div className="flex justify-between text-slate-600">
+                      <dt>IVA {vatRate}% (stimata)</dt>
+                      <dd>{eur(ivaVal)}</dd>
+                    </div>
+
+                    <div className="flex justify-between items-center pt-3 mt-1 border-t-2 border-slate-900 font-bold text-slate-950 bg-slate-50/80 -mx-4 -mb-4 px-4 py-3">
+                      <div>
+                        <dt className="text-xs uppercase tracking-wider text-slate-600">Totale Documento</dt>
+                        <p className="text-[10px] text-slate-400 font-normal">IVA inclusa</p>
                       </div>
-                    </>
-                  )}
-                  <div className="flex justify-between pt-2 border-t border-neutral-200 font-medium text-neutral-900">
-                    <dt>Totale Imponibile</dt>
-                    <dd>{eur(imponibileTotale)}</dd>
-                  </div>
-                  <div className="flex justify-between text-neutral-600">
-                    <dt>IVA {vatRate}%</dt>
-                    <dd>{eur(ivaVal)}</dd>
-                  </div>
-                  <div className="flex justify-between pt-2.5 mt-1 border-t-2 border-neutral-900 font-bold text-neutral-950 text-[15px]">
-                    <dt>Totale Documento</dt>
-                    <dd>{eur(totaleConIva)}</dd>
-                  </div>
-                </dl>
+                      <dd className="text-lg font-black text-slate-900">{eur(totaleConIva)}</dd>
+                    </div>
+                  </dl>
+                </div>
 
                 {deductionRate > 0 && (
-                  <div className="mt-3 border border-neutral-200 bg-neutral-50/70 p-3.5 text-[12px] tabular-nums">
-                    <p className="font-semibold text-neutral-900">
-                      Stima Detrazione Fiscale {deductionRate}% (Bonus Casa / Ecobonus)
+                  <div className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50/40 p-4 text-xs tabular-nums">
+                    <div className="flex items-center gap-2 text-emerald-900 font-bold mb-1">
+                      <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
+                      <span>Opportunità Detrazione Fiscale {deductionRate}%</span>
+                    </div>
+                    <p className="text-[11px] text-emerald-800 leading-relaxed">
+                      Recuperabile tramite detrazione IRPEF in 10 rate annuali in dichiarazione dei redditi.
                     </p>
-                    <p className="text-[11px] text-neutral-500 mt-0.5 leading-snug">
-                      Recupero IRPEF in 10 quote annuali nella dichiarazione dei
-                      redditi (non è uno sconto immediato in fattura).
-                    </p>
-                    <div className="mt-2.5 pt-2 border-t border-neutral-200 space-y-1">
-                      <div className="flex justify-between text-neutral-700">
-                        <span>Totale recuperabile ({deductionRate}%)</span>
-                        <span className="font-medium">
+                    <div className="mt-3 pt-2.5 border-t border-emerald-200/80 space-y-1.5">
+                      <div className="flex justify-between text-emerald-900">
+                        <span>Detrazione complessiva ({deductionRate}%):</span>
+                        <span className="font-bold">
                           {eur(taxSavings)} ({eur(annualTaxSaving)}/anno)
                         </span>
                       </div>
-                      <div className="flex justify-between text-neutral-950 font-semibold">
-                        <span>Spesa netta stimata post-recupero</span>
-                        <span>{eur(netCost)}</span>
+                      <div className="flex justify-between text-slate-950 font-black text-sm pt-1 border-t border-emerald-200/60">
+                        <span>Costo effettivo stimato:</span>
+                        <span className="text-emerald-950 font-extrabold">{eur(netCost)}</span>
                       </div>
                     </div>
                   </div>

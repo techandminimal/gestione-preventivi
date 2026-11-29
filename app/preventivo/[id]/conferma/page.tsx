@@ -33,6 +33,23 @@ function ConfermaPreventivoContent() {
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [hasDrawnSignature, setHasDrawnSignature] = useState(false);
 
+  // Quote Requests (Domande, Modifiche, Sopralluogo)
+  const [existingRequests, setExistingRequests] = useState<Array<{
+    id: number;
+    type: "question" | "change_request" | "survey";
+    text: string;
+    status: "open" | "in_progress" | "closed";
+    proposedAvailability?: string[] | null;
+    scheduledAt?: string | null;
+    createdAt: string;
+  }>>([]);
+  const [activeRequestTab, setActiveRequestTab] = useState<"question" | "change_request" | "survey" | null>(null);
+  const [requestText, setRequestText] = useState("");
+  const [availabilitySlots, setAvailabilitySlots] = useState(["", "", ""]);
+  const [submittingRequest, setSubmittingRequest] = useState(false);
+  const [requestSuccessMessage, setRequestSuccessMessage] = useState<string | null>(null);
+  const [requestErrorMessage, setRequestErrorMessage] = useState<string | null>(null);
+
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const isDrawingRef = useRef(false);
 
@@ -57,6 +74,11 @@ function ConfermaPreventivoContent() {
       .finally(() => {
         setLoading(false);
       });
+
+    publicPreventivoService
+      .getRequests(id, token)
+      .then((reqs) => setExistingRequests(reqs))
+      .catch((err) => console.error("Errore recupero richieste:", err));
   }, [id, token]);
 
   const getCanvasPoint = (
@@ -193,6 +215,39 @@ function ConfermaPreventivoContent() {
       );
     } finally {
       setSubmitting(false);
+    }
+  };
+
+  const handleQuoteRequestSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!id || !activeRequestTab) return;
+
+    setSubmittingRequest(true);
+    setRequestErrorMessage(null);
+    setRequestSuccessMessage(null);
+
+    try {
+      const filteredSlots = availabilitySlots.map(s => s.trim()).filter(Boolean);
+      await publicPreventivoService.submitRequest(id, {
+        token,
+        type: activeRequestTab,
+        text: requestText,
+        proposedAvailability: activeRequestTab === "survey" ? filteredSlots : undefined,
+      });
+
+      setRequestSuccessMessage("Richiesta inviata con successo! Un nostro commerciale ti risponderà a breve.");
+      setRequestText("");
+      setAvailabilitySlots(["", "", ""]);
+      setActiveRequestTab(null);
+
+      // Ricarica la lista delle richieste
+      const updatedReqs = await publicPreventivoService.getRequests(id, token);
+      setExistingRequests(updatedReqs);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : "Errore durante l'invio della richiesta";
+      setRequestErrorMessage(msg);
+    } finally {
+      setSubmittingRequest(false);
     }
   };
 
@@ -473,6 +528,209 @@ function ConfermaPreventivoContent() {
         customer={customer ?? undefined}
         inline
       />
+
+      {/* Sezione Richieste dal Portale (Domande, Modifiche, Sopralluogo) */}
+      <div className="max-w-[860px] mx-auto bg-white border border-slate-200 rounded-xl shadow-sm p-5 sm:p-6 print:hidden space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-neutral-200 pb-3">
+          <div>
+            <h2 className="text-sm font-bold text-neutral-900">
+              Hai bisogno di chiarimenti o modifiche prima di procedere?
+            </h2>
+            <p className="text-xs text-neutral-500 mt-0.5">
+              Puoi inviare una richiesta diretta al nostro ufficio commerciale. Riceverai riscontro a breve.
+            </p>
+          </div>
+
+          <div className="flex items-center gap-1.5 flex-wrap">
+            <button
+              type="button"
+              onClick={() => {
+                setActiveRequestTab(activeRequestTab === "question" ? null : "question");
+                setRequestErrorMessage(null);
+                setRequestSuccessMessage(null);
+              }}
+              className={`px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors cursor-pointer ${
+                activeRequestTab === "question"
+                  ? "bg-slate-900 text-white border-slate-900"
+                  : "bg-white text-slate-700 border-neutral-300 hover:bg-neutral-50"
+              }`}
+            >
+              Fai una domanda
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setActiveRequestTab(activeRequestTab === "change_request" ? null : "change_request");
+                setRequestErrorMessage(null);
+                setRequestSuccessMessage(null);
+              }}
+              className={`px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors cursor-pointer ${
+                activeRequestTab === "change_request"
+                  ? "bg-slate-900 text-white border-slate-900"
+                  : "bg-white text-slate-700 border-neutral-300 hover:bg-neutral-50"
+              }`}
+            >
+              Richiedi una modifica
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setActiveRequestTab(activeRequestTab === "survey" ? null : "survey");
+                setRequestErrorMessage(null);
+                setRequestSuccessMessage(null);
+              }}
+              className={`px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors cursor-pointer ${
+                activeRequestTab === "survey"
+                  ? "bg-slate-900 text-white border-slate-900"
+                  : "bg-white text-slate-700 border-neutral-300 hover:bg-neutral-50"
+              }`}
+            >
+              Proponi sopralluogo
+            </button>
+          </div>
+        </div>
+
+        {requestSuccessMessage && (
+          <div className="p-3 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-lg text-xs font-medium flex items-center gap-2">
+            <IconCheckCircle className="w-4 h-4 text-emerald-600 shrink-0" />
+            <span>{requestSuccessMessage}</span>
+          </div>
+        )}
+
+        {/* Form di invio richiesta */}
+        {activeRequestTab && (
+          <form onSubmit={handleQuoteRequestSubmit} className="space-y-3 bg-neutral-50 p-4 rounded-lg border border-neutral-200">
+            <div>
+              <label className="block text-xs font-semibold text-neutral-800 mb-1">
+                {activeRequestTab === "question" && "La tua domanda per il commerciale:"}
+                {activeRequestTab === "change_request" && "Descrivi le modifiche desiderate (es. cambio colore, tipo di vetro, accessori):"}
+                {activeRequestTab === "survey" && "Note e preferenze per il sopralluogo tecnico:"}
+              </label>
+              <textarea
+                required
+                rows={3}
+                value={requestText}
+                onChange={(e) => setRequestText(e.target.value)}
+                placeholder={
+                  activeRequestTab === "survey"
+                    ? "Es: Preferenza per la mattina, citofonare al piano 2..."
+                    : "Scrivi qui il tuo messaggio..."
+                }
+                className="w-full px-3 py-2 text-xs border border-neutral-300 rounded-md bg-white focus:outline-none focus:border-neutral-900"
+              />
+            </div>
+
+            {/* Campi data/ora per il sopralluogo */}
+            {activeRequestTab === "survey" && (
+              <div className="space-y-1.5">
+                <span className="block text-xs font-semibold text-neutral-800">
+                  Date e orari proposti per la visita (fino a 3 opzioni):
+                </span>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                  <input
+                    type="text"
+                    required
+                    placeholder="Opzione 1 (es. Lun 10:00-12:00)"
+                    value={availabilitySlots[0]}
+                    onChange={(e) =>
+                      setAvailabilitySlots([e.target.value, availabilitySlots[1], availabilitySlots[2]])
+                    }
+                    className="px-2.5 py-1.5 text-xs border border-neutral-300 rounded bg-white"
+                  />
+                  <input
+                    type="text"
+                    placeholder="Opzione 2 (es. Mar pom.)"
+                    value={availabilitySlots[1]}
+                    onChange={(e) =>
+                      setAvailabilitySlots([availabilitySlots[0], e.target.value, availabilitySlots[2]])
+                    }
+                    className="px-2.5 py-1.5 text-xs border border-neutral-300 rounded bg-white"
+                  />
+                  <input
+                    type="text"
+                    placeholder="Opzione 3 (facoltativa)"
+                    value={availabilitySlots[2]}
+                    onChange={(e) =>
+                      setAvailabilitySlots([availabilitySlots[0], availabilitySlots[1], e.target.value])
+                    }
+                    className="px-2.5 py-1.5 text-xs border border-neutral-300 rounded bg-white"
+                  />
+                </div>
+              </div>
+            )}
+
+            {requestErrorMessage && (
+              <p className="text-xs font-medium text-red-600 bg-red-50 border border-red-200 rounded px-2.5 py-1.5">
+                {requestErrorMessage}
+              </p>
+            )}
+
+            <div className="flex items-center justify-end gap-2 pt-1">
+              <button
+                type="button"
+                onClick={() => setActiveRequestTab(null)}
+                className="px-3 py-1.5 text-xs rounded border border-neutral-300 bg-white text-neutral-700 hover:bg-neutral-100 cursor-pointer"
+              >
+                Annulla
+              </button>
+              <button
+                type="submit"
+                disabled={submittingRequest}
+                className="px-4 py-1.5 text-xs font-semibold text-white bg-[#b89b68] hover:bg-[#a68a57] rounded cursor-pointer disabled:opacity-50"
+              >
+                {submittingRequest ? "Invio in corso..." : "Invia Richiesta"}
+              </button>
+            </div>
+          </form>
+        )}
+
+        {/* Storico Richieste inviate */}
+        {existingRequests.length > 0 && (
+          <div className="pt-2">
+            <h3 className="text-xs font-semibold text-neutral-700 mb-2">
+              Richieste inviate per questo preventivo:
+            </h3>
+            <div className="space-y-2">
+              {existingRequests.map((r) => {
+                const statusLabels = {
+                  open: { label: "Ricevuta", cls: "bg-amber-100 text-amber-800" },
+                  in_progress: { label: "In lavorazione", cls: "bg-blue-100 text-blue-800" },
+                  closed: { label: "Completata", cls: "bg-emerald-100 text-emerald-800" },
+                };
+                const typeLabels = {
+                  question: "Domanda",
+                  change_request: "Richiesta Modifica",
+                  survey: "Sopralluogo",
+                };
+                const s = statusLabels[r.status] || statusLabels.open;
+                return (
+                  <div key={r.id} className="p-3 bg-neutral-50 rounded-lg border border-neutral-200 text-xs space-y-1">
+                    <div className="flex items-center justify-between">
+                      <span className="font-semibold text-neutral-800">
+                        {typeLabels[r.type] || r.type}
+                      </span>
+                      <span className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${s.cls}`}>
+                        {s.label}
+                      </span>
+                    </div>
+                    <p className="text-neutral-600">{r.text}</p>
+                    {r.proposedAvailability && r.proposedAvailability.length > 0 && (
+                      <p className="text-[11px] text-neutral-500">
+                        Disponibilità proposte: {r.proposedAvailability.join(", ")}
+                      </p>
+                    )}
+                    {r.scheduledAt && (
+                      <p className="text-[11px] font-medium text-emerald-700">
+                        Sopralluogo concordato per il: {new Date(r.scheduledAt).toLocaleDateString("it-IT")}
+                      </p>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
+      </div>
     </div>
   );
 }

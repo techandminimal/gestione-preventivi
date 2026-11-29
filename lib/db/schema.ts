@@ -212,12 +212,137 @@ export const reminder = pgTable(
   ]
 );
 
+export const commessa = pgTable(
+  "commessa",
+  {
+    id: serial("id").primaryKey(),
+    code: varchar("code", { length: 50 }).notNull().unique(),
+    preventiveId: integer("preventive_id")
+      .notNull()
+      .references(() => preventive.id, { onDelete: "cascade" }),
+    phase: varchar("phase", { length: 50 }).default("rilievo").notNull(),
+    notes: text("notes"),
+    rilievoPlannedAt: timestamp("rilievo_planned_at"),
+    rilievoActualAt: timestamp("rilievo_actual_at"),
+    produzionePlannedAt: timestamp("produzione_planned_at"),
+    produzioneActualAt: timestamp("produzione_actual_at"),
+    consegnaPlannedAt: timestamp("consegna_planned_at"),
+    consegnaActualAt: timestamp("consegna_actual_at"),
+    posaPlannedAt: timestamp("posa_planned_at"),
+    posaActualAt: timestamp("posa_actual_at"),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at")
+      .defaultNow()
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (table) => [
+    index("commessa_preventiveId_idx").on(table.preventiveId),
+    index("commessa_phase_idx").on(table.phase),
+  ]
+);
+
+export const quoteRequest = pgTable(
+  "quote_request",
+  {
+    id: serial("id").primaryKey(),
+    preventiveId: integer("preventive_id")
+      .notNull()
+      .references(() => preventive.id, { onDelete: "cascade" }),
+    commercialId: text("commercial_id")
+      .notNull()
+      .references(() => user.id),
+    type: varchar("type", { length: 50 }).notNull(), // question, change_request, survey
+    text: text("text").notNull(),
+    status: varchar("status", { length: 30 }).default("open").notNull(), // open, in_progress, closed
+    proposedAvailability: jsonb("proposed_availability").$type<string[]>(),
+    scheduledAt: timestamp("scheduled_at"), // sopralluogo o appuntamento confermato
+    internalNotes: text("internal_notes"),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at")
+      .defaultNow()
+      .$onUpdate(() => new Date())
+      .notNull(),
+    closedAt: timestamp("closed_at"),
+  },
+  (table) => [
+    index("quoteRequest_preventiveId_idx").on(table.preventiveId),
+    index("quoteRequest_commercialId_idx").on(table.commercialId),
+    index("quoteRequest_status_idx").on(table.status),
+  ]
+);
+
+export const appointment = pgTable(
+  "appointment",
+  {
+    id: serial("id").primaryKey(),
+    customerId: integer("customer_id")
+      .notNull()
+      .references(() => customer.id, { onDelete: "cascade" }),
+    commessaId: integer("commessa_id")
+      .references(() => commessa.id, { onDelete: "set null" }),
+    preventiveId: integer("preventive_id")
+      .references(() => preventive.id, { onDelete: "set null" }),
+    type: varchar("type", { length: 50 }).notNull(), // sopraluogo, rilievo, consegna, posa
+    title: varchar("title", { length: 200 }).notNull(),
+    status: varchar("status", { length: 30 }).default("confermato").notNull(), // proposto, confermato, completato, riprogrammato
+    startDate: timestamp("start_date").notNull(),
+    durationMinutes: integer("duration_minutes").default(60).notNull(),
+    address: text("address"),
+    assignedTeam: varchar("assigned_team", { length: 150 }), // referente tecnico o squadra di posa (es. Squadra Alpha, Marco Tecnico)
+    notes: text("notes"),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at")
+      .defaultNow()
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (table) => [
+    index("appointment_customerId_idx").on(table.customerId),
+    index("appointment_commessaId_idx").on(table.commessaId),
+    index("appointment_preventiveId_idx").on(table.preventiveId),
+    index("appointment_startDate_idx").on(table.startDate),
+    index("appointment_status_idx").on(table.status),
+    index("appointment_assignedTeam_idx").on(table.assignedTeam),
+  ]
+);
+
+export const paymentRecord = pgTable(
+  "payment_record",
+  {
+    id: serial("id").primaryKey(),
+    commessaId: integer("commessa_id")
+      .notNull()
+      .references(() => commessa.id, { onDelete: "cascade" }),
+    installmentType: varchar("installment_type", { length: 50 }).default("acconto").notNull(), // acconto, saldo, rata
+    amountExpected: numeric("amount_expected", { precision: 10, scale: 2 }).notNull(),
+    amountPaid: numeric("amount_paid", { precision: 10, scale: 2 }).default("0.00").notNull(),
+    dueDate: timestamp("due_date"),
+    paidAt: timestamp("paid_at"),
+    status: varchar("status", { length: 30 }).default("in_attesa").notNull(), // in_attesa, parziale, incassato, scaduto
+    invoiceReference: varchar("invoice_reference", { length: 150 }), // Rif. testuale: es. "Fattura acconto n. 12/2026"
+    paymentMethod: varchar("payment_method", { length: 50 }).default("bonifico"), // bonifico, pos, contanti, riba
+    notes: text("notes"),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at")
+      .defaultNow()
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (table) => [
+    index("paymentRecord_commessaId_idx").on(table.commessaId),
+    index("paymentRecord_status_idx").on(table.status),
+    index("paymentRecord_dueDate_idx").on(table.dueDate),
+  ]
+);
+
 export const userRelations = relations(user, ({ many }) => ({
   sessions: many(session),
   accounts: many(account),
   preventivi: many(preventive),
   emails: many(email),
   reminders: many(reminder),
+  quoteRequests: many(quoteRequest),
 }));
 
 export const sessionRelations = relations(session, ({ one }) => ({
@@ -236,6 +361,7 @@ export const accountRelations = relations(account, ({ one }) => ({
 
 export const customerRelations = relations(customer, ({ many }) => ({
   preventivi: many(preventive),
+  appointments: many(appointment),
 }));
 
 export const preventiveRelations = relations(preventive, ({ one, many }) => ({
@@ -250,6 +376,54 @@ export const preventiveRelations = relations(preventive, ({ one, many }) => ({
   services: many(service),
   emails: many(email),
   reminders: many(reminder),
+  commessa: one(commessa, {
+    fields: [preventive.id],
+    references: [commessa.preventiveId],
+  }),
+  quoteRequests: many(quoteRequest),
+  appointments: many(appointment),
+}));
+
+export const quoteRequestRelations = relations(quoteRequest, ({ one }) => ({
+  preventive: one(preventive, {
+    fields: [quoteRequest.preventiveId],
+    references: [preventive.id],
+  }),
+  commercial: one(user, {
+    fields: [quoteRequest.commercialId],
+    references: [user.id],
+  }),
+}));
+
+export const commessaRelations = relations(commessa, ({ one, many }) => ({
+  preventive: one(preventive, {
+    fields: [commessa.preventiveId],
+    references: [preventive.id],
+  }),
+  appointments: many(appointment),
+  payments: many(paymentRecord),
+}));
+
+export const paymentRecordRelations = relations(paymentRecord, ({ one }) => ({
+  commessa: one(commessa, {
+    fields: [paymentRecord.commessaId],
+    references: [commessa.id],
+  }),
+}));
+
+export const appointmentRelations = relations(appointment, ({ one }) => ({
+  customer: one(customer, {
+    fields: [appointment.customerId],
+    references: [customer.id],
+  }),
+  commessa: one(commessa, {
+    fields: [appointment.commessaId],
+    references: [commessa.id],
+  }),
+  preventive: one(preventive, {
+    fields: [appointment.preventiveId],
+    references: [preventive.id],
+  }),
 }));
 
 export const serviceRelations = relations(service, ({ one }) => ({

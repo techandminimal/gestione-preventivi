@@ -2,7 +2,8 @@ import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { and, eq } from "drizzle-orm";
 import { updatepreventiveSchema } from "@/schemas/preventive";
-import { customer, email, preventive, reminder } from "@/lib/db/schema";
+import { customer, email, preventive, reminder, commessa } from "@/lib/db/schema";
+import { generateCommessaCode } from "@/lib/commessa-code";
 import { parseSender, sendPreventivoEmail } from "@/lib/email";
 import {
     processDueFollowups,
@@ -171,6 +172,24 @@ export async function PUT(request: Request, { params }: RouteContext) {
                         eq(reminder.status, "pending")
                     )
                 );
+
+            // Se il preventivo è accettato, assicurati che la commessa esista
+            if (updated.status === "accepted") {
+                const [existingCommessa] = await db
+                    .select()
+                    .from(commessa)
+                    .where(eq(commessa.preventiveId, preventiveId));
+
+                if (!existingCommessa) {
+                    const commessaCode = await generateCommessaCode();
+                    await db.insert(commessa).values({
+                        code: commessaCode,
+                        preventiveId,
+                        phase: "rilievo",
+                        notes: `Commessa creata per il preventivo ${updated.quoteNumber}`,
+                    });
+                }
+            }
         } else if (updated.autoFollowup && updated.status === "sent") {
             // Se autoFollowup viene attivato su un preventivo già inviato, pianifica il reminder se non esiste
             const [lastEmail] = await db

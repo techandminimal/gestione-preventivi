@@ -30,6 +30,11 @@ export function generateQuoteActionToken(preventiveId: number): string {
     .digest("hex");
 }
 
+export function getPublicQuotePortalUrl(preventiveId: number): string {
+  const token = generateQuoteActionToken(preventiveId);
+  return `${getPublicBaseUrl()}/preventivo/${preventiveId}/conferma?token=${token}`;
+}
+
 export function verifyQuoteActionToken(
   preventiveId: number,
   token: string

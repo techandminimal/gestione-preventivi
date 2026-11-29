@@ -310,11 +310,11 @@ export function PreventivoView({ onCountChange }: PreventivoViewProps) {
         </div>
       )}
       {/* Header */}
-      <div className="page-heading flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl">Preventivi</h1>
-          <p className="text-sm mt-1">
-            Crea, modifica e gestisci i solleciti ai clienti.
+          <h1 className="text-2xl lg:text-3xl font-bold text-[#11141a] tracking-tight">Preventivi</h1>
+          <p className="text-xs lg:text-sm text-[#667085] mt-1">
+            Crea, traccia e gestisci le offerte e i solleciti ai clienti.
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -324,40 +324,38 @@ export function PreventivoView({ onCountChange }: PreventivoViewProps) {
             className="ui-button-primary"
           >
             <IconPlus className="w-4 h-4" />
-            Nuovo preventivo
+            <span>Nuovo preventivo</span>
           </button>
         </div>
       </div>
 
-      {/* Numeri chiave */}
-      <dl className="preventivi-stats grid grid-cols-2 lg:grid-cols-4 surface-card overflow-hidden divide-x divide-slate-200">
-        {stats.map((s) => (
-          <div key={s.label} className="px-5 py-4 border-b border-r border-slate-200 last:border-r-0">
-            <dt className="text-xs font-medium text-slate-500">{s.label}</dt>
-            <dd className="mt-1 text-xl font-bold tabular-nums text-slate-900">
-              {s.value}
-              {s.note && (
-                <span className="ml-2 text-xs font-normal text-slate-500">{s.note}</span>
-              )}
-            </dd>
+      {/* Riepilogo */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        {stats.map((stat) => (
+          <div key={stat.label} className="surface-card p-5">
+            <p className="text-xs font-semibold text-[#667085] uppercase tracking-wider">
+              {stat.label}
+            </p>
+            <p className="text-xl lg:text-2xl font-bold text-[#11141a] mt-3 tabular-nums">
+              {stat.value}
+            </p>
+            {stat.note && (
+              <p className="text-xs text-[#667085] mt-1">{stat.note}</p>
+            )}
           </div>
         ))}
-      </dl>
+      </div>
 
       {/* Elenco */}
       <div>
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-3">
-          <div className="flex items-center gap-1 text-sm overflow-x-auto">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-4">
+          <div className="flex items-center gap-1.5 text-xs overflow-x-auto pb-1">
             {[{ id: "all", label: "Tutti" }, ...STATUSES].map((tab) => (
               <button
                 key={tab.id}
                 type="button"
                 onClick={() => setStatusFilter(tab.id)}
-                className={`px-3 py-1.5 rounded-md whitespace-nowrap transition-colors cursor-pointer ${
-                  statusFilter === tab.id
-                    ? "bg-slate-900 text-white font-medium"
-                    : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
-                }`}
+                className={`pill-tab ${statusFilter === tab.id ? "active" : ""}`}
               >
                 {tab.label}
               </button>
@@ -365,13 +363,13 @@ export function PreventivoView({ onCountChange }: PreventivoViewProps) {
           </div>
 
           <div className="relative w-full md:max-w-xs">
-            <IconSearch className="absolute left-3 top-1/2 -translate-y-1/2 w-[18px] h-[18px] text-neutral-600 pointer-events-none" />
+            <IconSearch className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#667085] pointer-events-none" />
             <input
               type="search"
-              placeholder="Cerca numero o cliente"
+              placeholder="Cerca numero o cliente..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className={`${inputCls} pl-10`}
+              className="ui-search-input"
             />
           </div>
         </div>
@@ -428,7 +426,7 @@ export function PreventivoView({ onCountChange }: PreventivoViewProps) {
                             {eur(amountOf(item))}
                           </td>
                           <td className="py-3 px-4">
-                            <span className="inline-flex items-center gap-1.5 px-2 py-0.5 text-xs text-neutral-700 bg-neutral-50 border border-neutral-200 rounded-md">
+                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium text-[#344054] bg-[#f8f9fa] border border-[#eaecf0] rounded-full">
                               <span
                                 className={`w-1.5 h-1.5 rounded-full ${st.dot}`}
                               />

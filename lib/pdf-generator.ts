@@ -1,7 +1,10 @@
 import { jsPDF } from "jspdf";
 import type { Preventivo } from "@/types/preventive";
 import type { Customer } from "@/types/customer";
-import { parseSignatureCertificate } from "@/lib/quote-signature";
+import {
+  getPublicQuotePortalUrl,
+  parseSignatureCertificate,
+} from "@/lib/quote-signature";
 import { resolveCompanyName } from "@/lib/company-name";
 
 function sanitizePdfText(input?: string | null): string {
@@ -24,6 +27,8 @@ export function generatePreventivoPdfBuffer(
   preventivo: Preventivo,
   customer?: Customer | null
 ): Buffer {
+  const portalUrl = getPublicQuotePortalUrl(preventivo.id);
+
   const doc = new jsPDF({
     orientation: "portrait",
     unit: "mm",
@@ -484,6 +489,42 @@ export function generatePreventivoPdfBuffer(
   } else {
     doc.text("FIRMA E DATA", marginX + contentWidth / 2 + 6, y);
   }
+
+  y += signatureCert?.decision === "accepted" ? 19 : 10;
+  ensureSpace(36);
+
+  doc.setFillColor(250, 250, 252);
+  doc.setDrawColor(215, 215, 222);
+  doc.roundedRect(marginX, y, contentWidth, 34, 2, 2, "FD");
+
+  const portalTextX = marginX + 4;
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(9);
+  doc.setTextColor(17, 17, 19);
+  doc.text("Accedi al portale del preventivo", portalTextX, y + 7);
+
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(7.5);
+  doc.setTextColor(75, 75, 82);
+  doc.text(
+    "Consulta la proposta, firma per accettarla o invia una domanda, una modifica o una richiesta di sopralluogo.",
+    portalTextX,
+    y + 13,
+    { maxWidth: 137 }
+  );
+
+  const portalLinkLabel = "Apri il portale online";
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(8);
+  doc.setTextColor(37, 99, 235);
+  doc.text(portalLinkLabel, portalTextX, y + 25);
+  doc.link(
+    portalTextX,
+    y + 21,
+    doc.getTextWidth(portalLinkLabel),
+    5,
+    { url: portalUrl }
+  );
 
   const arrayBuf = doc.output("arraybuffer");
   return Buffer.from(arrayBuf);

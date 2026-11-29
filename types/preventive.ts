@@ -5,6 +5,7 @@ import type { Commercial } from "./commercial";
 import type { Service } from "./service";
 import type { Email } from "./email";
 import type { Reminder } from "./reminder";
+import type { Commessa } from "./commessa";
 
 export type PreventiveStatus =
   | "draft"
@@ -23,6 +24,7 @@ export type PreventiveWithRelations = Preventive & {
   services?: Service[];
   emails?: Email[];
   reminders?: Reminder[];
+  commessa?: Commessa;
 };
 
 export interface PreventivoFilters {

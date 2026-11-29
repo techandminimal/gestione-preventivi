@@ -159,10 +159,10 @@ export function CustomerView({ onCountChange }: CustomerViewProps) {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-bold text-slate-900 tracking-tight">
+          <h2 className="text-2xl lg:text-3xl font-bold text-[#11141a] tracking-tight">
             Clienti
           </h2>
-          <p className="text-sm text-slate-500 mt-1">
+          <p className="text-xs lg:text-sm text-[#667085] mt-1">
             Gestione clienti, partite IVA e recapiti di fatturazione dello studio.
           </p>
         </div>
@@ -180,22 +180,19 @@ export function CustomerView({ onCountChange }: CustomerViewProps) {
       </div>
 
       {/* KPI Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <StatCard
           title="Totale Clienti"
           value={customers.length}
-          subtitle="Anagrafiche attive in archivio"
+          subtitle="Anagrafiche in archivio"
           icon={<IconUsers className="w-5 h-5" />}
-          iconBgColor="bg-blue-50 text-blue-600"
-          tone="green"
         />
         <StatCard
           title="Partite IVA / Società"
           value={vatCount}
           subtitle={`${Math.round((vatCount / (customers.length || 1)) * 100)}% con posizione fiscale`}
-          icon={<IconBuilding className="w-5 h-5" />}
-          iconBgColor="bg-emerald-50 text-emerald-600"
-          tone="green"
+          icon={<IconBuilding className="w-5 h-5 text-emerald-600" />}
+          iconBgColor="bg-emerald-50"
         />
         <StatCard
           title="Ultima Registrazione"
@@ -205,18 +202,17 @@ export function CustomerView({ onCountChange }: CustomerViewProps) {
               ? new Date(lastCustomer.createdAt).toLocaleDateString("it-IT")
               : "Nessun cliente registrato"
           }
-          icon={<IconClock className="w-5 h-5" />}
-          iconBgColor="bg-amber-50 text-amber-600"
-          tone="green"
+          icon={<IconClock className="w-5 h-5 text-amber-600" />}
+          iconBgColor="bg-amber-50"
         />
       </div>
 
       {/* Main Table Card */}
       <div className="surface-card overflow-hidden">
         {/* Table Toolbar */}
-        <div className="p-4 sm:p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="relative w-full sm:max-w-xs">
-            <span className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-slate-600">
+        <div className="p-4 sm:p-5 border-b border-[#eaecf0] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="relative w-full sm:max-w-sm">
+            <span className="absolute inset-y-0 left-0 flex items-center pl-3.5 pointer-events-none text-[#667085]">
               <IconSearch className="w-4 h-4" />
             </span>
             <input
@@ -224,12 +220,12 @@ export function CustomerView({ onCountChange }: CustomerViewProps) {
               placeholder="Cerca per nome, email o P.IVA..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="ui-input pl-9"
+              className="ui-search-input"
             />
           </div>
 
-          <div className="text-xs text-slate-500 font-medium">
-            Trovati <span className="font-semibold text-slate-800">{filteredCustomers.length}</span> su {customers.length} clienti
+          <div className="text-xs text-[#667085] font-medium">
+            Trovati <span className="font-semibold text-[#11141a]">{filteredCustomers.length}</span> su {customers.length} clienti
           </div>
         </div>
 
@@ -256,15 +252,15 @@ export function CustomerView({ onCountChange }: CustomerViewProps) {
               <div className="overflow-x-auto">
                 <table className="surface-table text-left text-xs">
                   <thead>
-                    <tr className="bg-slate-50/80 border-b border-slate-200 text-slate-500 font-semibold uppercase tracking-wider">
-                      <th className="py-3 px-5">Cliente / Ragione Sociale</th>
-                      <th className="py-3 px-4">P.IVA / Cod. Fiscale</th>
-                      <th className="py-3 px-4">Recapiti</th>
-                      <th className="py-3 px-4">Data Registrazione</th>
-                      <th className="py-3 px-5 text-right">Azioni</th>
+                    <tr className="bg-[#fbfcfd] border-b border-[#eaecf0] text-[#667085] font-semibold">
+                      <th className="py-3.5 px-5">Cliente / Ragione Sociale</th>
+                      <th className="py-3.5 px-4">P.IVA / Cod. Fiscale</th>
+                      <th className="py-3.5 px-4">Recapiti</th>
+                      <th className="py-3.5 px-4">Data Registrazione</th>
+                      <th className="py-3.5 px-5 text-right">Azioni</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100">
+                  <tbody className="divide-y divide-[#eaecf0]">
                     {filteredCustomers.map((customer) => {
                       const initials = customer.name
                         .split(" ")
@@ -276,49 +272,49 @@ export function CustomerView({ onCountChange }: CustomerViewProps) {
                       return (
                         <tr
                           key={customer.id}
-                          className="hover:bg-slate-50/70 transition-colors"
+                          className="hover:bg-[#f9fafb] transition-colors"
                         >
-                          <td className="py-3.5 px-5">
+                          <td className="py-4 px-5">
                             <div className="flex items-center gap-3">
-                              <div className="w-8 h-8 rounded-lg bg-blue-100 text-blue-700 font-semibold flex items-center justify-center text-[11px] shrink-0">
+                              <div className="w-9 h-9 rounded-full bg-[#11141a] text-white font-semibold flex items-center justify-center text-xs shrink-0">
                                 {initials || "CL"}
                               </div>
                               <div>
-                                <span className="font-semibold text-slate-900 text-xs block">
+                                <span className="font-semibold text-[#11141a] text-xs block">
                                   {customer.name}
                                 </span>
-                                <span className="text-[11px] text-slate-400">
-                                  ID Cliente #{customer.id}
+                                <span className="text-[11px] text-[#667085]">
+                                  #{customer.id} {customer.contactPerson ? `· ${customer.contactPerson}` : ""}
                                 </span>
                               </div>
                             </div>
                           </td>
 
-                          <td className="py-3.5 px-4 font-mono text-[11px] text-slate-700">
+                          <td className="py-4 px-4 font-mono text-[11px] text-[#344054]">
                             {customer.vatNumber ? (
-                              <span className="px-2 py-0.5 rounded bg-slate-100 font-medium">
+                              <span className="px-2.5 py-1 rounded-full bg-[#f2f4f7] font-medium border border-[#eaecf0]">
                                 {customer.vatNumber}
                               </span>
                             ) : (
-                              <span className="text-slate-400 italic">Non presente</span>
+                              <span className="text-[#98a2b3] italic">Non presente</span>
                             )}
                           </td>
 
-                          <td className="py-3.5 px-4 text-slate-600">
+                          <td className="py-4 px-4 text-[#344054]">
                             <div className="space-y-0.5">
-                              <div className="flex items-center gap-1.5 text-slate-800">
-                                <IconMail className="w-3.5 h-3.5 text-slate-400" />
+                              <div className="flex items-center gap-1.5 text-[#11141a]">
+                                <IconMail className="w-3.5 h-3.5 text-[#667085]" />
                                 <span>{customer.email}</span>
                               </div>
                               {customer.phone && (
-                                <div className="text-[11px] text-slate-400">
+                                <div className="text-[11px] text-[#667085]">
                                   {customer.phone}
                                 </div>
                               )}
                             </div>
                           </td>
 
-                          <td className="py-3.5 px-4 text-slate-500 tabular-nums">
+                          <td className="py-4 px-4 text-[#667085] tabular-nums">
                             {customer.createdAt
                               ? new Date(customer.createdAt).toLocaleDateString("it-IT", {
                                   day: "2-digit",
@@ -328,12 +324,12 @@ export function CustomerView({ onCountChange }: CustomerViewProps) {
                               : "—"}
                           </td>
 
-                          <td className="py-3.5 px-5 text-right whitespace-nowrap">
-                            <div className="inline-flex items-center gap-1">
+                          <td className="py-4 px-5 text-right whitespace-nowrap">
+                            <div className="inline-flex items-center gap-1.5">
                               <button
                                 type="button"
                                 onClick={() => openEditModal(customer)}
-                                className="p-1.5 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-md transition-colors"
+                                className="p-2 text-[#667085] hover:text-[#11141a] hover:bg-[#f2f4f7] rounded-full transition-colors"
                                 title="Modifica cliente"
                               >
                                 <IconEdit className="w-4 h-4" />
@@ -341,7 +337,7 @@ export function CustomerView({ onCountChange }: CustomerViewProps) {
                               <button
                                 type="button"
                                 onClick={() => setDeleteCandidate(customer)}
-                                className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-md transition-colors"
+                                className="p-2 text-[#667085] hover:text-rose-600 hover:bg-rose-50 rounded-full transition-colors"
                                 title="Elimina cliente"
                               >
                                 <IconTrash className="w-4 h-4" />

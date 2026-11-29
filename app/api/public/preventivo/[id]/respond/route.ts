@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
-import { customer, preventive, reminder, verification } from "@/lib/db/schema";
+import { customer, preventive, reminder, verification, commessa } from "@/lib/db/schema";
+import { generateCommessaCode } from "@/lib/commessa-code";
 import {
   computeQuoteDocumentHash,
   SignatureCertificate,
@@ -175,6 +176,23 @@ export async function POST(request: Request, { params }: RouteContext) {
         })
         .where(eq(preventive.id, preventiveId))
         .returning();
+
+      // Creazione automatica della Commessa operativa alla firma/accettazione
+      // Mantiene inalterato lo stato 'accepted' del preventivo
+      const [existingCommessa] = await db
+        .select()
+        .from(commessa)
+        .where(eq(commessa.preventiveId, preventiveId));
+
+      if (!existingCommessa) {
+        const commessaCode = await generateCommessaCode();
+        await db.insert(commessa).values({
+          code: commessaCode,
+          preventiveId,
+          phase: "rilievo",
+          notes: `Generata automaticamente dall'accettazione del preventivo ${foundPreventive.quoteNumber}. Firmatario: ${signerName}.`,
+        });
+      }
 
       // Rimuove il codice OTP utilizzato
       await db

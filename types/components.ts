@@ -4,14 +4,16 @@ export interface StatCardProps {
   subtitle?: string;
   icon: React.ReactNode;
   iconBgColor?: string;
-  tone?: "default" | "green";
 }
 
 export interface AppSidebarProps {
-  activeTab: "clienti" | "preventivi" | "analytics";
-  onTabChange: (tab: "clienti" | "preventivi" | "analytics") => void;
+  activeTab: "clienti" | "preventivi" | "commesse" | "richieste" | "calendario" | "analytics";
+  onTabChange: (tab: "clienti" | "preventivi" | "commesse" | "richieste" | "calendario" | "analytics") => void;
   customerCount: number;
   preventivoCount: number;
+  commessaCount?: number;
+  requestCount?: number;
+  appointmentCount?: number;
 }
 
 export interface AppHeaderProps {

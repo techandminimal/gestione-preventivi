@@ -24,7 +24,7 @@ Quando il cliente clicca sul pulsante nell'email, apre una pagina pubblica dedic
 
 - **Se il cliente ACCETTA il preventivo**:
   1. Visualizza il documento completo, inserisce Nome e Cognome, accetta le condizioni di fornitura e **disegna la propria firma** (con il dito su smartphone o con il mouse su PC).
-  2. Clicca su **"Invia codice OTP a..."**: il sistema invia un codice numerico a **6 cifre** (valido 15 minuti) alla sua casella email.
+  2. Clicca su **"Invia codice OTP a..."**: il sistema invia un codice numerico a **6 cifre** (valido 10 minuti) alla sua casella email.
   3. Inserisce il codice OTP e clicca su **"Conferma e Firma Contratto"**.
   4. Il sistema salva il **Certificato di Firma Elettronica (FES — Regolamento UE eIDAS n. 910/2014)** contenente:
      - Firma grafica del cliente
@@ -48,13 +48,41 @@ Nel settore dei serramenti gli ordini sono **su misura** e per importi important
 - **Cron Job Giornaliero**: oltre al controllo automatico all'apertura della dashboard, il file `vercel.json` esegue ogni mattina alle 09:00 la rotta `/api/reminder/process` per spedire i solleciti scaduti anche quando nessun operatore apre il gestionale.
 - **Sollecito Manuale in 1 click**: nella tabella *Preventivi* è presente il pulsante giallo **`Sollecita`** per inviare istantaneamente un promemoria via email con PDF allegato.
 
-### 6. Controllo Fatturato Mensile (`Fatturato`)
-- Calcola **in tempo reale** (dai preventivi reali nel database):
-  - **Fatturato Ordini Chiusi** (solo preventivi *Accettati*)
-  - **Quota Posa in Opera & Smaltimento**
-  - **Valore Medio Commessa**
-  - **Trattative in Corso (Pipeline)** e percentuale di conversione (*Win Rate*)
-  - **Riepilogo Fatturato Mensile**: tabella mese per mese con preventivi emessi, commesse chiuse, incasso da fornitura serramenti e incasso da posa in opera.
+### 6. Commesse Operative (`Commesse`)
+- **Separazione tra stato commerciale e operativo**: alla firma/accettazione del preventivo, lo stato del preventivo resta stabilmente `accepted` per garantire integrità contrattuale e contabile, mentre viene generata automaticamente una nuova **Commessa** operativa.
+- Traccia l'intero ciclo esecutivo in 5 fasi:
+  1. **Rilievo misure** esecutivo in cantiere;
+  2. **Produzione** serramenti su misura in stabilimento;
+  3. **Consegna** materiali in sede o cantiere;
+  4. **Posa in opera qualificata** (norma UNI 11673) e collaudo;
+  5. **Completata**.
+- Memorizza date pianificate ed effettive per ciascuna fase e note operative interne.
+
+### 7. Richieste dal Portale Clienti (`Richieste Portale`)
+- Nella pagina pubblica di conferma del preventivo protetta da token, il cliente può:
+  - **Fare una domanda** o chiedere chiarimenti;
+  - **Richiedere una modifica** tecnica o di finitura;
+  - **Proporre un sopralluogo** indicando fino a 3 fasce orarie di disponibilità.
+- Il commerciale assegnato al preventivo riceve una notifica email immediata.
+- Coda interna con transizione di stato: *Aperta* $\rightarrow$ *Presa in carico* $\rightarrow$ *Chiusa*.
+
+### 8. Calendario Operativo (`Calendario`)
+- Viste **Settimanale**, **Mensile** ed **Elenco** per pianificare e monitorare:
+  - Sopralluoghi tecnici
+  - Rilievi misure esecutivi
+  - Consegne materiali
+  - Posa in opera e collaudi
+- **Rilevamento automatico conflitti di orario**: segnala sovrapposizioni temporali di appuntamenti per la stessa squadra o referente tecnico.
+- **Pannello proposte di sopralluogo**: consente al team di confermare a calendario le disponibilità inviate dai clienti con un solo click.
+
+### 9. Controllo Finanziario, Fatturato & Incassi (`Fatturato`)
+- Calcolo in tempo reale separato per:
+  - **Preventivi Accettati**: valore totale contrattualizzato
+  - **Fatturato Registrato**: importi con riferimento testuale a fattura interna
+  - **Totale Incassato**: cassa effettivamente riscossa
+  - **Residuo da Incassare**: saldo ancora aperto sulle commesse attive
+- Registrazione manuale di acconti, stati avanzamento e saldi con riferimento alla fattura, data scadenza e incasso effettivo.
+- **Esportazione CSV completa**: comprende sia il riepilogo mensile sia il dettaglio delle rate e incassi per commessa.
 
 ---
 
@@ -107,14 +135,23 @@ Apri `http://localhost:3000` nel browser.
 ## 📂 Struttura Principale del Progetto
 
 - `app/api/preventive/` — Creazione, modifica, invio PDF via email e gestione stato preventivi
+- `app/api/commessa/` — Gestione avanzamento commesse operative
+- `app/api/quote-request/` — Coda e gestione interna richieste dal portale clienti
+- `app/api/appointment/` — Calendario operativo e controllo conflitti orari
+- `app/api/payment/` — Registrazione rate, scadenze e incassi commessa
 - `app/api/email/` — Invio email preventivi e solleciti manuali con PDF allegato
 - `app/api/reminder/process/` — Endpoint per l'invio automatico dei solleciti scaduti (Cron Job)
-- `app/api/public/preventivo/[id]/` — API pubbliche protette da token HMAC per visualizzazione, invio OTP e firma/rifiuto del cliente
-- `app/preventivo/[id]/conferma/` — Pagina pubblica per il cliente (firma grafica su canvas, verifica OTP o rifiuto)
-- `components/preventivi/` — Interfaccia gestione preventivi (`preventivo-view.tsx`) e anteprima/stampa documento A4 (`preventivo-document.tsx`)
-- `components/analytics/financial-view.tsx` — Dashboard fatturato e riepilogo mensile fornitura vs posa
+- `app/api/public/preventivo/[id]/` — API pubbliche protette da token HMAC per visualizzazione, invio OTP, firma/rifiuto e invio richieste/sopralluoghi
+- `app/preventivo/[id]/conferma/` — Pagina pubblica per il cliente (firma grafica su canvas, verifica OTP, rifiuto e invio richieste)
+- `components/preventivi/` — Interfaccia gestione preventivi e anteprima/stampa documento A4
+- `components/commesse/` — Avanzamento commesse a 4 stadi (rilievo, produzione, consegna, posa)
+- `components/requests/` — Coda operativa richieste clienti (domande, modifiche, sopralluoghi)
+- `components/calendar/` — Vista settimanale, mensile ed elenco appuntamenti cantiere
+- `components/analytics/financial-view.tsx` — Dashboard finanziaria (valore accettato, fatturato registrato, incassato, residuo) ed export CSV
 - `lib/pdf-generator.ts` — Generatore server-side del PDF A4 allegato alle email
-- `lib/email.ts` — Integrazione Brevo SMTP/API con template HTML e allegati PDF
+- `lib/email.ts` — Integrazione Brevo SMTP/API con template HTML e notifiche
+- `lib/appointment-conflict.ts` — Rilevamento sovrapposizioni orarie appuntamenti per squadra
+- `lib/commessa-code.ts` — Generatore progressivo codici commessa (`COM-YYYY-XXX`)
 
 ## 🗄️ Backup e migrazioni
 

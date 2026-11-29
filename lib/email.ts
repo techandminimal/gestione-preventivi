@@ -6,8 +6,7 @@ import type {
   SendEmailOptions,
 } from "@/types/email";
 import {
-  generateQuoteActionToken,
-  getPublicBaseUrl,
+  getPublicQuotePortalUrl,
 } from "@/lib/quote-signature";
 import { generatePreventivoPdfBuffer } from "@/lib/pdf-generator";
 import { resolveCompanyName } from "@/lib/company-name";
@@ -114,9 +113,8 @@ export function buildPreventivoEmailHtml({
         }
       </p>`;
 
-  const actionToken = generateQuoteActionToken(preventivo.id);
-  const acceptUrl = `${getPublicBaseUrl()}/preventivo/${preventivo.id}/conferma?token=${actionToken}`;
-  const rejectUrl = `${getPublicBaseUrl()}/preventivo/${preventivo.id}/conferma?token=${actionToken}&amp;action=reject`;
+  const acceptUrl = getPublicQuotePortalUrl(preventivo.id);
+  const rejectUrl = `${acceptUrl}&amp;action=reject`;
 
   return `
     <!DOCTYPE html>
@@ -453,6 +451,92 @@ export async function sendQuoteOtpEmail(options: {
     to,
     toName,
     subject: `Codice OTP ${otpCode} — Firma Preventivo ${quoteNumber}`,
+    htmlContent,
+  });
+}
+
+export async function sendQuoteRequestNotificationEmail(options: {
+  to: string;
+  commercialName: string;
+  quoteNumber: string;
+  customerName: string;
+  requestType: "question" | "change_request" | "survey";
+  text: string;
+  proposedAvailability?: string[] | null;
+}): Promise<boolean> {
+  const {
+    to,
+    commercialName,
+    quoteNumber,
+    customerName,
+    requestType,
+    text,
+    proposedAvailability,
+  } = options;
+
+  const typeLabels = {
+    question: "Domanda / Chiarimento",
+    change_request: "Richiesta Modifica",
+    survey: "Proposta Sopralluogo",
+  };
+
+  const label = typeLabels[requestType] || "Nuova Richiesta";
+
+  const availabilityHtml =
+    proposedAvailability && proposedAvailability.length > 0
+      ? `
+      <div style="margin-top: 14px; padding: 12px; background-color: #f9f9fb; border-radius: 6px; border: 1px solid #e5e5e8;">
+        <strong style="font-size: 13px; color: #333;">Disponibilità proposte dal cliente:</strong>
+        <ul style="margin: 6px 0 0 0; padding-left: 20px; font-size: 13px; color: #444;">
+          ${proposedAvailability.map((d) => `<li>${escapeHtml(d)}</li>`).join("")}
+        </ul>
+      </div>
+    `
+      : "";
+
+  const htmlContent = `
+    <!DOCTYPE html>
+    <html lang="it">
+      <head>
+        <meta charset="utf-8">
+        <title>${escapeHtml(label)} - Preventivo ${escapeHtml(quoteNumber)}</title>
+      </head>
+      <body style="margin: 0; padding: 32px 16px; background-color: #f7f7f8; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #111113;">
+        <table align="center" width="100%" border="0" cellpadding="0" cellspacing="0" style="max-width: 540px; margin: 0 auto; background-color: #ffffff; border: 1px solid #e5e5e8; border-radius: 12px; overflow: hidden;">
+          <tr>
+            <td style="padding: 20px 24px; background-color: #1e293b; color: #ffffff; font-weight: 600; font-size: 15px;">
+              Portale Preventivi · Notifica Commerciale
+            </td>
+          </tr>
+          <tr>
+            <td style="padding: 24px;">
+              <h2 style="font-size: 17px; font-weight: 600; margin: 0 0 12px 0; color: #0f172a;">
+                ${escapeHtml(label)} dal cliente
+              </h2>
+              <p style="font-size: 14px; line-height: 1.5; color: #475569; margin: 0 0 16px 0;">
+                Ciao <strong>${escapeHtml(commercialName)}</strong>,<br>
+                il cliente <strong>${escapeHtml(customerName)}</strong> ha inviato una richiesta per il preventivo <strong>${escapeHtml(quoteNumber)}</strong>.
+              </p>
+              <div style="padding: 16px; background-color: #f1f5f9; border-left: 4px solid #b89b68; border-radius: 4px; margin-bottom: 16px;">
+                <p style="margin: 0; font-size: 14px; color: #1e293b; white-space: pre-wrap;">${escapeHtml(text)}</p>
+              </div>
+
+              ${availabilityHtml}
+
+              <p style="font-size: 13px; color: #64748b; margin: 20px 0 0 0;">
+                Accedi all'area riservata della dashboard per prendere in carico o rispondere alla richiesta.
+              </p>
+            </td>
+          </tr>
+        </table>
+      </body>
+    </html>
+  `;
+
+  return sendEmail({
+    to,
+    toName: commercialName,
+    subject: `[${label}] Preventivo ${quoteNumber} — ${customerName}`,
     htmlContent,
   });
 }

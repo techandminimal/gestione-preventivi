@@ -62,3 +62,39 @@ export const reminderKeys = {
   details: () => [...reminderKeys.all, "detail"] as const,
   detail: (id: number) => [...reminderKeys.details(), id] as const,
 };
+
+export const commessaKeys = {
+  all: ["commesse"] as const,
+  lists: () => [...commessaKeys.all, "list"] as const,
+  list: (filters?: object) =>
+    [...commessaKeys.lists(), filters ?? {}] as const,
+  details: () => [...commessaKeys.all, "detail"] as const,
+  detail: (id: number) => [...commessaKeys.details(), id] as const,
+};
+
+export const quoteRequestKeys = {
+  all: ["quoteRequests"] as const,
+  lists: () => [...quoteRequestKeys.all, "list"] as const,
+  list: (filters?: object) =>
+    [...quoteRequestKeys.lists(), filters ?? {}] as const,
+  details: () => [...quoteRequestKeys.all, "detail"] as const,
+  detail: (id: number) => [...quoteRequestKeys.details(), id] as const,
+};
+
+export const appointmentKeys = {
+  all: ["appointments"] as const,
+  lists: () => [...appointmentKeys.all, "list"] as const,
+  list: (filters?: object) =>
+    [...appointmentKeys.lists(), filters ?? {}] as const,
+  details: () => [...appointmentKeys.all, "detail"] as const,
+  detail: (id: number) => [...appointmentKeys.details(), id] as const,
+};
+
+export const paymentKeys = {
+  all: ["payments"] as const,
+  lists: () => [...paymentKeys.all, "list"] as const,
+  list: (filters?: Record<string, unknown>) =>
+    [...paymentKeys.lists(), filters ?? {}] as const,
+  details: () => [...paymentKeys.all, "detail"] as const,
+  detail: (id: number) => [...paymentKeys.details(), id] as const,
+};

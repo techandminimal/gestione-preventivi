@@ -54,6 +54,41 @@ export const publicPreventivoService = {
     );
     return data;
   },
+
+  async getRequests(
+    id: string,
+    token: string
+  ): Promise<Array<{
+    id: number;
+    type: "question" | "change_request" | "survey";
+    text: string;
+    status: "open" | "in_progress" | "closed";
+    proposedAvailability?: string[] | null;
+    scheduledAt?: string | null;
+    createdAt: string;
+  }>> {
+    const { data } = await apiClient.get(
+      `/public/preventivo/${id}/requests`,
+      { params: { token } }
+    );
+    return data;
+  },
+
+  async submitRequest(
+    id: string,
+    payload: {
+      token: string;
+      type: "question" | "change_request" | "survey";
+      text: string;
+      proposedAvailability?: string[];
+    }
+  ): Promise<{ message: string; request: unknown }> {
+    const { data } = await apiClient.post(
+      `/public/preventivo/${id}/requests`,
+      payload
+    );
+    return data;
+  },
 };
 
 export default publicPreventivoService;

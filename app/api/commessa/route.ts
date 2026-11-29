@@ -82,7 +82,7 @@ export async function GET(request: Request) {
       },
     }));
 
-    // fix
+
     return NextResponse.json(result, { status: 200 });
   } catch (error) {
     console.error("[GET /api/commessa] Error:", error);

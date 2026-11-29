@@ -27,8 +27,11 @@ export async function proxy(request: NextRequest) {
     ].filter(([, value]) => !value?.trim());
 
     if (missingProductionVariables.length > 0) {
+      const missingKeys = missingProductionVariables.map(([key]) => key).join(", ");
       return NextResponse.json(
-        { error: "Configurazione di produzione incompleta" },
+        {
+          error: `Configurazione di produzione incompleta. Variabili mancanti: ${missingKeys}`,
+        },
         { status: 500 }
       );
     }

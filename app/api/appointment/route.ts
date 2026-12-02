@@ -5,8 +5,9 @@ import { db } from "@/lib/db";
 import { appointment, customer, commessa, preventive } from "@/lib/db/schema";
 import { createAppointmentSchema } from "@/schemas/appointment";
 import { detectAppointmentConflicts } from "@/lib/appointment-conflict";
-import { and, asc, eq, gte, lte } from "drizzle-orm";
+import { and, asc, eq, gte, lte, or } from "drizzle-orm";
 import { z } from "zod";
+import { normalizeRole } from "@/lib/permissions";
 import type { AppointmentStatus, AppointmentType } from "@/types/appointment";
 
 export async function GET(request: Request) {
@@ -22,6 +23,8 @@ export async function GET(request: Request) {
       );
     }
 
+    const role = normalizeRole((session.user as { role?: string | null }).role);
+
     const { searchParams } = new URL(request.url);
     const customerIdParam = searchParams.get("customerId");
     const commessaIdParam = searchParams.get("commessaId");
@@ -33,6 +36,17 @@ export async function GET(request: Request) {
     const toParam = searchParams.get("startDateTo");
 
     const conditions = [];
+
+    if (role === "technician") {
+      conditions.push(
+        or(
+          eq(appointment.assignedTechnicianId, session.user.id),
+          eq(commessa.assignedTechnicianId, session.user.id)
+        )
+      );
+    } else if (role === "sales") {
+      conditions.push(eq(preventive.commercialId, session.user.id));
+    }
 
     if (customerIdParam) {
       const cId = Number(customerIdParam);
@@ -170,6 +184,8 @@ export async function POST(request: Request) {
         { status: 401 }
       );
     }
+
+    const role = normalizeRole((session.user as { role?: string | null }).role);
 
     const body = await request.json();
     const validatedData = createAppointmentSchema.parse(body);

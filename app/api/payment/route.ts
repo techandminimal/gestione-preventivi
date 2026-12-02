@@ -6,6 +6,7 @@ import { paymentRecord, commessa, preventive, customer } from "@/lib/db/schema";
 import { createPaymentRecordSchema } from "@/schemas/payment";
 import { and, desc, eq } from "drizzle-orm";
 import { z } from "zod";
+import { normalizeRole } from "@/lib/permissions";
 
 export async function GET(request: Request) {
   try {
@@ -18,6 +19,11 @@ export async function GET(request: Request) {
         { error: "Non autorizzato. Effettua il login." },
         { status: 401 }
       );
+    }
+
+    const role = normalizeRole((session.user as { role?: string | null }).role);
+    if (role === "technician") {
+      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 
     const { searchParams } = new URL(request.url);
@@ -33,6 +39,10 @@ export async function GET(request: Request) {
 
     if (statusParam) {
       conditions.push(eq(paymentRecord.status, statusParam));
+    }
+
+    if (role === "sales") {
+      conditions.push(eq(preventive.commercialId, session.user.id));
     }
 
     const whereClause = conditions.length > 0 ? and(...conditions) : undefined;
@@ -129,6 +139,11 @@ export async function POST(request: Request) {
         { error: "Non autorizzato. Effettua il login." },
         { status: 401 }
       );
+    }
+
+    const role = normalizeRole((session.user as { role?: string | null }).role);
+    if (role === "technician") {
+      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 
     const body = await request.json();

@@ -1,17 +1,9 @@
 import { db } from "@/lib/db";
 import { appointment } from "@/lib/db/schema";
 import { and, eq, ne } from "drizzle-orm";
+import type { ConflictCheckResult } from "@/types";
 
-export interface ConflictCheckResult {
-  hasConflict: boolean;
-  conflicts: Array<{
-    id: number;
-    title: string;
-    startDate: Date;
-    durationMinutes: number;
-    assignedTeam: string | null;
-  }>;
-}
+export type { ConflictCheckResult };
 
 /**
  * Verifica se un appuntamento si sovrappone temporalmente ad altri appuntamenti

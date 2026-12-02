@@ -1,21 +1,18 @@
-import nodemailer from "nodemailer";
+import axios from "axios";
 import type { Preventivo } from "@/types/preventive";
 import type { Customer } from "@/types/customer";
 import type {
   BuildPreventivoEmailOptions,
   SendEmailOptions,
 } from "@/types/email";
-import {
-  getPublicQuotePortalUrl,
-} from "@/lib/quote-signature";
+import { getPublicQuotePortalUrl } from "@/lib/quote-signature";
 import { generatePreventivoPdfBuffer } from "@/lib/pdf-generator";
-import { resolveCompanyName } from "@/lib/company-name";
 
 const BREVO_API_ENDPOINT = "https://api.brevo.com/v3/smtp/email";
-const BREVO_SMTP_HOST = "smtp-relay.brevo.com";
-const BREVO_SMTP_PORT = 587;
-const DEFAULT_SENDER_NAME = "SG Serramenti S.n.c.";
-const DEFAULT_SENDER_EMAIL = "techandminimal02@gmail.com";
+const DEFAULT_SENDER_NAME = process.env.EMAIL_FROM_NAME!;
+const DEFAULT_SENDER_EMAIL = process.env.EMAIL_FROM!;
+const COMPANY_NAME = process.env.COMPANY_NAME!;
+const COMPANY_CLAIM = process.env.COMPANY_CLAIM!;
 
 export function parseSender(rawFrom?: string): { name: string; email: string } {
   const cleaned = (rawFrom ?? process.env.EMAIL_FROM ?? "")
@@ -57,19 +54,8 @@ export function buildPreventivoEmailHtml({
   customMessage,
   emailType = "initial_quote",
 }: BuildPreventivoEmailOptions): string {
-  const companyName = resolveCompanyName(
-    preventivo.companyName,
-    DEFAULT_SENDER_NAME
-  );
-
-  const companyClaim =
-    preventivo.companyClaim &&
-    preventivo.companyClaim !==
-      "Fornitura & Posa Certificata Serramenti ad Alta Efficienza" &&
-    preventivo.companyClaim !==
-      "Fornitura & Posa Certificata Infissi ad Alta Efficienza Energetica"
-      ? preventivo.companyClaim
-      : "di Sebastiani Giovanni & C. · Infissi, Grate e Serramenti su Misura";
+  const companyName = COMPANY_NAME;
+  const companyClaim = COMPANY_CLAIM;
 
   const issuedAt = preventivo.createdAt
     ? new Date(preventivo.createdAt)
@@ -212,89 +198,26 @@ export async function sendEmail({
   fromOverride,
   attachments = [],
 }: SendEmailOptions): Promise<boolean> {
-  const rawKey = (
-    process.env.BREVO_SMTP_PASS ??
-    process.env.BREVO_API_KEY ??
-    ""
-  )
+  const rawKey = (process.env.BREVO_API_KEY ?? "")
     .trim()
     .replace(/^["']|["']$/g, "");
 
   if (!rawKey) {
-    console.info("[Email Service] BREVO_API_KEY non impostata. Invio email saltato.");
+    console.error("[Email Service] BREVO_API_KEY non impostata. Impossibile inviare l'email.");
     return false;
   }
 
   const sender = parseSender(fromOverride || process.env.EMAIL_FROM);
   const recipientName = (toName ?? "").trim();
 
-  // Se la chiave inizia con "xsmtpsib-", usa il relay SMTP di Brevo (smtp-relay.brevo.com:587)
-  if (rawKey.startsWith("xsmtpsib-")) {
-    const smtpUser = (process.env.BREVO_SMTP_USER ?? "")
-      .trim()
-      .replace(/^["']|["']$/g, "");
-
-    if (!smtpUser) {
-      console.error(
-        "[Email Service] BREVO_SMTP_USER non impostato. Impossibile autenticare su Brevo SMTP."
-      );
-      return false;
-    }
-
-    try {
-      console.info(
-        `[Email Service] Invio email in corso a ${to} tramite Brevo SMTP (${smtpUser}, da: ${sender.name} <${sender.email}>)...`
-      );
-
-      const transporter = nodemailer.createTransport({
-        host: BREVO_SMTP_HOST,
-        port: BREVO_SMTP_PORT,
-        secure: false, // STARTTLS sulla porta 587
-        auth: {
-          user: smtpUser,
-          pass: rawKey,
-        },
-      });
-
-      const formattedTo = recipientName ? `"${recipientName}" <${to}>` : to;
-
-      const info = await transporter.sendMail({
-        from: `"${sender.name}" <${sender.email}>`,
-        to: formattedTo,
-        replyTo: `"${sender.name}" <${sender.email}>`,
-        subject,
-        html: htmlContent,
-        attachments: attachments.map((att) => ({
-          filename: att.filename,
-          content: att.content,
-          contentType: att.contentType ?? "application/pdf",
-        })),
-      });
-
-      console.info(
-        `[Email Service] Email inviata con successo a ${to} tramite Brevo SMTP (messageId: ${info.messageId})`
-      );
-      return true;
-    } catch (err) {
-      console.error("[Email Service] Errore durante l'invio tramite Brevo SMTP:", err);
-      return false;
-    }
-  }
-
-  // Altrimenti, se è una chiave API REST ("xkeysib-"), usa l'API HTTP di Brevo
   try {
     console.info(
       `[Email Service] Invio email in corso a ${to} tramite Brevo API (da: ${sender.name} <${sender.email}>)...`
     );
 
-    const response = await fetch(BREVO_API_ENDPOINT, {
-      method: "POST",
-      headers: {
-        accept: "application/json",
-        "api-key": rawKey,
-        "content-type": "application/json",
-      },
-      body: JSON.stringify({
+    const response = await axios.post<{ messageId?: string }>(
+      BREVO_API_ENDPOINT,
+      {
         sender: {
           name: sender.name,
           email: sender.email,
@@ -319,28 +242,29 @@ export async function sendEmail({
               })),
             }
           : {}),
-      }),
-    });
+      },
+      {
+        headers: {
+          accept: "application/json",
+          "api-key": rawKey,
+          "content-type": "application/json",
+        },
+      }
+    );
 
-    const data = (await response.json().catch(() => ({}))) as {
-      messageId?: string;
-      message?: string;
-      code?: string;
-    };
-
-    if (!response.ok) {
+    console.info(
+      `[Email Service] Email inviata con successo a ${to} tramite Brevo API (messageId: ${response.data.messageId ?? "n/a"})`
+    );
+    return true;
+  } catch (err) {
+    if (axios.isAxiosError(err) && err.response) {
       console.error(
-        `[Email Service] Errore Brevo API (${response.status}):`,
-        JSON.stringify(data)
+        `[Email Service] Errore Brevo API (${err.response.status}):`,
+        JSON.stringify(err.response.data)
       );
       return false;
     }
 
-    console.info(
-      `[Email Service] Email inviata con successo a ${to} tramite Brevo API (messageId: ${data.messageId ?? "n/a"})`
-    );
-    return true;
-  } catch (err) {
     console.error("[Email Service] Errore imprevisto durante l'invio con Brevo API:", err);
     return false;
   }
@@ -369,14 +293,9 @@ export async function sendPreventivoEmail(options: {
     return false;
   }
 
-  const companyName = resolveCompanyName(
-    preventivo.companyName,
-    DEFAULT_SENDER_NAME
-  );
-
   const resolvedSubject =
     subject?.trim() ||
-    `Preventivo ${preventivo.quoteNumber} — ${companyName}`;
+    `Preventivo ${preventivo.quoteNumber} — ${COMPANY_NAME}`;
 
   const htmlContent = buildPreventivoEmailHtml({
     preventivo,

@@ -2,7 +2,6 @@
 
 import React, { useState } from "react";
 import { parseSignatureCertificate } from "@/lib/quote-signature";
-import { resolveCompanyName } from "@/lib/company-name";
 import { IconEdit, IconPrinter, IconX } from "@/components/ui/icons";
 import type { PreventivoDocumentProps } from "@/types/components";
 
@@ -90,10 +89,10 @@ export function PreventivoDocument({
     preventivo.recipientContact ||
     customer?.contactPerson || "";
 
-  const companyName = resolveCompanyName(
-    preventivo.companyName,
-    "Aura Serramenti S.r.l."
-  );
+  const companyName =
+    process.env.COMPANY_NAME ||
+    preventivo.companyName ||
+    "Aura Serramenti S.r.l.";
 
   const companyClaim =
     preventivo.companyClaim &&

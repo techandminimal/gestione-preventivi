@@ -4,7 +4,6 @@ import { createEmailSchema } from "@/schemas/email";
 import { customer, email, preventive, reminder } from "@/lib/db/schema";
 import { parseSender, sendPreventivoEmail } from "@/lib/email";
 import { scheduleAutoFollowupReminder } from "@/lib/followup";
-import { resolveCompanyName } from "@/lib/company-name";
 import { eq, and } from "drizzle-orm";
 import { z } from "zod";
 
@@ -33,10 +32,10 @@ export async function POST(request: Request) {
 
         const sender = parseSender(validatedData.mittente);
         const recipientEmail = (validatedData.destinatario || foundCustomer.email).trim();
-        const companyName = resolveCompanyName(
-            foundPreventive.companyName,
-            "SG Serramenti S.n.c."
-        );
+        const companyName =
+            process.env.COMPANY_NAME ||
+            foundPreventive.companyName ||
+            "SG Serramenti S.n.c.";
 
         const isFollowup = validatedData.emailType === "followup";
         const resolvedSubject =

@@ -2,12 +2,19 @@ import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { commessa, preventive, customer } from "@/lib/db/schema";
 import { createCommessaSchema } from "@/schemas/commessa";
-import { generateCommessaCode } from "@/lib/commessa-code";
+import { generateCommessaCode, calculateCommessaMargin } from "@/lib/commessa";
 import { eq, desc, and } from "drizzle-orm";
 import { z } from "zod";
+import { getAuthContext } from "@/lib/auth-session";
+import { canViewFinancials } from "@/lib/permissions";
 
 export async function GET(request: Request) {
   try {
+    const authCtx = await getAuthContext();
+    if (!authCtx) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
     const { searchParams } = new URL(request.url);
     const preventiveIdParam = searchParams.get("preventiveId");
     const phaseParam = searchParams.get("phase");
@@ -25,6 +32,12 @@ export async function GET(request: Request) {
       conditions.push(eq(commessa.phase, phaseParam));
     }
 
+    if (authCtx.role === "technician") {
+      conditions.push(eq(commessa.assignedTechnicianId, authCtx.userId));
+    } else if (authCtx.role === "sales") {
+      conditions.push(eq(preventive.commercialId, authCtx.userId));
+    }
+
     const whereClause = conditions.length > 0 ? and(...conditions) : undefined;
 
     const commesse = await db
@@ -33,6 +46,9 @@ export async function GET(request: Request) {
         code: commessa.code,
         preventiveId: commessa.preventiveId,
         phase: commessa.phase,
+        assignedTechnicianId: commessa.assignedTechnicianId,
+        supplierCost: commessa.supplierCost,
+        installationCost: commessa.installationCost,
         notes: commessa.notes,
         rilievoPlannedAt: commessa.rilievoPlannedAt,
         rilievoActualAt: commessa.rilievoActualAt,
@@ -62,13 +78,25 @@ export async function GET(request: Request) {
       .where(whereClause)
       .orderBy(desc(commessa.createdAt));
 
-    const result = commesse.map(({ preventive: item, ...commessaItem }) => ({
+    const showFinancials = canViewFinancials(authCtx.role);
+    const result = commesse.map(({ preventive: item, supplierCost, installationCost, ...commessaItem }) => ({
       ...commessaItem,
+      ...(showFinancials
+        ? {
+            supplierCost,
+            installationCost,
+            margin: calculateCommessaMargin(
+              item.totalAmount,
+              supplierCost,
+              installationCost
+            ),
+          }
+        : {}),
       preventive: {
         id: item.id,
         quoteNumber: item.quoteNumber,
         status: item.status,
-        totalAmount: item.totalAmount,
+        ...(showFinancials ? { totalAmount: item.totalAmount } : {}),
         customer:
           item.customerId === null
             ? null
@@ -95,6 +123,14 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
   try {
+    const authCtx = await getAuthContext();
+    if (!authCtx) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+    if (authCtx.role === "technician") {
+      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    }
+
     const body = await request.json();
     const validatedData = createCommessaSchema.parse(body);
 
@@ -123,11 +159,19 @@ export async function POST(request: Request) {
 
     const code = validatedData.code || (await generateCommessaCode());
 
+    const { supplierCost, installationCost, ...restData } = validatedData;
+
     const [newCommessa] = await db
       .insert(commessa)
       .values({
-        ...validatedData,
+        ...restData,
         code,
+        ...(supplierCost !== undefined
+          ? { supplierCost: supplierCost.toFixed(2) }
+          : {}),
+        ...(installationCost !== undefined
+          ? { installationCost: installationCost.toFixed(2) }
+          : {}),
       })
       .returning();
 

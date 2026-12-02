@@ -3,6 +3,7 @@
 import React from "react";
 import { useRouter } from "next/navigation";
 import { signOut, useSession } from "@/lib/auth-client";
+import { canAccessSection, normalizeRole, ROLE_LABELS } from "@/lib/permissions";
 import {
   IconBuilding,
   IconUsers,
@@ -28,6 +29,9 @@ export function AppSidebar({
 
   const userName = session?.user?.name || "Tech&Minimal Team";
   const userEmail = session?.user?.email || "info@techandminimal.it";
+  const userRole = normalizeRole(
+    (session?.user as { role?: string | null } | undefined)?.role
+  );
   const initials =
     userName
       .split(" ")
@@ -47,10 +51,14 @@ export function AppSidebar({
     { id: "clienti", label: "Clienti", icon: IconUsers, count: customerCount },
     { id: "preventivi", label: "Preventivi", icon: IconFileText, count: preventivoCount },
     { id: "commesse", label: "Commesse", icon: IconBriefcase, count: commessaCount },
-    { id: "richieste", label: "Richieste Portale", icon: IconChat, count: requestCount },
     { id: "calendario", label: "Calendario", icon: IconCalendar, count: appointmentCount },
+    { id: "listino", label: "Listino Prezzi", icon: IconFileText, count: 0 },
     { id: "analytics", label: "Fatturato", icon: IconChartBar, count: 0 },
   ] as const;
+
+  const visibleNavItems = navItems.filter((item) =>
+    canAccessSection(userRole, item.id)
+  );
 
   return (
     <aside className="w-full lg:w-64 flex flex-col shrink-0 bg-[#111317] text-[#94969c] border-b lg:border-b-0 lg:border-r border-[#232731]">
@@ -81,7 +89,7 @@ export function AppSidebar({
           Menu
         </div>
 
-        {navItems.map((item) => {
+        {visibleNavItems.map((item) => {
           const isActive = activeTab === item.id;
           const Icon = item.icon;
           return (

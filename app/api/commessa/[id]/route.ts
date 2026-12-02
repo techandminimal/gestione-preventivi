@@ -5,9 +5,17 @@ import { updateCommessaSchema } from "@/schemas/commessa";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
 import type { RouteContext } from "@/types/api";
+import { getAuthContext } from "@/lib/auth-session";
+import { canViewFinancials } from "@/lib/permissions";
+import { calculateCommessaMargin } from "@/lib/commessa";
 
 export async function GET(request: Request, { params }: RouteContext) {
   try {
+    const authCtx = await getAuthContext();
+    if (!authCtx) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
     const { id } = await params;
     const commessaId = Number(id);
 
@@ -24,6 +32,9 @@ export async function GET(request: Request, { params }: RouteContext) {
         code: commessa.code,
         preventiveId: commessa.preventiveId,
         phase: commessa.phase,
+        assignedTechnicianId: commessa.assignedTechnicianId,
+        supplierCost: commessa.supplierCost,
+        installationCost: commessa.installationCost,
         notes: commessa.notes,
         rilievoPlannedAt: commessa.rilievoPlannedAt,
         rilievoActualAt: commessa.rilievoActualAt,
@@ -59,16 +70,36 @@ export async function GET(request: Request, { params }: RouteContext) {
       );
     }
 
-    const { preventive: item, ...commessaItem } = rows[0];
+    const { preventive: item, supplierCost, installationCost, ...commessaItem } = rows[0];
+
+    if (
+      authCtx.role === "technician" &&
+      commessaItem.assignedTechnicianId !== authCtx.userId
+    ) {
+      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    }
+
+    const showFinancials = canViewFinancials(authCtx.role);
 
     return NextResponse.json(
       {
         ...commessaItem,
+        ...(showFinancials
+          ? {
+              supplierCost,
+              installationCost,
+              margin: calculateCommessaMargin(
+                item.totalAmount,
+                supplierCost,
+                installationCost
+              ),
+            }
+          : {}),
         preventive: {
           id: item.id,
           quoteNumber: item.quoteNumber,
           status: item.status,
-          totalAmount: item.totalAmount,
+          ...(showFinancials ? { totalAmount: item.totalAmount } : {}),
           customer:
             item.customerId === null
               ? null
@@ -94,6 +125,11 @@ export async function GET(request: Request, { params }: RouteContext) {
 
 export async function PUT(request: Request, { params }: RouteContext) {
   try {
+    const authCtx = await getAuthContext();
+    if (!authCtx) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
     const { id } = await params;
     const commessaId = Number(id);
 
@@ -104,13 +140,66 @@ export async function PUT(request: Request, { params }: RouteContext) {
       );
     }
 
+    const [existing] = await db
+      .select({
+        id: commessa.id,
+        assignedTechnicianId: commessa.assignedTechnicianId,
+        commercialId: preventive.commercialId,
+      })
+      .from(commessa)
+      .innerJoin(preventive, eq(commessa.preventiveId, preventive.id))
+      .where(eq(commessa.id, commessaId));
+
+    if (!existing) {
+      return NextResponse.json(
+        { error: "Commessa non trovata" },
+        { status: 404 }
+      );
+    }
+
+    if (
+      authCtx.role === "technician" &&
+      existing.assignedTechnicianId !== authCtx.userId
+    ) {
+      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    }
+    if (
+      authCtx.role === "sales" &&
+      existing.commercialId !== authCtx.userId
+    ) {
+      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    }
+
     const body = await request.json();
     const validatedData = updateCommessaSchema.parse(body);
+
+    const updatePayload =
+      authCtx.role === "technician"
+        ? {
+            ...(validatedData.notes !== undefined
+              ? { notes: validatedData.notes }
+              : {}),
+            ...(validatedData.phase !== undefined
+              ? { phase: validatedData.phase }
+              : {}),
+          }
+        : (() => {
+            const { supplierCost, installationCost, ...restData } = validatedData;
+            return {
+              ...restData,
+              ...(supplierCost !== undefined
+                ? { supplierCost: supplierCost.toFixed(2) }
+                : {}),
+              ...(installationCost !== undefined
+                ? { installationCost: installationCost.toFixed(2) }
+                : {}),
+            };
+          })();
 
     const [updatedCommessa] = await db
       .update(commessa)
       .set({
-        ...validatedData,
+        ...updatePayload,
         updatedAt: new Date(),
       })
       .where(eq(commessa.id, commessaId))
@@ -138,6 +227,14 @@ export async function PUT(request: Request, { params }: RouteContext) {
 
 export async function DELETE(request: Request, { params }: RouteContext) {
   try {
+    const authCtx = await getAuthContext();
+    if (!authCtx) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+    if (authCtx.role === "technician") {
+      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    }
+
     const { id } = await params;
     const commessaId = Number(id);
 

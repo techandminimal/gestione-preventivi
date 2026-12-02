@@ -98,6 +98,7 @@ export const customer = pgTable("customer", {
   vatNumber: varchar("vat_number", { length: 30 }),
   address: text("address"),
   contactPerson: text("contact_person"),
+  commercialId: text("commercial_id").references(() => user.id, { onDelete: "set null" }),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
@@ -221,6 +222,15 @@ export const commessa = pgTable(
       .notNull()
       .references(() => preventive.id, { onDelete: "cascade" }),
     phase: varchar("phase", { length: 50 }).default("rilievo").notNull(),
+    assignedTechnicianId: text("assigned_technician_id").references(() => user.id, {
+      onDelete: "set null",
+    }),
+    supplierCost: numeric("supplier_cost", { precision: 10, scale: 2 })
+      .default("0.00")
+      .notNull(),
+    installationCost: numeric("installation_cost", { precision: 10, scale: 2 })
+      .default("0.00")
+      .notNull(),
     notes: text("notes"),
     rilievoPlannedAt: timestamp("rilievo_planned_at"),
     rilievoActualAt: timestamp("rilievo_actual_at"),
@@ -290,6 +300,15 @@ export const appointment = pgTable(
     durationMinutes: integer("duration_minutes").default(60).notNull(),
     address: text("address"),
     assignedTeam: varchar("assigned_team", { length: 150 }), // referente tecnico o squadra di posa (es. Squadra Alpha, Marco Tecnico)
+    assignedTechnicianId: text("assigned_technician_id").references(() => user.id, {
+      onDelete: "set null",
+    }),
+    supplierCost: numeric("supplier_cost", { precision: 10, scale: 2 })
+      .default("0.00")
+      .notNull(),
+    installationCost: numeric("installation_cost", { precision: 10, scale: 2 })
+      .default("0.00")
+      .notNull(),
     notes: text("notes"),
     createdAt: timestamp("created_at").defaultNow().notNull(),
     updatedAt: timestamp("updated_at")
@@ -335,6 +354,24 @@ export const paymentRecord = pgTable(
     index("paymentRecord_dueDate_idx").on(table.dueDate),
   ]
 );
+
+export const priceListItem = pgTable("price_list_item", {
+  id: serial("id").primaryKey(),
+  name: varchar("name", { length: 150 }).notNull(),
+  description: text("description"),
+  practicalBenefit: text("practical_benefit"),
+  category: varchar("category", { length: 80 }).default("generale").notNull(),
+  unitPrice: numeric("unit_price", { precision: 10, scale: 2 })
+    .default("0.00")
+    .notNull(),
+  unit: varchar("unit", { length: 30 }).default("pz").notNull(),
+  isActive: boolean("is_active").default(true).notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at")
+    .defaultNow()
+    .$onUpdate(() => new Date())
+    .notNull(),
+});
 
 export const userRelations = relations(user, ({ many }) => ({
   sessions: many(session),

@@ -15,6 +15,9 @@ export const createCommessaSchema = z.object({
     .int()
     .positive({ error: "ID preventivo non valido" }),
   phase: commessaPhaseSchema.default("rilievo"),
+  assignedTechnicianId: z.string().trim().optional().nullable(),
+  supplierCost: z.coerce.number().min(0).optional(),
+  installationCost: z.coerce.number().min(0).optional(),
   notes: z.string().trim().optional().nullable(),
   rilievoPlannedAt: z.coerce.date().optional().nullable(),
   rilievoActualAt: z.coerce.date().optional().nullable(),

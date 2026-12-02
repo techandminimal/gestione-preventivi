@@ -3,7 +3,7 @@ import { customer, email, preventive, reminder } from "@/lib/db/schema";
 import { parseSender, sendPreventivoEmail } from "@/lib/email";
 import { and, eq, inArray, lte } from "drizzle-orm";
 import type { ProcessFollowupsResult } from "@/types/reminder";
-import { resolveCompanyName } from "@/lib/company-name";
+
 
 export type { ProcessFollowupsResult };
 
@@ -102,10 +102,7 @@ export async function processDueFollowups(): Promise<ProcessFollowupsResult> {
         continue;
       }
 
-      const companyName = resolveCompanyName(
-        prev.companyName,
-        "SG Serramenti S.n.c."
-      );
+      const companyName = process.env.COMPANY_NAME;
 
       const subject = `Promemoria Preventivo ${prev.quoteNumber} — ${companyName}`;
 
@@ -215,10 +212,7 @@ export async function processDueFollowups(): Promise<ProcessFollowupsResult> {
 
       result.processed += 1;
 
-      const companyName = resolveCompanyName(
-        prev.companyName,
-        "SG Serramenti S.n.c."
-      );
+      const companyName = process.env.COMPANY_NAME;
 
       const subject = `Promemoria Preventivo ${prev.quoteNumber} — ${companyName}`;
       const reminderText = `Gentile ${cust.name}, ti inviamo un cortese promemoria in merito alla nostra proposta commerciale ${prev.quoteNumber} del ${referenceDate.toLocaleDateString("it-IT")}. Restiamo a disposizione per qualsiasi chiarimento o per concordare il rilievo misure in cantiere.`;

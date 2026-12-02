@@ -27,3 +27,12 @@ export interface CommessaFilters {
   phase?: CommessaPhase;
   search?: string;
 }
+
+export interface CommessaMarginResult {
+  revenue: number;
+  supplierCost: number;
+  installationCost: number;
+  totalCosts: number;
+  netMargin: number;
+  marginPercent: number;
+}

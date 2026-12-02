@@ -3,19 +3,27 @@ import { db } from "@/lib/db";
 import { and, eq } from "drizzle-orm";
 import { updatepreventiveSchema } from "@/schemas/preventive";
 import { customer, email, preventive, reminder, commessa } from "@/lib/db/schema";
-import { generateCommessaCode } from "@/lib/commessa-code";
+import { generateCommessaCode } from "@/lib/commessa";
 import { parseSender, sendPreventivoEmail } from "@/lib/email";
 import {
     processDueFollowups,
     scheduleAutoFollowupReminder,
 } from "@/lib/followup";
 import { z } from "zod";
-import { resolveCompanyName } from "@/lib/company-name";
+import { getAuthContext } from "@/lib/auth-session";
 
 import type { RouteContext } from "@/types/api";
 
 export async function GET(request: Request, { params }: RouteContext) {
     try {
+        const authCtx = await getAuthContext();
+        if (!authCtx) {
+            return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+        }
+        if (authCtx.role === "technician") {
+            return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+        }
+
         const { id } = await params;
         const preventiveId = Number(id);
 
@@ -32,6 +40,10 @@ export async function GET(request: Request, { params }: RouteContext) {
             return NextResponse.json({ error: "preventive not found" }, { status: 404 });
         }
 
+        if (authCtx.role === "sales" && foundpreventive[0].commercialId !== authCtx.userId) {
+            return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+        }
+
         return NextResponse.json(foundpreventive[0], { status: 200 });
     } catch {
         return NextResponse.json({ error: "Failed to fetch preventive" }, { status: 500 });
@@ -40,8 +52,33 @@ export async function GET(request: Request, { params }: RouteContext) {
 
 export async function PUT(request: Request, { params }: RouteContext) {
     try {
+        const authCtx = await getAuthContext();
+        if (!authCtx) {
+            return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+        }
+        if (authCtx.role === "technician") {
+            return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+        }
+
         const { id } = await params;
         const preventiveId = Number(id);
+
+        if (isNaN(preventiveId)) {
+            return NextResponse.json({ error: "Invalid preventive ID" }, { status: 400 });
+        }
+
+        if (authCtx.role === "sales") {
+            const [existing] = await db
+                .select({ commercialId: preventive.commercialId })
+                .from(preventive)
+                .where(eq(preventive.id, preventiveId));
+            if (!existing) {
+                return NextResponse.json({ error: "preventive not found" }, { status: 404 });
+            }
+            if (existing.commercialId !== authCtx.userId) {
+                return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+            }
+        }
 
         if (isNaN(preventiveId)) {
             return NextResponse.json({ error: "Invalid preventive ID" }, { status: 400 });
@@ -102,10 +139,10 @@ export async function PUT(request: Request, { params }: RouteContext) {
 
                 if (foundCustomer?.email) {
                     const sender = parseSender();
-                    const companyName = resolveCompanyName(
-                        updated.companyName,
-                        "SG Serramenti S.n.c."
-                    );
+                    const companyName =
+                        process.env.COMPANY_NAME ||
+                        updated.companyName ||
+                        "SG Serramenti S.n.c.";
                     const subject = `Preventivo aggiornato ${updated.quoteNumber} — ${companyName}`;
 
                     const emailSent = await sendPreventivoEmail({
@@ -236,11 +273,32 @@ export async function PUT(request: Request, { params }: RouteContext) {
 
 export async function DELETE(request: Request, { params }: RouteContext) {
     try {
+        const authCtx = await getAuthContext();
+        if (!authCtx) {
+            return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+        }
+        if (authCtx.role === "technician") {
+            return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+        }
+
         const { id } = await params;
         const preventiveId = Number(id);
 
         if (isNaN(preventiveId)) {
             return NextResponse.json({ error: "Invalid preventive ID" }, { status: 400 });
+        }
+
+        if (authCtx.role === "sales") {
+            const [existing] = await db
+                .select({ commercialId: preventive.commercialId })
+                .from(preventive)
+                .where(eq(preventive.id, preventiveId));
+            if (!existing) {
+                return NextResponse.json({ error: "preventive not found" }, { status: 404 });
+            }
+            if (existing.commercialId !== authCtx.userId) {
+                return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+            }
         }
 
         await db.delete(reminder).where(eq(reminder.preventiveId, preventiveId));

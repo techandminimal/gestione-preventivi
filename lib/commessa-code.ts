@@ -1,5 +1,7 @@
 import { pool } from "@/lib/db";
 
+// genera codici commessa COM-AAAA-NNN; se la query fallisce usa un suffisso casuale, che potrebbe non garantire un progressivo senza collisioni.
+
 export async function generateCommessaCode(
   year = new Date().getFullYear()
 ): Promise<string> {

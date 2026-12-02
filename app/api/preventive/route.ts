@@ -10,16 +10,25 @@ import {
 import { eq, and } from "drizzle-orm";
 import { z } from "zod";
 import { generatePreventiveQuoteNumber } from "@/lib/quote-number";
-import { resolveCompanyName } from "@/lib/company-name";
+import { getAuthContext } from "@/lib/auth-session";
 
 export async function POST(request: Request) {
     try {
+        const authCtx = await getAuthContext();
+        if (!authCtx) {
+            return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+        }
+        if (authCtx.role === "technician") {
+            return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+        }
+
         const body = await request.json();
         const shouldSendEmail = body?.sendEmail !== false;
         const quoteNumber = await generatePreventiveQuoteNumber();
         const validatedData = createpreventiveSchema.parse({
             ...body,
             quoteNumber,
+            ...(authCtx.role === "sales" ? { commercialId: authCtx.userId } : {}),
         });
 
         const newpreventive = await db
@@ -38,10 +47,10 @@ export async function POST(request: Request) {
 
                 if (foundCustomer?.email) {
                     const sender = parseSender();
-                    const companyName = resolveCompanyName(
-                        createdPreventive.companyName,
-                        "SG Serramenti S.n.c."
-                    );
+                    const companyName =
+                        process.env.COMPANY_NAME ||
+                        createdPreventive.companyName ||
+                        "SG Serramenti S.n.c.";
                     const subject = `Preventivo ${createdPreventive.quoteNumber} — ${companyName}`;
 
                     const emailSent = await sendPreventivoEmail({
@@ -119,6 +128,14 @@ export async function POST(request: Request) {
 
 export async function GET(request: Request) {
     try {
+        const authCtx = await getAuthContext();
+        if (!authCtx) {
+            return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+        }
+        if (authCtx.role === "technician") {
+            return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+        }
+
         // Elabora automaticamente eventuali solleciti scaduti
         await processDueFollowups();
 
@@ -135,7 +152,9 @@ export async function GET(request: Request) {
             }
         }
 
-        if (commercialIdParam) {
+        if (authCtx.role === "sales") {
+            conditions.push(eq(preventive.commercialId, authCtx.userId));
+        } else if (commercialIdParam) {
             conditions.push(eq(preventive.commercialId, commercialIdParam));
         }
 

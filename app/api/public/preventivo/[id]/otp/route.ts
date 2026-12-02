@@ -4,7 +4,6 @@ import { db } from "@/lib/db";
 import { customer, preventive, verification } from "@/lib/db/schema";
 import { sendQuoteOtpEmail } from "@/lib/email";
 import { verifyQuoteActionToken } from "@/lib/quote-signature";
-import { resolveCompanyName } from "@/lib/company-name";
 import { eq } from "drizzle-orm";
 
 import type { RouteContext } from "@/types/api";
@@ -70,10 +69,10 @@ export async function POST(request: Request, { params }: RouteContext) {
       expiresAt,
     });
 
-    const companyName = resolveCompanyName(
-      foundPreventive.companyName,
-      "SG Serramenti S.n.c."
-    );
+    const companyName =
+      process.env.COMPANY_NAME ||
+      foundPreventive.companyName ||
+      "SG Serramenti S.n.c.";
 
     const sent = await sendQuoteOtpEmail({
       to: foundCustomer.email,

@@ -9,7 +9,6 @@ import {
 } from "@/hooks/queries/use-appointments";
 import { useCustomers } from "@/hooks/queries/use-customers";
 import { useCommesse } from "@/hooks/queries/use-commesse";
-import { useQuoteRequests } from "@/hooks/queries/use-quote-requests";
 import { QueryResult } from "@/components/query-state/query-result";
 import { Modal } from "@/components/ui/modal";
 import {
@@ -77,7 +76,6 @@ export function CalendarView() {
   const appointmentsQuery = useAppointments();
   const customersQuery = useCustomers();
   const commesseQuery = useCommesse();
-  const quoteRequestsQuery = useQuoteRequests({ type: "survey", status: "open" });
 
   const createMutation = useCreateAppointment();
   const updateMutation = useUpdateAppointment();
@@ -89,10 +87,6 @@ export function CalendarView() {
   );
   const customers = useMemo(() => customersQuery.data ?? [], [customersQuery.data]);
   const commesse = useMemo(() => commesseQuery.data ?? [], [commesseQuery.data]);
-  const pendingSurveys = useMemo(
-    () => quoteRequestsQuery.data ?? [],
-    [quoteRequestsQuery.data]
-  );
 
   // Form State
   const [formData, setFormData] = useState<{
@@ -274,61 +268,6 @@ export function CalendarView() {
           </button>
         </div>
       </div>
-
-      {/* Proposte sopralluogo in attesa dal portale */}
-      {pendingSurveys.length > 0 && (
-        <div className="bg-amber-50/80 border border-amber-200 rounded-xl p-4 space-y-2">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2 text-xs font-bold text-amber-950">
-              <IconAlertCircle className="w-4 h-4 text-amber-600 shrink-0" />
-              <span>
-                {pendingSurveys.length} richiesta/e di sopralluogo con disponibilità proposte dai clienti
-              </span>
-            </div>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5 pt-1">
-            {pendingSurveys.map((req) => (
-              <div
-                key={req.id}
-                className="bg-white p-3 rounded-lg border border-amber-200/80 text-xs shadow-2xs flex flex-col justify-between"
-              >
-                <div className="space-y-1">
-                  <div className="font-semibold text-neutral-900 flex justify-between">
-                    <span>{req.preventive?.customer?.name || "Cliente"}</span>
-                    <span className="text-[10px] text-neutral-500">{req.preventive?.quoteNumber}</span>
-                  </div>
-                  <p className="text-[11px] text-neutral-600 line-clamp-2">{req.text}</p>
-                  {req.proposedAvailability && req.proposedAvailability.length > 0 && (
-                    <div className="text-[11px] font-medium text-amber-800 bg-amber-50 p-1.5 rounded">
-                      Proposte: {req.proposedAvailability.join(" · ")}
-                    </div>
-                  )}
-                </div>
-
-                <div className="pt-2 flex justify-end">
-                  <button
-                    type="button"
-                    onClick={() =>
-                      openNewModal({
-                        customerId: req.preventive?.customer?.id,
-                        commessaId: "",
-                        type: "sopralluogo",
-                        title: `Sopralluogo per ${req.preventive?.quoteNumber}`,
-                        address: req.preventive?.customer?.address || "",
-                        notes: `Confermata proposta cliente: ${req.proposedAvailability?.join(" | ") || ""}`,
-                      })
-                    }
-                    className="px-2.5 py-1 text-[11px] font-semibold rounded bg-amber-600 text-white hover:bg-amber-700 cursor-pointer"
-                  >
-                    Conferma a Calendario
-                  </button>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-
       {/* Bar Controls (Visualizzazione, navigazione date e filtri) */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 bg-white p-3.5 rounded-xl border border-neutral-200">
         {/* Switch Vista */}

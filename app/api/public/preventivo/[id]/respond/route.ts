@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { customer, preventive, reminder, verification, commessa } from "@/lib/db/schema";
-import { generateCommessaCode } from "@/lib/commessa-code";
+import { generateCommessaCode } from "@/lib/commessa";
 import {
   computeQuoteDocumentHash,
   SignatureCertificate,

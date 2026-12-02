@@ -1,5 +1,8 @@
 import { pool } from "@/lib/db";
 
+
+
+//  genera numeri del tipo INF-AAAA-NNN leggendo il progressivo dal database.
 export async function generatePreventiveQuoteNumber(
   year = new Date().getFullYear()
 ): Promise<string> {

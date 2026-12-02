@@ -5,7 +5,6 @@ import {
   getPublicQuotePortalUrl,
   parseSignatureCertificate,
 } from "@/lib/quote-signature";
-import { resolveCompanyName } from "@/lib/company-name";
 
 function sanitizePdfText(input?: string | null): string {
   if (!input) return "";
@@ -49,7 +48,9 @@ export function generatePreventivoPdfBuffer(
   };
 
   const companyName = sanitizePdfText(
-    resolveCompanyName(preventivo.companyName, "Aura Serramenti S.r.l.")
+    process.env.COMPANY_NAME ||
+      preventivo.companyName ||
+      "Aura Serramenti S.r.l."
   );
 
   const companyClaim = sanitizePdfText(

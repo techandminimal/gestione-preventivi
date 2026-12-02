@@ -93,7 +93,7 @@ Nel settore dei serramenti gli ordini sono **su misura** e per importi important
 - **Autenticazione**: Better Auth (sessioni protette da `proxy.ts`, registrazione pubblica bloccata)
 - **Stato Client & Caching**: TanStack React Query v5
 - **Generazione PDF Server-Side**: `jspdf` (`lib/pdf-generator.ts`)
-- **Servizio Email**: Brevo (supporto doppio trasporto SMTP Relay `nodemailer` + REST API v3 in `lib/email.ts`)
+- **Servizio Email**: Brevo REST API v3 in `lib/email.ts`
 
 ---
 
@@ -112,9 +112,9 @@ AUTH_ENABLED="true"
 ALLOW_SIGNUP="false"
 
 # Credenziali Brevo per invio email e PDF
-BREVO_API_KEY="xsmtpsib-..."
-BREVO_SMTP_USER="tuo-utente@smtp-brevo.com"
-EMAIL_FROM="Nome Azienda <tua-email-verificata@dominio.it>"
+BREVO_API_KEY="xkeysib-..."
+EMAIL_FROM_NAME="Nome Azienda"
+EMAIL_FROM="tua-email-verificata@dominio.it"
 
 # Opzionale: segreto per proteggere il Cron Job /api/reminder/process
 CRON_SECRET="segreto-cron-produzione"
@@ -149,7 +149,7 @@ Apri `http://localhost:3000` nel browser.
 - `components/calendar/` — Vista settimanale, mensile ed elenco appuntamenti cantiere
 - `components/analytics/financial-view.tsx` — Dashboard finanziaria (valore accettato, fatturato registrato, incassato, residuo) ed export CSV
 - `lib/pdf-generator.ts` — Generatore server-side del PDF A4 allegato alle email
-- `lib/email.ts` — Integrazione Brevo SMTP/API con template HTML e notifiche
+- `lib/email.ts` — Integrazione Brevo REST API con template HTML e notifiche
 - `lib/appointment-conflict.ts` — Rilevamento sovrapposizioni orarie appuntamenti per squadra
 - `lib/commessa-code.ts` — Generatore progressivo codici commessa (`COM-YYYY-XXX`)
 

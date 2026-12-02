@@ -43,3 +43,14 @@ export interface AppointmentFilters {
   startDateFrom?: string;
   startDateTo?: string;
 }
+
+export interface ConflictCheckResult {
+  hasConflict: boolean;
+  conflicts: Array<{
+    id: number;
+    title: string;
+    startDate: Date;
+    durationMinutes: number;
+    assignedTeam: string | null;
+  }>;
+}

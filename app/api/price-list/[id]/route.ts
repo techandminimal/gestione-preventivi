@@ -26,13 +26,13 @@ export async function PUT(request: Request, { params }: RouteContext) {
     const body = await request.json();
     const validatedData = updatePriceListItemSchema.parse(body);
 
+    const { unitPrice, ...restData } = validatedData;
+
     const [updated] = await db
       .update(priceListItem)
       .set({
-        ...validatedData,
-        ...(validatedData.unitPrice !== undefined
-          ? { unitPrice: validatedData.unitPrice.toFixed(2) }
-          : {}),
+        ...restData,
+        ...(unitPrice !== undefined ? { unitPrice: unitPrice.toFixed(2) } : {}),
         updatedAt: new Date(),
       })
       .where(eq(priceListItem.id, itemId))

@@ -131,7 +131,7 @@ export function CommessaView() {
   const [newTaskByCommessa, setNewTaskByCommessa] = useState<Record<number, string>>({});
   const [createForm, setCreateForm] = useState<{
     preventiveId: string;
-    phase: CommessaPhase;
+    phase: string;
     supplierCost: string;
     installationCost: string;
     notes: string;
@@ -183,7 +183,7 @@ export function CommessaView() {
 
   // Form State
   const [formState, setFormState] = useState<{
-    phase: CommessaPhase;
+    phase: string;
     supplierCost: string;
     installationCost: string;
     notes: string;
@@ -332,7 +332,10 @@ export function CommessaView() {
         {() => (
           <div className="grid grid-cols-1 gap-4">
             {filteredCommesse.map((c) => {
-              const phaseInfo = PHASE_CONFIG[c.phase as CommessaPhase] || PHASE_CONFIG.rilievo;
+              const phaseInfo = PHASE_CONFIG[c.phase as CommessaPhase] ?? {
+                ...PHASE_CONFIG.rilievo,
+                label: c.phase,
+              };
               return (
                 <div
                   key={c.id}
@@ -847,22 +850,28 @@ export function CommessaView() {
                 <label className="block font-medium text-neutral-700 mb-1">
                   Fase iniziale
                 </label>
-                <select
+                <input
+                  type="text"
+                  list="commessa-initial-phases"
                   value={createForm.phase}
                   onChange={(e) =>
                     setCreateForm((prev) => ({
                       ...prev,
-                      phase: e.target.value as CommessaPhase,
+                      phase: e.target.value,
                     }))
                   }
+                  placeholder="Es. rilievo, sopralluogo, ..."
+                  maxLength={50}
+                  required
                   className="ui-input w-full"
-                >
+                />
+                <datalist id="commessa-initial-phases">
                   {COMMESSA_PHASES.map((ph) => (
                     <option key={ph} value={ph}>
                       {PHASE_CONFIG[ph].label}
                     </option>
                   ))}
-                </select>
+                </datalist>
               </div>
               <div>
                 <label className="block font-medium text-neutral-700 mb-1">

@@ -1,7 +1,11 @@
 import { z } from "zod";
 import { COMMESSA_PHASES } from "@/types/commessa";
 
-export const commessaPhaseSchema = z.enum(COMMESSA_PHASES);
+export const commessaPhaseSchema = z
+  .string()
+  .trim()
+  .min(1, { error: "La fase è obbligatoria" })
+  .max(50, { error: "La fase è troppo lunga (max 50 caratteri)" });
 
 export const createCommessaSchema = z.object({
   code: z

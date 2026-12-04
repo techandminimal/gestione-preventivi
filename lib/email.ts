@@ -39,8 +39,8 @@ export function parseSender(rawFrom?: string): { name: string; email: string } {
   return { name: DEFAULT_SENDER_NAME, email: DEFAULT_SENDER_EMAIL };
 }
 
-function escapeHtml(value: string): string {
-  return value
+function escapeHtml(value: string | null | undefined): string {
+  return String(value ?? "")
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")

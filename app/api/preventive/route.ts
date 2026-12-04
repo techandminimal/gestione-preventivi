@@ -122,6 +122,7 @@ export async function POST(request: Request) {
         if (error instanceof z.ZodError) {
             return NextResponse.json({ error: error.issues }, { status: 400 });
         }
+        console.error("[POST /api/preventive] Error:", error);
         return NextResponse.json({ error: "Failed to create preventive" }, { status: 500 });
     }
 }
@@ -136,8 +137,12 @@ export async function GET(request: Request) {
             return NextResponse.json({ error: "Forbidden" }, { status: 403 });
         }
 
-        // Elabora automaticamente eventuali solleciti scaduti
-        await processDueFollowups();
+        // Elabora automaticamente eventuali solleciti scaduti senza bloccare il fetch dei preventivi
+        try {
+            await processDueFollowups();
+        } catch (followupError) {
+            console.error("[GET /api/preventive] processDueFollowups failed:", followupError);
+        }
 
         const { searchParams } = new URL(request.url);
         const customerIdParam = searchParams.get("customerId");
@@ -163,7 +168,8 @@ export async function GET(request: Request) {
             : await db.select().from(preventive);
 
         return NextResponse.json(preventivi);
-    } catch {
+    } catch (error) {
+        console.error("[GET /api/preventive] Error:", error);
         return NextResponse.json({ error: "Failed to fetch preventivi" }, { status: 500 });
     }
 }

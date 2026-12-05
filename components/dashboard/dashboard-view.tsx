@@ -9,6 +9,7 @@ import { CalendarView } from "@/components/calendar/calendar-view";
 import { FinancialView } from "@/components/analytics/financial-view";
 import { PriceListView } from "@/components/price-list/price-list-view";
 import { SettingsView } from "@/components/settings/settings-view";
+import { TodayOverview } from "./today-overview";
 import { useCustomers } from "@/hooks/queries/use-customers";
 import { usePreventivi } from "@/hooks/queries/use-preventivi";
 import { useCommesse } from "@/hooks/queries/use-commesse";
@@ -53,7 +54,17 @@ export function DashboardView() {
 
       <div className="flex-1 min-w-0">
         <main className="app-main">
-          {effectiveTab === "clienti" && <CustomerView />}
+          {effectiveTab === "clienti" && (
+            <>
+              <TodayOverview
+                preventivi={preventiviQuery.data ?? []}
+                commesse={commesseQuery.data ?? []}
+                appointments={appointmentsQuery.data ?? []}
+                onNavigate={setActiveTab}
+              />
+              <CustomerView />
+            </>
+          )}
           {effectiveTab === "preventivi" && <PreventivoView />}
           {effectiveTab === "commesse" && <CommessaView />}
           {effectiveTab === "calendario" && <CalendarView />}

@@ -14,6 +14,7 @@ import { usePayments } from "@/hooks/queries/use-payments";
 import { usePreventivi } from "@/hooks/queries/use-preventivi";
 import { QueryResult } from "@/components/query-state/query-result";
 import { Modal } from "@/components/ui/modal";
+import { downloadCsv } from "@/lib/csv-export";
 import { CommessaPhasesModal } from "./commessa-phases-modal";
 import {
   IconSearch,
@@ -244,6 +245,27 @@ export function CommessaView() {
               Kanban
             </button>
           </div>
+          <button
+            type="button"
+            onClick={() =>
+              downloadCsv(
+                `commesse-${new Date().toISOString().slice(0, 10)}.csv`,
+                ["Codice", "Cliente", "Fase", "Ricavo (€)", "Costo Fornitura (€)", "Costo Posa (€)", "Note"],
+                filteredCommesse.map((c) => [
+                  c.code,
+                  c.preventive?.customer?.name ?? "",
+                  c.phase,
+                  c.preventive?.totalAmount ?? "0",
+                  c.supplierCost ?? "0",
+                  c.installationCost ?? "0",
+                  c.notes ?? "",
+                ])
+              )
+            }
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-neutral-200 bg-white text-neutral-700 text-xs font-medium hover:bg-neutral-50 transition-colors cursor-pointer"
+          >
+            Esporta CSV
+          </button>
           <button
             type="button"
             onClick={() => {

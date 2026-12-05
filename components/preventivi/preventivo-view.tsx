@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { downloadCsv } from "@/lib/csv-export";
 import {
   usePreventivi,
   useCreatePreventivo,
@@ -341,6 +342,25 @@ export function PreventivoView({ onCountChange }: PreventivoViewProps) {
           </p>
         </div>
         <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() =>
+              downloadCsv(
+                `preventivi-${new Date().toISOString().slice(0, 10)}.csv`,
+                ["Numero", "ID Cliente", "Stato", "Totale (€)", "Data"],
+                filteredPreventivi.map((p) => [
+                  p.quoteNumber,
+                  p.customerId,
+                  p.status,
+                  p.totalAmount ?? "0",
+                  p.createdAt ? new Date(p.createdAt).toLocaleDateString("it-IT") : "",
+                ])
+              )
+            }
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-neutral-200 bg-white text-neutral-700 text-xs font-medium hover:bg-neutral-50 transition-colors cursor-pointer"
+          >
+            Esporta CSV
+          </button>
           <button
             type="button"
             onClick={openCreateModal}

@@ -105,7 +105,7 @@ export function PriceListView() {
   });
 
   return (
-    <div className="space-y-6">
+    <div className="price-list-section space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h2 className="text-xl font-semibold text-slate-900">

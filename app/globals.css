@@ -498,6 +498,67 @@ button:disabled { cursor: not-allowed; opacity: 0.6; }
   border-color: rgba(215, 239, 232, 0.28);
 }
 
+/* Price list: match the teal dashboard surfaces without sacrificing readable
+   data-entry controls and table content. */
+.price-list-section .bg-white,
+.price-list-section > form,
+.price-list-section > div.rounded-xl {
+  background: var(--surface);
+  border-color: var(--border);
+}
+.price-list-section .text-slate-900,
+.price-list-section .text-slate-700,
+.price-list-section .text-slate-600,
+.price-list-section .text-slate-500 {
+  color: #f4fbfa;
+}
+.price-list-section input:not([type="checkbox"]),
+.price-list-section select,
+.price-list-section textarea {
+  background: #eaf5f2;
+  color: #102b35;
+  border-color: #6b9b93;
+}
+.price-list-section input::placeholder,
+.price-list-section textarea::placeholder {
+  color: #526b70;
+}
+.price-list-section input:focus,
+.price-list-section select:focus,
+.price-list-section textarea:focus {
+  border-color: #5bb994;
+  box-shadow: 0 0 0 3px rgba(91, 185, 148, 0.22);
+  outline: none;
+}
+.price-list-section button.bg-\[\#111317\] {
+  background: #5bb994;
+  color: #082033;
+}
+.price-list-section button.bg-\[\#111317\]:hover {
+  background: #70cba6;
+}
+.price-list-section .border-slate-200,
+.price-list-section .border-slate-300,
+.price-list-section .border-slate-100,
+.price-list-section .divide-slate-100 > :not(:last-child) {
+  border-color: rgba(215, 239, 232, 0.28);
+}
+.price-list-section thead {
+  background: #1b5554;
+  color: #ffffff;
+}
+.price-list-section tbody tr:hover {
+  background: rgba(91, 185, 148, 0.12);
+}
+.price-list-section .bg-slate-50,
+.price-list-section .bg-slate-50\/60 {
+  background: rgba(5, 25, 43, 0.36);
+}
+.price-list-section .text-slate-500:hover,
+.price-list-section button:hover {
+  color: #ffffff;
+}
+
 @media (min-width: 1024px) {
   .app-shell aside {
     min-height: 100vh;

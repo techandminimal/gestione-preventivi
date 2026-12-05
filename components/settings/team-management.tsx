@@ -98,7 +98,7 @@ export function TeamManagement() {
   }
 
   return (
-    <div className="bg-white rounded-xl border border-neutral-200 p-6 space-y-4">
+    <div className="settings-card bg-white rounded-xl border border-neutral-200 p-6 space-y-4">
       <div className="flex items-start justify-between gap-4">
         <div>
           <h2 className="text-base font-semibold text-neutral-900">Gestione Team &amp; Ruoli</h2>

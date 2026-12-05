@@ -38,7 +38,7 @@ function CompanySettingsForm({ initialData }: { initialData: CompanySettingsData
   };
 
   return (
-    <form onSubmit={handleSubmit} className="bg-white rounded-xl border border-neutral-200 p-6 space-y-4">
+    <form onSubmit={handleSubmit} className="settings-card bg-white rounded-xl border border-neutral-200 p-6 space-y-4">
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
           <label className="block text-xs font-medium text-neutral-700 mb-1">
@@ -188,7 +188,7 @@ export function SettingsView() {
       </div>
 
       {isLoading || !data ? (
-        <div className="bg-white rounded-xl border border-neutral-200 p-6 text-xs text-neutral-500">
+        <div className="settings-card bg-white rounded-xl border border-neutral-200 p-6 text-xs text-neutral-500">
           Caricamento impostazioni...
         </div>
       ) : (

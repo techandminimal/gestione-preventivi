@@ -3,14 +3,13 @@
 import React from "react";
 import { useRouter } from "next/navigation";
 import { signOut, useSession } from "@/lib/auth-client";
-import { canAccessSection, normalizeRole, ROLE_LABELS } from "@/lib/permissions";
+import { canAccessSection, normalizeRole } from "@/lib/permissions";
 import {
   IconBuilding,
   IconUsers,
   IconFileText,
   IconChartBar,
   IconBriefcase,
-  IconChat,
   IconCalendar,
 } from "@/components/ui/icons";
 import type { AppSidebarProps } from "@/types/components";
@@ -21,7 +20,6 @@ export function AppSidebar({
   customerCount,
   preventivoCount,
   commessaCount = 0,
-  requestCount = 0,
   appointmentCount = 0,
 }: AppSidebarProps) {
   const router = useRouter();
@@ -54,6 +52,7 @@ export function AppSidebar({
     { id: "calendario", label: "Calendario", icon: IconCalendar, count: appointmentCount },
     { id: "listino", label: "Listino Prezzi", icon: IconFileText, count: 0 },
     { id: "analytics", label: "Fatturato", icon: IconChartBar, count: 0 },
+    { id: "settings", label: "Impostazioni", icon: IconBuilding, count: 0 },
   ] as const;
 
   const visibleNavItems = navItems.filter((item) =>

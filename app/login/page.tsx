@@ -4,9 +4,8 @@ import { Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { signIn } from "@/lib/auth-client";
 
-const inputClass =
-  "ui-input";
-const labelClass = "text-xs font-semibold text-slate-700";
+const inputClass = "ui-input w-full";
+const labelClass = "block text-xs font-medium text-neutral-700";
 
 function LoginForm() {
   const router = useRouter();
@@ -84,7 +83,7 @@ function LoginForm() {
       <button
         type="submit"
         disabled={loading}
-        className="ui-button-primary w-full"
+        className="w-full py-2.5 px-4 rounded-lg bg-[#111317] text-white text-sm font-medium hover:bg-[#1f232b] transition-colors disabled:opacity-50 cursor-pointer"
       >
         {loading ? "Accesso in corso..." : "Accedi"}
       </button>
@@ -94,21 +93,27 @@ function LoginForm() {
 
 export default function LoginPage() {
   return (
-    <main className="min-h-screen bg-[#202c29] flex items-center justify-center px-4 py-10 relative overflow-hidden">
-      <div aria-hidden="true" className="absolute inset-0 opacity-[.08]" style={{ backgroundImage: "linear-gradient(rgba(255,255,255,.18) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.18) 1px, transparent 1px)", backgroundSize: "64px 64px" }} />
-      <div className="relative w-full max-w-[420px] border border-[#d9d8cf] bg-[#fffefa] p-8 sm:p-10 shadow-2xl">
-        <div className="mb-9 flex items-center gap-3">
-          <div className="h-10 w-10 border border-[#b89b68]/50 bg-[#29463d] text-[#d0b989] flex items-center justify-center font-semibold tracking-tight">
-            T<span className="text-white">&amp;</span>M
+    <main className="min-h-screen bg-neutral-50 flex items-center justify-center px-4 py-10">
+      <div className="w-full max-w-[400px] rounded-xl border border-neutral-200/80 bg-white p-8 shadow-sm">
+        <div className="mb-7 flex items-center gap-3">
+          <div className="h-9 w-9 rounded-lg bg-[#111317] text-white flex items-center justify-center font-semibold text-sm tracking-tight">
+            T&amp;M
           </div>
-          <div className="text-[10px] uppercase tracking-[.16em] text-[#777d75]">Studio digitale</div>
+          <div>
+            <div className="text-sm font-semibold text-neutral-900 leading-tight">
+              Gestione Preventivi
+            </div>
+            <div className="text-[11px] text-neutral-500">
+              Area riservata
+            </div>
+          </div>
         </div>
         <div className="mb-6 space-y-1">
-          <h1 className="text-xl font-semibold tracking-tight text-[#202c29]">
+          <h1 className="text-lg font-semibold tracking-tight text-neutral-900">
             Bentornato
           </h1>
-          <p className="text-sm text-[#74766f] mt-1">
-            Accedi alla gestione clienti e preventivi.
+          <p className="text-xs text-neutral-500">
+            Accedi per gestire clienti, preventivi e commesse.
           </p>
         </div>
         <Suspense>

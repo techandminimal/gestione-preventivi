@@ -81,3 +81,40 @@ export function useDeleteCommessa() {
     },
   });
 }
+
+export interface CommessaPhaseItem {
+  id?: number;
+  key: string;
+  label: string;
+  position?: number;
+}
+
+export function useCommessaPhases() {
+  return useQuery<CommessaPhaseItem[]>({
+    queryKey: ["commessa-phases"],
+    queryFn: async () => {
+      const res = await fetch("/api/commessa/phases");
+      if (!res.ok) throw new Error("Errore nel caricamento delle fasi");
+      return res.json();
+    },
+  });
+}
+
+export function useSaveCommessaPhases() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (phases: CommessaPhaseItem[]) => {
+      const res = await fetch("/api/commessa/phases", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ phases }),
+      });
+      if (!res.ok) throw new Error("Errore nel salvataggio delle fasi");
+      return res.json() as Promise<CommessaPhaseItem[]>;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["commessa-phases"] });
+    },
+  });
+}

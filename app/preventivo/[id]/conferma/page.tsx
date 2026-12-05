@@ -33,23 +33,6 @@ function ConfermaPreventivoContent() {
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [hasDrawnSignature, setHasDrawnSignature] = useState(false);
 
-  // Quote Requests (Domande, Modifiche, Sopralluogo)
-  const [existingRequests, setExistingRequests] = useState<Array<{
-    id: number;
-    type: "question" | "change_request" | "survey";
-    text: string;
-    status: "open" | "in_progress" | "closed";
-    proposedAvailability?: string[] | null;
-    scheduledAt?: string | null;
-    createdAt: string;
-  }>>([]);
-  const [activeRequestTab, setActiveRequestTab] = useState<"question" | "change_request" | "survey" | null>(null);
-  const [requestText, setRequestText] = useState("");
-  const [availabilitySlots, setAvailabilitySlots] = useState(["", "", ""]);
-  const [submittingRequest, setSubmittingRequest] = useState(false);
-  const [requestSuccessMessage, setRequestSuccessMessage] = useState<string | null>(null);
-  const [requestErrorMessage, setRequestErrorMessage] = useState<string | null>(null);
-
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const isDrawingRef = useRef(false);
 
@@ -74,11 +57,6 @@ function ConfermaPreventivoContent() {
       .finally(() => {
         setLoading(false);
       });
-
-    publicPreventivoService
-      .getRequests(id, token)
-      .then((reqs) => setExistingRequests(reqs))
-      .catch((err) => console.error("Errore recupero richieste:", err));
   }, [id, token]);
 
   const getCanvasPoint = (
@@ -215,39 +193,6 @@ function ConfermaPreventivoContent() {
       );
     } finally {
       setSubmitting(false);
-    }
-  };
-
-  const handleQuoteRequestSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!id || !activeRequestTab) return;
-
-    setSubmittingRequest(true);
-    setRequestErrorMessage(null);
-    setRequestSuccessMessage(null);
-
-    try {
-      const filteredSlots = availabilitySlots.map(s => s.trim()).filter(Boolean);
-      await publicPreventivoService.submitRequest(id, {
-        token,
-        type: activeRequestTab,
-        text: requestText,
-        proposedAvailability: activeRequestTab === "survey" ? filteredSlots : undefined,
-      });
-
-      setRequestSuccessMessage("Richiesta inviata con successo! Un nostro commerciale ti risponderà a breve.");
-      setRequestText("");
-      setAvailabilitySlots(["", "", ""]);
-      setActiveRequestTab(null);
-
-      // Ricarica la lista delle richieste
-      const updatedReqs = await publicPreventivoService.getRequests(id, token);
-      setExistingRequests(updatedReqs);
-    } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : "Errore durante l'invio della richiesta";
-      setRequestErrorMessage(msg);
-    } finally {
-      setSubmittingRequest(false);
     }
   };
 

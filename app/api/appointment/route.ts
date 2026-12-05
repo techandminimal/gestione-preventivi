@@ -185,8 +185,6 @@ export async function POST(request: Request) {
       );
     }
 
-    const role = normalizeRole((session.user as { role?: string | null }).role);
-
     const body = await request.json();
     const validatedData = createAppointmentSchema.parse(body);
 

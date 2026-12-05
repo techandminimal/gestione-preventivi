@@ -10,7 +10,8 @@ export type AppSection =
   | "richieste"
   | "pagamenti"
   | "analytics"
-  | "listino";
+  | "listino"
+  | "settings";
 
 export const ROLE_LABELS: Record<UserRole, string> = {
   admin: "Amministratore",
@@ -43,6 +44,7 @@ const SECTION_PERMISSIONS: Record<UserRole, ReadonlySet<AppSection>> = {
     "pagamenti",
     "analytics",
     "listino",
+    "settings",
   ]),
   sales: new Set<AppSection>([
     "dashboard",

@@ -6,11 +6,15 @@ import {
   useCreateCommessa,
   useUpdateCommessa,
   useDeleteCommessa,
+  useCommessaPhases,
+  useSaveCommessaPhases,
+  type CommessaPhaseItem,
 } from "@/hooks/queries/use-commesse";
 import { usePayments } from "@/hooks/queries/use-payments";
 import { usePreventivi } from "@/hooks/queries/use-preventivi";
 import { QueryResult } from "@/components/query-state/query-result";
 import { Modal } from "@/components/ui/modal";
+import { CommessaPhasesModal } from "./commessa-phases-modal";
 import {
   IconSearch,
   IconBriefcase,
@@ -22,110 +26,46 @@ import {
   type CommessaPhase,
   type CommessaWithRelations,
 } from "@/types/commessa";
+import {
+  PHASE_CONFIG,
+  formatDate,
+  formatDateForInput,
+  parseTasksFromNotes,
+  toggleTaskInNotes,
+  addTaskToNotes,
+} from "./commessa-helpers";
 import type { UpdateCommessaInput } from "@/schemas/commessa";
-
-const PHASE_CONFIG: Record<
-  CommessaPhase,
-  { label: string; badgeCls: string; dotCls: string; step: number }
-> = {
-  rilievo: {
-    label: "Rilievo misure",
-    badgeCls: "bg-amber-500/10 text-amber-600 border border-amber-500/20",
-    dotCls: "bg-amber-500",
-    step: 1,
-  },
-  produzione: {
-    label: "Produzione",
-    badgeCls: "bg-blue-500/10 text-blue-600 border border-blue-500/20",
-    dotCls: "bg-blue-500",
-    step: 2,
-  },
-  consegna: {
-    label: "Consegna",
-    badgeCls: "bg-purple-500/10 text-purple-600 border border-purple-500/20",
-    dotCls: "bg-purple-500",
-    step: 3,
-  },
-  posa: {
-    label: "Posa in opera",
-    badgeCls: "bg-indigo-500/10 text-indigo-600 border border-indigo-500/20",
-    dotCls: "bg-indigo-500",
-    step: 4,
-  },
-  completata: {
-    label: "Completata",
-    badgeCls: "bg-emerald-500/10 text-emerald-600 border border-emerald-500/20",
-    dotCls: "bg-emerald-500",
-    step: 5,
-  },
-};
-
-const formatDate = (date: string | Date | null | undefined) => {
-  if (!date) return "-";
-  return new Intl.DateTimeFormat("it-IT", {
-    day: "2-digit",
-    month: "2-digit",
-    year: "numeric",
-  }).format(new Date(date));
-};
-
-const formatDateForInput = (date: string | Date | null | undefined) => {
-  if (!date) return "";
-  const d = new Date(date);
-  if (isNaN(d.getTime())) return "";
-  return d.toISOString().split("T")[0];
-};
-
-function parseTasksFromNotes(notes: string | null | undefined) {
-  const lines = (notes ?? "").split("\n");
-  const tasks: Array<{ lineIndex: number; text: string; done: boolean }> = [];
-  const otherLines: string[] = [];
-
-  lines.forEach((line, idx) => {
-    const trimmed = line.trim();
-    if (trimmed.startsWith("- [ ] ")) {
-      tasks.push({ lineIndex: idx, text: trimmed.slice(6), done: false });
-    } else if (trimmed.startsWith("- [x] ") || trimmed.startsWith("- [X] ")) {
-      tasks.push({ lineIndex: idx, text: trimmed.slice(6), done: true });
-    } else if (trimmed.length > 0) {
-      otherLines.push(line);
-    }
-  });
-
-  return { tasks, otherNotes: otherLines.join("\n") };
-}
-
-function toggleTaskInNotes(notes: string | null | undefined, lineIndex: number): string {
-  const lines = (notes ?? "").split("\n");
-  const line = lines[lineIndex];
-  if (line !== undefined) {
-    const trimmed = line.trim();
-    if (trimmed.startsWith("- [ ] ")) {
-      lines[lineIndex] = `- [x] ${trimmed.slice(6)}`;
-    } else if (trimmed.startsWith("- [x] ") || trimmed.startsWith("- [X] ")) {
-      lines[lineIndex] = `- [ ] ${trimmed.slice(6)}`;
-    }
-  }
-  return lines.join("\n");
-}
-
-function addTaskToNotes(notes: string | null | undefined, taskText: string): string {
-  const base = (notes ?? "").trim();
-  const newLine = `- [ ] ${taskText.trim()}`;
-  return base ? `${base}\n${newLine}` : newLine;
-}
 
 export function CommessaView() {
   const [search, setSearch] = useState("");
   const [selectedPhase, setSelectedPhase] = useState<string>("all");
+  const [viewMode, setViewMode] = useState<"list" | "kanban">("list");
   const [editingCommessa, setEditingCommessa] = useState<CommessaWithRelations | null>(null);
 
   const commesseQuery = useCommesse();
   const paymentsQuery = usePayments();
   const preventiviQuery = usePreventivi();
+  const phasesQuery = useCommessaPhases();
   const createMutation = useCreateCommessa();
   const updateMutation = useUpdateCommessa();
   const deleteMutation = useDeleteCommessa();
+  const savePhasesMutation = useSaveCommessaPhases();
+
+  const [isPhasesModalOpen, setIsPhasesModalOpen] = useState(false);
+  const [editablePhases, setEditablePhases] = useState<CommessaPhaseItem[]>([]);
+  const [draggedCommessaId, setDraggedCommessaId] = useState<number | null>(null);
+  const [dragOverPhase, setDragOverPhase] = useState<string | null>(null);
+
+  const activePhases: CommessaPhaseItem[] = useMemo(() => {
+    if (phasesQuery.data && phasesQuery.data.length > 0) {
+      return phasesQuery.data;
+    }
+    return COMMESSA_PHASES.map((k, idx) => ({
+      key: k,
+      label: PHASE_CONFIG[k].label,
+      position: idx,
+    }));
+  }, [phasesQuery.data]);
 
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [newTaskByCommessa, setNewTaskByCommessa] = useState<Record<number, string>>({});
@@ -272,13 +212,47 @@ export function CommessaView() {
           </p>
         </div>
 
-        {/* Status Counter + Create */}
-        <div className="flex items-center gap-3 self-start sm:self-auto">
+        {/* Status Counter + View Toggle + Phases + Create */}
+        <div className="flex flex-wrap items-center gap-2.5 self-start sm:self-auto">
           <div className="flex items-center gap-2 text-xs font-medium text-neutral-600 bg-neutral-100 px-3 py-1.5 rounded-full">
             <span>Totale: <strong>{commesse.length}</strong></span>
             <span>·</span>
             <span className="text-emerald-700">Completate: <strong>{commesse.filter(c => c.phase === "completata").length}</strong></span>
           </div>
+          <div className="inline-flex rounded-lg border border-neutral-200 bg-white p-0.5 text-xs">
+            <button
+              type="button"
+              onClick={() => setViewMode("list")}
+              className={`px-2.5 py-1 rounded-md font-medium transition-colors cursor-pointer ${
+                viewMode === "list"
+                  ? "bg-[#111317] text-white"
+                  : "text-neutral-600 hover:text-neutral-900"
+              }`}
+            >
+              Lista
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode("kanban")}
+              className={`px-2.5 py-1 rounded-md font-medium transition-colors cursor-pointer ${
+                viewMode === "kanban"
+                  ? "bg-[#111317] text-white"
+                  : "text-neutral-600 hover:text-neutral-900"
+              }`}
+            >
+              Kanban
+            </button>
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              setEditablePhases(activePhases.map((p) => ({ ...p })));
+              setIsPhasesModalOpen(true);
+            }}
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-neutral-200 bg-white text-neutral-700 text-xs font-medium hover:bg-neutral-50 transition-colors cursor-pointer"
+          >
+            Gestisci Fasi
+          </button>
           <button
             type="button"
             onClick={() => setIsCreateOpen(true)}
@@ -308,11 +282,11 @@ export function CommessaView() {
           className="ui-input text-sm font-medium w-full sm:w-56"
         >
           <option value="all">Tutte le fasi ({commesse.length})</option>
-          {COMMESSA_PHASES.map((p) => {
-            const count = commesse.filter((c) => c.phase === p).length;
+          {activePhases.map((p) => {
+            const count = commesse.filter((c) => c.phase === p.key).length;
             return (
-              <option key={p} value={p}>
-                {PHASE_CONFIG[p].label} ({count})
+              <option key={p.key} value={p.key}>
+                {p.label} ({count})
               </option>
             );
           })}
@@ -329,8 +303,98 @@ export function CommessaView() {
           </div>
         }
       >
-        {() => (
-          <div className="grid grid-cols-1 gap-4">
+        {() =>
+          viewMode === "kanban" ? (
+            <div className="flex gap-4 overflow-x-auto pb-4">
+              {activePhases.map((phase) => {
+                const columnItems = filteredCommesse.filter(
+                  (c) => c.phase === phase.key
+                );
+                const isDragOver = dragOverPhase === phase.key;
+                return (
+                  <div
+                    key={phase.key}
+                    onDragOver={(e) => {
+                      e.preventDefault();
+                      if (dragOverPhase !== phase.key) {
+                        setDragOverPhase(phase.key);
+                      }
+                    }}
+                    onDragLeave={() => {
+                      if (dragOverPhase === phase.key) {
+                        setDragOverPhase(null);
+                      }
+                    }}
+                    onDrop={(e) => {
+                      e.preventDefault();
+                      setDragOverPhase(null);
+                      if (draggedCommessaId !== null) {
+                        const target = commesse.find((c) => c.id === draggedCommessaId);
+                        if (target && target.phase !== phase.key) {
+                          updateMutation.mutate({
+                            id: draggedCommessaId,
+                            data: { phase: phase.key },
+                          });
+                        }
+                        setDraggedCommessaId(null);
+                      }
+                    }}
+                    className={`min-w-[270px] w-[270px] shrink-0 rounded-xl border p-3 transition-colors ${
+                      isDragOver
+                        ? "border-[#111317] bg-neutral-100"
+                        : "border-neutral-200 bg-neutral-50/70"
+                    }`}
+                  >
+                    <div className="flex items-center justify-between mb-3 px-1">
+                      <span className="text-xs font-semibold text-neutral-800 uppercase tracking-wide">
+                        {phase.label}
+                      </span>
+                      <span className="text-[11px] font-medium text-neutral-500 bg-white px-2 py-0.5 rounded-full border border-neutral-200">
+                        {columnItems.length}
+                      </span>
+                    </div>
+                    <div className="space-y-2.5 min-h-[120px]">
+                      {columnItems.map((c) => (
+                        <div
+                          key={c.id}
+                          draggable
+                          onDragStart={() => setDraggedCommessaId(c.id)}
+                          onDragEnd={() => {
+                            setDraggedCommessaId(null);
+                            setDragOverPhase(null);
+                          }}
+                          className={`bg-white rounded-lg border border-neutral-200 p-3 shadow-xs cursor-grab active:cursor-grabbing hover:border-neutral-300 transition-all ${
+                            draggedCommessaId === c.id ? "opacity-50" : ""
+                          }`}
+                        >
+                          <div className="flex items-center justify-between gap-2 mb-1">
+                            <span className="text-xs font-semibold text-neutral-900">
+                              {c.code}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => openEditModal(c)}
+                              className="text-neutral-400 hover:text-neutral-700 p-0.5 cursor-pointer"
+                              title="Modifica commessa"
+                            >
+                              <IconEdit className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                          <p className="text-xs text-neutral-700 font-medium truncate">
+                            {c.preventive?.customer?.name || "Cliente N/D"}
+                          </p>
+                          <p className="text-[11px] text-neutral-500 mt-0.5">
+                            Prev. {c.preventive?.quoteNumber || "-"}
+                          </p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 gap-4">
             {filteredCommesse.map((c) => {
               const phaseInfo = PHASE_CONFIG[c.phase as CommessaPhase] ?? {
                 ...PHASE_CONFIG.rilievo,
@@ -550,7 +614,8 @@ export function CommessaView() {
               );
             })}
           </div>
-        )}
+          )
+        }
       </QueryResult>
 
       {/* Edit Modal */}
@@ -575,9 +640,9 @@ export function CommessaView() {
                 }
                 className="ui-input w-full text-xs font-medium"
               >
-                {COMMESSA_PHASES.map((p) => (
-                  <option key={p} value={p}>
-                    {PHASE_CONFIG[p].label}
+                {activePhases.map((p) => (
+                  <option key={p.key} value={p.key}>
+                    {p.label}
                   </option>
                 ))}
               </select>
@@ -941,6 +1006,17 @@ export function CommessaView() {
             </div>
           </form>
         </Modal>
+      )}
+
+      {isPhasesModalOpen && (
+        <CommessaPhasesModal
+          initialPhases={editablePhases}
+          isSaving={savePhasesMutation.isPending}
+          onClose={() => setIsPhasesModalOpen(false)}
+          onSave={async (phases) => {
+            await savePhasesMutation.mutateAsync(phases);
+          }}
+        />
       )}
     </div>
   );

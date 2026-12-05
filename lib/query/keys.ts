@@ -45,6 +45,13 @@ export const serviceKeys = {
   detail: (id: number) => [...serviceKeys.details(), id] as const,
 };
 
+export const priceListKeys = {
+  all: ["price-list"] as const,
+  lists: () => [...priceListKeys.all, "list"] as const,
+  list: (filters?: Record<string, unknown>) =>
+    [...priceListKeys.lists(), filters ?? {}] as const,
+};
+
 export const emailKeys = {
   all: ["emails"] as const,
   lists: () => [...emailKeys.all, "list"] as const,

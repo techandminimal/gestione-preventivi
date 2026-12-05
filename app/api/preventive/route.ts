@@ -11,6 +11,7 @@ import { eq, and } from "drizzle-orm";
 import { z } from "zod";
 import { generatePreventiveQuoteNumber } from "@/lib/quote-number";
 import { getAuthContext } from "@/lib/auth-session";
+import { getCompanyConfig } from "@/lib/company-config";
 
 export async function POST(request: Request) {
     try {
@@ -48,9 +49,8 @@ export async function POST(request: Request) {
                 if (foundCustomer?.email) {
                     const sender = parseSender();
                     const companyName =
-                        process.env.COMPANY_NAME ||
                         createdPreventive.companyName ||
-                        "SG Serramenti S.n.c.";
+                        getCompanyConfig().name;
                     const subject = `Preventivo ${createdPreventive.quoteNumber} — ${companyName}`;
 
                     const emailSent = await sendPreventivoEmail({

@@ -1,7 +1,12 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
-import { apiClient } from "@/lib/axios";
+import React, { useState } from "react";
+import {
+  usePriceList,
+  useCreatePriceListItem,
+  useUpdatePriceListItem,
+  useDeletePriceListItem,
+} from "@/hooks/queries/use-price-list";
 import { IconPlus, IconEdit, IconTrash } from "@/components/ui/icons";
 import type { PriceListItem } from "@/types";
 
@@ -25,31 +30,19 @@ const EMPTY_FORM = {
 };
 
 export function PriceListView() {
-  const [items, setItems] = useState<PriceListItem[]>([]);
-  const [loading, setLoading] = useState(true);
+  const { data: items = [], isLoading: loading } = usePriceList();
+  const createItem = useCreatePriceListItem();
+  const updateItem = useUpdatePriceListItem();
+  const deleteItem = useDeletePriceListItem();
+
   const [search, setSearch] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("all");
   const [editingId, setEditingId] = useState<number | null>(null);
   const [showForm, setShowForm] = useState(false);
   const [form, setForm] = useState(EMPTY_FORM);
-  const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const fetchItems = async () => {
-    try {
-      setLoading(true);
-      const { data } = await apiClient.get<PriceListItem[]>("/price-list");
-      setItems(data);
-    } catch {
-      setError("Impossibile caricare il listino prezzi.");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    fetchItems();
-  }, []);
+  const saving = createItem.isPending || updateItem.isPending;
 
   const openCreate = () => {
     setEditingId(null);
@@ -75,7 +68,6 @@ export function PriceListView() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setSaving(true);
     setError(null);
     try {
       const payload = {
@@ -83,23 +75,19 @@ export function PriceListView() {
         unitPrice: parseFloat(form.unitPrice) || 0,
       };
       if (editingId) {
-        await apiClient.put(`/price-list/${editingId}`, payload);
+        await updateItem.mutateAsync({ id: editingId, payload });
       } else {
-        await apiClient.post("/price-list", payload);
+        await createItem.mutateAsync(payload);
       }
       setShowForm(false);
-      await fetchItems();
     } catch {
       setError("Errore nel salvataggio della voce.");
-    } finally {
-      setSaving(false);
     }
   };
 
   const handleDelete = async (id: number) => {
     try {
-      await apiClient.delete(`/price-list/${id}`);
-      setItems((prev) => prev.filter((item) => item.id !== id));
+      await deleteItem.mutateAsync(id);
     } catch {
       setError("Impossibile eliminare la voce.");
     }

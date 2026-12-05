@@ -8,6 +8,7 @@ import { CommessaView } from "@/components/commesse/commessa-view";
 import { CalendarView } from "@/components/calendar/calendar-view";
 import { FinancialView } from "@/components/analytics/financial-view";
 import { PriceListView } from "@/components/price-list/price-list-view";
+import { SettingsView } from "@/components/settings/settings-view";
 import { useCustomers } from "@/hooks/queries/use-customers";
 import { usePreventivi } from "@/hooks/queries/use-preventivi";
 import { useCommesse } from "@/hooks/queries/use-commesse";
@@ -20,7 +21,7 @@ export function DashboardView() {
   const userRole = normalizeRole(
     (session?.user as { role?: string | null } | undefined)?.role
   );
-  const [activeTab, setActiveTab] = useState<"clienti" | "preventivi" | "commesse" | "calendario" | "listino" | "analytics">("clienti");
+  const [activeTab, setActiveTab] = useState<"clienti" | "preventivi" | "commesse" | "calendario" | "listino" | "analytics" | "settings">("clienti");
 
   const effectiveTab = canAccessSection(userRole, activeTab)
     ? activeTab
@@ -58,6 +59,7 @@ export function DashboardView() {
           {effectiveTab === "calendario" && <CalendarView />}
           {effectiveTab === "listino" && <PriceListView />}
           {effectiveTab === "analytics" && <FinancialView />}
+          {effectiveTab === "settings" && <SettingsView />}
         </main>
       </div>
     </div>

@@ -7,8 +7,8 @@ export interface StatCardProps {
 }
 
 export interface AppSidebarProps {
-  activeTab: "clienti" | "preventivi" | "commesse" | "calendario" | "listino" | "analytics";
-  onTabChange: (tab: "clienti" | "preventivi" | "commesse" | "calendario" | "listino" | "analytics") => void;
+  activeTab: "clienti" | "preventivi" | "commesse" | "calendario" | "listino" | "analytics" | "settings";
+  onTabChange: (tab: "clienti" | "preventivi" | "commesse" | "calendario" | "listino" | "analytics" | "settings") => void;
   customerCount: number;
   preventivoCount: number;
   commessaCount?: number;

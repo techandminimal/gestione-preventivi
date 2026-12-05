@@ -1,5 +1,4 @@
 import { z } from "zod";
-import { COMMESSA_PHASES } from "@/types/commessa";
 
 export const commessaPhaseSchema = z
   .string()

@@ -252,6 +252,14 @@ export const commessa = pgTable(
   ]
 );
 
+export const commessaPhase = pgTable("commessa_phase", {
+  id: serial("id").primaryKey(),
+  key: varchar("key", { length: 50 }).notNull().unique(),
+  label: varchar("label", { length: 80 }).notNull(),
+  position: integer("position").default(0).notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
 export const quoteRequest = pgTable(
   "quote_request",
   {
@@ -367,6 +375,23 @@ export const priceListItem = pgTable("price_list_item", {
   unit: varchar("unit", { length: 30 }).default("pz").notNull(),
   isActive: boolean("is_active").default(true).notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at")
+    .defaultNow()
+    .$onUpdate(() => new Date())
+    .notNull(),
+});
+
+export const companySettings = pgTable("company_settings", {
+  id: serial("id").primaryKey(),
+  name: varchar("name", { length: 150 }).notNull(),
+  claim: varchar("claim", { length: 255 }),
+  category: varchar("category", { length: 100 }),
+  vatNumber: varchar("vat_number", { length: 50 }),
+  address: text("address"),
+  iban: varchar("iban", { length: 50 }),
+  email: varchar("email", { length: 150 }),
+  phone: varchar("phone", { length: 50 }),
+  logoUrl: text("logo_url"),
   updatedAt: timestamp("updated_at")
     .defaultNow()
     .$onUpdate(() => new Date())

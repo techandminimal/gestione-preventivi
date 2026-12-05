@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import type { CommessaWithRelations } from "@/types/commessa";
 import type { Preventive } from "@/types/preventive";
 import type { Appointment } from "@/types/appointment";
@@ -18,19 +18,29 @@ export function TodayOverview({
   appointments,
   onNavigate,
 }: TodayOverviewProps) {
-  const now = new Date();
-  const threeDaysAgo = new Date(now.getTime() - 3 * 24 * 60 * 60 * 1000);
-  const todayStr = now.toISOString().slice(0, 10);
+  const [nowMs, setNowMs] = useState<number | null>(null);
+
+  useEffect(() => {
+    const id = setTimeout(() => setNowMs(Date.now()), 0);
+    return () => clearTimeout(id);
+  }, []);
+
+  const threeDaysAgo = nowMs !== null ? new Date(nowMs - 3 * 24 * 60 * 60 * 1000) : null;
+  const todayStr = nowMs !== null ? new Date(nowMs).toISOString().slice(0, 10) : "";
 
   const sentPreventivi = preventivi.filter((p) => p.status === "sent");
-  const toFollowUp = sentPreventivi.filter((p) => {
-    const refDate = p.sentAt ?? p.createdAt;
-    return refDate ? new Date(refDate) <= threeDaysAgo : false;
-  });
+  const toFollowUp = threeDaysAgo
+    ? sentPreventivi.filter((p) => {
+        const refDate = p.sentAt ?? p.createdAt;
+        return refDate ? new Date(refDate) <= threeDaysAgo : false;
+      })
+    : [];
   const activeCommesse = commesse.filter((c) => c.phase !== "completata");
-  const todayAppointments = appointments.filter((a) =>
-    a.startDate ? String(a.startDate).slice(0, 10) === todayStr : false
-  );
+  const todayAppointments = todayStr
+    ? appointments.filter((a) =>
+        a.startDate ? String(a.startDate).slice(0, 10) === todayStr : false
+      )
+    : [];
 
   return (
     <div className="mb-6 space-y-4">

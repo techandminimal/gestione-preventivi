@@ -833,22 +833,6 @@ export function CommessaView() {
                 <label className="block font-medium text-neutral-700">
                   Note &amp; Dettagli Operativi
                 </label>
-                <button
-                  type="button"
-                  onClick={() => {
-                    const template =
-                      "Piano: \nAccesso/Scale: \nSmaltimento vecchio infisso: Sì / No\nNote posatore: ";
-                    setFormState((prev) => ({
-                      ...prev,
-                      notes: prev.notes.trim()
-                        ? `${prev.notes.trim()}\n${template}`
-                        : template,
-                    }));
-                  }}
-                  className="text-[11px] font-medium text-neutral-600 hover:text-neutral-900 underline cursor-pointer"
-                >
-                  + Checklist Rilievo / Posa
-                </button>
               </div>
               <textarea
                 rows={3}
@@ -856,7 +840,7 @@ export function CommessaView() {
                 onChange={(e) =>
                   setFormState((prev) => ({ ...prev, notes: e.target.value }))
                 }
-                placeholder="Es: Tecnico rilievo, accessori speciali in attesa, data posa concordata con cliente..."
+                placeholder="Annotazioni operative sulla commessa..."
                 className="ui-input w-full"
               />
             </div>

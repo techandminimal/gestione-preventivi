@@ -8,12 +8,14 @@ interface TodayOverviewProps {
   preventivi: Preventive[];
   appointments: Appointment[];
   onNavigate: (tab: "preventivi" | "calendario") => void;
+  onOpenPreventivo?: (id: number) => void;
 }
 
 export function TodayOverview({
   preventivi,
   appointments,
   onNavigate,
+  onOpenPreventivo,
 }: TodayOverviewProps) {
   const [nowMs, setNowMs] = useState<number | null>(null);
 
@@ -104,7 +106,9 @@ export function TodayOverview({
                 </span>
                 <button
                   type="button"
-                  onClick={() => onNavigate("preventivi")}
+                  onClick={() =>
+                    onOpenPreventivo ? onOpenPreventivo(p.id) : onNavigate("preventivi")
+                  }
                   className="text-[11px] font-semibold text-[#b89b68] hover:underline cursor-pointer"
                 >
                   Apri →

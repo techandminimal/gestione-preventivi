@@ -21,6 +21,7 @@ export function DashboardView() {
     (session?.user as { role?: string | null } | undefined)?.role
   );
   const [activeTab, setActiveTab] = useState<"clienti" | "preventivi" | "calendario" | "listino" | "analytics" | "settings">("clienti");
+  const [selectedPreventivoId, setSelectedPreventivoId] = useState<number | null>(null);
 
   const effectiveTab = canAccessSection(userRole, activeTab)
     ? activeTab
@@ -55,11 +56,20 @@ export function DashboardView() {
                 preventivi={preventiviQuery.data ?? []}
                 appointments={appointmentsQuery.data ?? []}
                 onNavigate={setActiveTab}
+                onOpenPreventivo={(id) => {
+                  setSelectedPreventivoId(id);
+                  setActiveTab("preventivi");
+                }}
               />
               <CustomerView />
             </>
           )}
-          {effectiveTab === "preventivi" && <PreventivoView />}
+          {effectiveTab === "preventivi" && (
+            <PreventivoView
+              initialPreventivoId={selectedPreventivoId}
+              onClearInitialPreventivo={() => setSelectedPreventivoId(null)}
+            />
+          )}
           {effectiveTab === "calendario" && <CalendarView />}
           {effectiveTab === "listino" && <PriceListView />}
           {effectiveTab === "analytics" && <FinancialView />}

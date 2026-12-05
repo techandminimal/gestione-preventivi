@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { downloadCsv } from "@/lib/csv-export";
 import {
   usePreventivi,
@@ -95,7 +95,14 @@ function FormSection({
 
 /* ------------------------------------------------------------------ */
 
-export function PreventivoView({ onCountChange }: PreventivoViewProps) {
+export function PreventivoView({
+  onCountChange,
+  initialPreventivoId,
+  onClearInitialPreventivo,
+}: PreventivoViewProps & {
+  initialPreventivoId?: number | null;
+  onClearInitialPreventivo?: () => void;
+}) {
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -287,6 +294,18 @@ export function PreventivoView({ onCountChange }: PreventivoViewProps) {
   };
 
   const preventivi = preventiviQuery.data || [];
+
+  useEffect(() => {
+    if (!initialPreventivoId) return;
+    const target = preventivi.find((p) => p.id === initialPreventivoId);
+    if (!target) return;
+    const timer = setTimeout(() => {
+      openEditModal(target);
+      onClearInitialPreventivo?.();
+    }, 0);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialPreventivoId, preventivi]);
   const customers = customersQuery.data || [];
   const customerMap = new Map(customers.map((c) => [c.id, c]));
 

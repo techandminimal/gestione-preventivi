@@ -559,6 +559,69 @@ button:disabled { cursor: not-allowed; opacity: 0.6; }
   color: #ffffff;
 }
 
+/* Financial dashboard: dark teal cards and high-contrast accounting data. */
+.financial-section .surface-card,
+.financial-section .bg-white {
+  background: var(--surface);
+  border-color: var(--border);
+}
+.financial-section .text-slate-950,
+.financial-section .text-slate-900,
+.financial-section .text-slate-700,
+.financial-section .text-slate-600,
+.financial-section .text-slate-500,
+.financial-section .text-slate-400 {
+  color: #f4fbfa;
+}
+.financial-section .text-emerald-700 {
+  color: #7bd0ad;
+}
+.financial-section .text-blue-700 {
+  color: #a7d6ff;
+}
+.financial-section .border-slate-100,
+.financial-section .border-slate-200,
+.financial-section .border-slate-300,
+.financial-section .divide-slate-100 > :not(:last-child) {
+  border-color: rgba(215, 239, 232, 0.28);
+}
+.financial-section thead,
+.financial-section .bg-slate-50\/80 {
+  background: #1b5554;
+  color: #ffffff;
+}
+.financial-section tbody tr:hover {
+  background: rgba(91, 185, 148, 0.12);
+}
+.financial-section .ui-button-secondary {
+  border-color: #5b9988;
+  background: #154b4d;
+  color: #e6fff4;
+}
+.financial-section .ui-button-secondary:hover {
+  background: #1b5554;
+  border-color: #70cba6;
+  color: #ffffff;
+}
+.financial-section .fixed > .relative {
+  background: #154b4d;
+  border-color: #5b8b83;
+  color: #f4fbfa;
+}
+.financial-section .fixed > .relative h3,
+.financial-section .fixed > .relative label {
+  color: #f4fbfa;
+}
+.financial-section .fixed > .relative .ui-input {
+  background: #eaf5f2;
+  color: #102b35;
+  border-color: #6b9b93;
+}
+.financial-section .fixed > .relative .border-slate-200,
+.financial-section .fixed > .relative .border-slate-300 {
+  border-color: rgba(215, 239, 232, 0.28);
+}
+
 @media (min-width: 1024px) {
   .app-shell aside {
     min-height: 100vh;

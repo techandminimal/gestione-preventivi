@@ -47,7 +47,7 @@ export function TodayOverview({
         <button
           type="button"
           onClick={() => onNavigate("preventivi")}
-          className="text-left bg-white rounded-xl border border-neutral-200 p-4 hover:border-[#b89b68] transition-colors cursor-pointer"
+          className="dashboard-overview-card surface-card text-left rounded-xl p-4 hover:border-[#5bb994] transition-colors cursor-pointer"
         >
           <p className="overview-label text-[11px] font-medium uppercase tracking-wide">
             Preventivi In Attesa
@@ -60,7 +60,7 @@ export function TodayOverview({
         <button
           type="button"
           onClick={() => onNavigate("preventivi")}
-          className="text-left bg-white rounded-xl border border-neutral-200 p-4 hover:border-[#b89b68] transition-colors cursor-pointer"
+          className="dashboard-overview-card surface-card text-left rounded-xl p-4 hover:border-[#5bb994] transition-colors cursor-pointer"
         >
           <p className="overview-label text-[11px] font-medium uppercase tracking-wide">
             Da Sollecitare (&gt;3 gg)
@@ -75,7 +75,7 @@ export function TodayOverview({
         <button
           type="button"
           onClick={() => onNavigate("calendario")}
-          className="text-left bg-white rounded-xl border border-neutral-200 p-4 hover:border-[#b89b68] transition-colors cursor-pointer"
+          className="dashboard-overview-card surface-card text-left rounded-xl p-4 hover:border-[#5bb994] transition-colors cursor-pointer"
         >
           <p className="overview-label text-[11px] font-medium uppercase tracking-wide">
             Appuntamenti Oggi
@@ -88,7 +88,7 @@ export function TodayOverview({
 
       {/* Richiede attenzione oggi */}
       {(toFollowUp.length > 0 || todayAppointments.length > 0) && (
-        <div className="bg-white rounded-xl border border-neutral-200 p-4 space-y-2">
+        <div className="dashboard-overview-card surface-card rounded-xl p-4 space-y-2">
           <h2 className="overview-label text-xs font-bold uppercase tracking-wider">
             Richiede attenzione oggi
           </h2>

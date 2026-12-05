@@ -303,13 +303,16 @@ button:disabled { cursor: not-allowed; opacity: 0.6; }
 .app-shell textarea:focus { border-color: #5bb994; }
 
 /* Client overview: high-contrast black copy on white cards. */
-.customer-overview .bg-white { background-color: #ffffff; }
+.customer-overview .dashboard-overview-card {
+  background: var(--surface);
+  border-color: var(--border);
+}
 .customer-overview .overview-label,
 .customer-overview .overview-value,
 .customer-overview .overview-row,
-.customer-overview .overview-row strong { color: #111827; }
-.customer-overview .overview-action { color: #111827; }
-.customer-overview .overview-action:hover { color: #000000; }
+.customer-overview .overview-row strong { color: #ffffff; }
+.customer-overview .overview-action { color: #ffffff; }
+.customer-overview .overview-action:hover { color: #d7f5e8; }
 
 /* Client registry card: keep search, fiscal data and table labels readable
    as black text on a white surface. */

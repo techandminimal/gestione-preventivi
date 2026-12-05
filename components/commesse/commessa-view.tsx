@@ -52,6 +52,7 @@ export function CommessaView() {
   const savePhasesMutation = useSaveCommessaPhases();
 
   const [isPhasesModalOpen, setIsPhasesModalOpen] = useState(false);
+  const [selectedStepPhase, setSelectedStepPhase] = useState<string | null>(null);
   const [editablePhases, setEditablePhases] = useState<CommessaPhaseItem[]>([]);
   const [draggedCommessaId, setDraggedCommessaId] = useState<number | null>(null);
   const [dragOverPhase, setDragOverPhase] = useState<string | null>(null);
@@ -648,121 +649,146 @@ export function CommessaView() {
               </select>
             </div>
 
-            {/* Rilievo */}
-            <div className="p-3 bg-neutral-50 rounded-lg border border-neutral-200 space-y-2">
-              <span className="font-semibold text-neutral-800 block">1. Rilievo Misure</span>
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-neutral-600 mb-1">Data Pianificata</label>
-                  <input
-                    type="date"
-                    value={formState.rilievoPlannedAt}
-                    onChange={(e) =>
-                      setFormState((prev) => ({ ...prev, rilievoPlannedAt: e.target.value }))
-                    }
-                    className="ui-input w-full"
-                  />
-                </div>
-                <div>
-                  <label className="block text-neutral-600 mb-1">Data Effettiva</label>
-                  <input
-                    type="date"
-                    value={formState.rilievoActualAt}
-                    onChange={(e) =>
-                      setFormState((prev) => ({ ...prev, rilievoActualAt: e.target.value }))
-                    }
-                    className="ui-input w-full"
-                  />
-                </div>
-              </div>
-            </div>
+            {/* Stepper orizzontale fasi personalizzate */}
+            {(() => {
+              const currentStepKey = selectedStepPhase ?? formState.phase;
+              const currentPhaseObj =
+                activePhases.find((p) => p.key === currentStepKey) ?? activePhases[0];
+              const dateFieldMap: Record<
+                string,
+                { planned: keyof typeof formState; actual: keyof typeof formState }
+              > = {
+                rilievo: { planned: "rilievoPlannedAt", actual: "rilievoActualAt" },
+                produzione: { planned: "produzionePlannedAt", actual: "produzioneActualAt" },
+                consegna: { planned: "consegnaPlannedAt", actual: "consegnaActualAt" },
+                posa: { planned: "posaPlannedAt", actual: "posaActualAt" },
+              };
+              const activeFields = currentPhaseObj ? dateFieldMap[currentPhaseObj.key] : undefined;
+              const todayStr = new Date().toISOString().split("T")[0];
 
-            {/* Produzione */}
-            <div className="p-3 bg-neutral-50 rounded-lg border border-neutral-200 space-y-2">
-              <span className="font-semibold text-neutral-800 block">2. Produzione Infissi</span>
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-neutral-600 mb-1">Data Pianificata</label>
-                  <input
-                    type="date"
-                    value={formState.produzionePlannedAt}
-                    onChange={(e) =>
-                      setFormState((prev) => ({ ...prev, produzionePlannedAt: e.target.value }))
-                    }
-                    className="ui-input w-full"
-                  />
-                </div>
-                <div>
-                  <label className="block text-neutral-600 mb-1">Data Effettiva</label>
-                  <input
-                    type="date"
-                    value={formState.produzioneActualAt}
-                    onChange={(e) =>
-                      setFormState((prev) => ({ ...prev, produzioneActualAt: e.target.value }))
-                    }
-                    className="ui-input w-full"
-                  />
-                </div>
-              </div>
-            </div>
+              return (
+                <div className="space-y-3">
+                  <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
+                    {activePhases.map((p, idx) => {
+                      const isSelected = p.key === currentPhaseObj?.key;
+                      const isCurrent = p.key === formState.phase;
+                      const fields = dateFieldMap[p.key];
+                      const isDone = fields ? Boolean(formState[fields.actual]) : false;
 
-            {/* Consegna */}
-            <div className="p-3 bg-neutral-50 rounded-lg border border-neutral-200 space-y-2">
-              <span className="font-semibold text-neutral-800 block">3. Consegna Materiali</span>
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-neutral-600 mb-1">Data Pianificata</label>
-                  <input
-                    type="date"
-                    value={formState.consegnaPlannedAt}
-                    onChange={(e) =>
-                      setFormState((prev) => ({ ...prev, consegnaPlannedAt: e.target.value }))
-                    }
-                    className="ui-input w-full"
-                  />
-                </div>
-                <div>
-                  <label className="block text-neutral-600 mb-1">Data Effettiva</label>
-                  <input
-                    type="date"
-                    value={formState.consegnaActualAt}
-                    onChange={(e) =>
-                      setFormState((prev) => ({ ...prev, consegnaActualAt: e.target.value }))
-                    }
-                    className="ui-input w-full"
-                  />
-                </div>
-              </div>
-            </div>
+                      return (
+                        <button
+                          key={p.key}
+                          type="button"
+                          onClick={() => setSelectedStepPhase(p.key)}
+                          className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-[11px] font-medium whitespace-nowrap transition-colors cursor-pointer ${
+                            isSelected
+                              ? "bg-[#111317] text-white border-[#111317]"
+                              : isDone
+                                ? "bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100"
+                                : isCurrent
+                                  ? "bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100"
+                                  : "bg-neutral-50 text-neutral-600 border-neutral-200 hover:bg-neutral-100"
+                          }`}
+                        >
+                          <span className="opacity-70">{idx + 1}.</span>
+                          <span>{p.label}</span>
+                          {isDone && !isSelected && <span>✓</span>}
+                        </button>
+                      );
+                    })}
+                  </div>
 
-            {/* Posa */}
-            <div className="p-3 bg-neutral-50 rounded-lg border border-neutral-200 space-y-2">
-              <span className="font-semibold text-neutral-800 block">4. Posa in Opera &amp; Collaudo</span>
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-neutral-600 mb-1">Data Pianificata</label>
-                  <input
-                    type="date"
-                    value={formState.posaPlannedAt}
-                    onChange={(e) =>
-                      setFormState((prev) => ({ ...prev, posaPlannedAt: e.target.value }))
-                    }
-                    className="ui-input w-full"
-                  />
+                  {currentPhaseObj && (
+                    <div className="p-3 bg-neutral-50 rounded-lg border border-neutral-200 space-y-3">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-semibold text-neutral-800">
+                          {currentPhaseObj.label}
+                        </span>
+                        <div className="flex items-center gap-2">
+                          {activeFields && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                const currentIdx = activePhases.findIndex(
+                                  (p) => p.key === currentPhaseObj.key
+                                );
+                                const nextPhase = activePhases[currentIdx + 1];
+                                setFormState((prev) => ({
+                                  ...prev,
+                                  [activeFields.actual]: todayStr,
+                                  ...(nextPhase
+                                    ? { phase: nextPhase.key as CommessaPhase }
+                                    : {}),
+                                }));
+                                if (nextPhase) setSelectedStepPhase(nextPhase.key);
+                              }}
+                              className="px-2.5 py-1 rounded-md bg-emerald-600 text-white text-[11px] font-medium hover:bg-emerald-700 cursor-pointer"
+                            >
+                              ✓ Completa oggi
+                            </button>
+                          )}
+                          {formState.phase !== currentPhaseObj.key && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setFormState((prev) => ({
+                                  ...prev,
+                                  phase: currentPhaseObj.key as CommessaPhase,
+                                }))
+                              }
+                              className="px-2.5 py-1 rounded-md border border-neutral-300 bg-white text-neutral-700 text-[11px] font-medium hover:bg-neutral-100 cursor-pointer"
+                            >
+                              Imposta attuale
+                            </button>
+                          )}
+                        </div>
+                      </div>
+
+                      {activeFields ? (
+                        <div className="grid grid-cols-2 gap-3">
+                          <div>
+                            <label className="block text-neutral-600 mb-1">
+                              Data Pianificata
+                            </label>
+                            <input
+                              type="date"
+                              value={String(formState[activeFields.planned] ?? "")}
+                              onChange={(e) =>
+                                setFormState((prev) => ({
+                                  ...prev,
+                                  [activeFields.planned]: e.target.value,
+                                }))
+                              }
+                              className="ui-input w-full"
+                            />
+                          </div>
+                          <div>
+                            <label className="block text-neutral-600 mb-1">
+                              Data Effettiva
+                            </label>
+                            <input
+                              type="date"
+                              value={String(formState[activeFields.actual] ?? "")}
+                              onChange={(e) =>
+                                setFormState((prev) => ({
+                                  ...prev,
+                                  [activeFields.actual]: e.target.value,
+                                }))
+                              }
+                              className="ui-input w-full"
+                            />
+                          </div>
+                        </div>
+                      ) : (
+                        <p className="text-[11px] text-neutral-500">
+                          Fase personalizzata — usa &quot;Imposta attuale&quot; o il selettore in alto per aggiornare lo stato.
+                        </p>
+                      )}
+                    </div>
+                  )}
                 </div>
-                <div>
-                  <label className="block text-neutral-600 mb-1">Data Effettiva</label>
-                  <input
-                    type="date"
-                    value={formState.posaActualAt}
-                    onChange={(e) =>
-                      setFormState((prev) => ({ ...prev, posaActualAt: e.target.value }))
-                    }
-                    className="ui-input w-full"
-                  />
-                </div>
-              </div>
-            </div>
+              );
+            })()}
 
             {/* Costi Fornitura e Posa */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">

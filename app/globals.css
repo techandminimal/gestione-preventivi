@@ -317,8 +317,12 @@ button:disabled { cursor: not-allowed; opacity: 0.6; }
 /* Client registry card: keep search, fiscal data and table labels readable
    as black text on a white surface. */
 .customer-section .customer-table-card {
-  background: #ffffff;
-  border-color: #d7dde2;
+  background: var(--surface);
+  border-color: var(--border);
+}
+.customer-section .customer-table-card .text-\[\#667085\],
+.customer-section .customer-table-card .text-\[\#11141a\] {
+  color: #ffffff;
 }
 .customer-section .customer-table-card .ui-search-input {
   background: #ffffff;
@@ -332,20 +336,24 @@ button:disabled { cursor: not-allowed; opacity: 0.6; }
 .customer-section .customer-table-card .surface-table td,
 .customer-section .customer-table-card .surface-table td span,
 .customer-section .customer-table-card .surface-table td div {
-  color: #111827;
+  color: #ffffff;
 }
 .customer-section .customer-table-card .surface-table th {
-  background: #ffffff;
-  border-color: #d7dde2;
+  background: transparent;
+  border-color: rgba(215, 239, 232, 0.28);
 }
 .customer-section .customer-table-card .surface-table tbody tr:hover {
-  background: #f5f7f8;
+  background: rgba(91, 185, 148, 0.1);
 }
 .customer-section .customer-table-card .surface-table td button {
-  color: #111827;
+  color: #ffffff;
 }
 .customer-section .customer-table-card .surface-table td button:hover {
-  color: #000000;
+  color: #d7f5e8;
+}
+.customer-section .customer-table-card .surface-table td span.rounded-full {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(215, 239, 232, 0.3);
 }
 .customer-section .customer-table-card .surface-table td input {
   background: #ffffff;

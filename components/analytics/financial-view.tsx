@@ -8,7 +8,6 @@ import {
   useUpdatePayment,
   useDeletePayment,
 } from "@/hooks/queries/use-payments";
-import { useCommesse } from "@/hooks/queries/use-commesse";
 import { QueryResult } from "@/components/query-state/query-result";
 import { StatCard } from "@/components/dashboard/stat-card";
 import { Modal } from "@/components/ui/modal";
@@ -27,7 +26,6 @@ import {
 export function FinancialView() {
   const preventiviQuery = usePreventivi();
   const paymentsQuery = usePayments();
-  const commesseQuery = useCommesse();
 
   const createPaymentMutation = useCreatePayment();
   const updatePaymentMutation = useUpdatePayment();
@@ -35,13 +33,12 @@ export function FinancialView() {
 
   const preventivi = preventiviQuery.data || [];
   const payments = paymentsQuery.data || [];
-  const commesse = commesseQuery.data || [];
 
   const [isPaymentModalOpen, setIsPaymentModalOpen] = useState(false);
   const [editingPayment, setEditingPayment] = useState<PaymentRecordWithRelations | null>(null);
 
   const [paymentForm, setPaymentForm] = useState<{
-    commessaId: number | "";
+    preventiveId: number | "";
     installmentType: "acconto" | "saldo" | "rata";
     amountExpected: string;
     amountPaid: string;
@@ -52,7 +49,7 @@ export function FinancialView() {
     paymentMethod: string;
     notes: string;
   }>({
-    commessaId: "",
+    preventiveId: "",
     installmentType: "acconto",
     amountExpected: "0.00",
     amountPaid: "0.00",
@@ -177,8 +174,8 @@ export function FinancialView() {
         "Data Incasso",
       ],
       ...payments.map((pay) => [
-        pay.commessa?.code || "N/A",
-        pay.commessa?.preventive?.customer?.name || "N/A",
+        pay.preventive?.quoteNumber || "N/A",
+        pay.preventive?.customer?.name || "N/A",
         pay.installmentType,
         parseFloat(pay.amountExpected || "0").toFixed(2),
         parseFloat(pay.amountPaid || "0").toFixed(2),
@@ -206,7 +203,7 @@ export function FinancialView() {
   const openNewPaymentModal = (prefillCommessaId?: number) => {
     setEditingPayment(null);
     setPaymentForm({
-      commessaId: prefillCommessaId || (commesse[0]?.id ?? ""),
+      preventiveId: prefillCommessaId || (preventivi[0]?.id ?? ""),
       installmentType: "acconto",
       amountExpected: "0.00",
       amountPaid: "0.00",
@@ -223,7 +220,7 @@ export function FinancialView() {
   const openEditPaymentModal = (p: PaymentRecordWithRelations) => {
     setEditingPayment(p);
     setPaymentForm({
-      commessaId: p.commessaId,
+      preventiveId: p.preventiveId,
       installmentType: p.installmentType as "acconto" | "saldo" | "rata",
       amountExpected: p.amountExpected,
       amountPaid: p.amountPaid,
@@ -239,10 +236,10 @@ export function FinancialView() {
 
   const handleSavePayment = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!paymentForm.commessaId) return;
+    if (!paymentForm.preventiveId) return;
 
     const payload: CreatePaymentRecordInput = {
-      commessaId: Number(paymentForm.commessaId),
+      preventiveId: Number(paymentForm.preventiveId),
       installmentType: paymentForm.installmentType,
       amountExpected: paymentForm.amountExpected,
       amountPaid: paymentForm.amountPaid,
@@ -409,9 +406,9 @@ export function FinancialView() {
                       return (
                         <tr key={p.id} className="hover:bg-slate-50/70 transition-colors">
                           <td className="py-3 px-5">
-                            <div className="font-bold text-slate-900">{p.commessa?.code}</div>
+                            <div className="font-bold text-slate-900">{p.preventive?.quoteNumber}</div>
                             <div className="text-[11px] text-slate-500 truncate max-w-[150px]">
-                              {p.commessa?.preventive?.customer?.name || "Cliente"}
+                              {p.preventive?.customer?.name || "Cliente"}
                             </div>
                           </td>
                           <td className="py-3 px-4 font-semibold capitalize text-slate-700">
@@ -574,19 +571,19 @@ export function FinancialView() {
               </label>
               <select
                 required
-                value={paymentForm.commessaId}
+                value={paymentForm.preventiveId}
                 onChange={(e) =>
                   setPaymentForm((prev) => ({
                     ...prev,
-                    commessaId: Number(e.target.value),
+                    preventiveId: Number(e.target.value),
                   }))
                 }
                 className="ui-input w-full"
               >
-                <option value="">Seleziona commessa...</option>
-                {commesse.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.code} — {c.preventive?.quoteNumber} ({c.preventive?.customer?.name})
+                <option value="">Seleziona preventivo...</option>
+                {preventivi.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.quoteNumber} — € {p.totalAmount}
                   </option>
                 ))}
               </select>

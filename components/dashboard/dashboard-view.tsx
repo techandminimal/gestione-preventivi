@@ -4,7 +4,6 @@ import React, { useState } from "react";
 import { AppSidebar } from "./app-sidebar";
 import { CustomerView } from "@/components/customers/customer-view";
 import { PreventivoView } from "@/components/preventivi/preventivo-view";
-import { CommessaView } from "@/components/commesse/commessa-view";
 import { CalendarView } from "@/components/calendar/calendar-view";
 import { FinancialView } from "@/components/analytics/financial-view";
 import { PriceListView } from "@/components/price-list/price-list-view";
@@ -12,7 +11,6 @@ import { SettingsView } from "@/components/settings/settings-view";
 import { TodayOverview } from "./today-overview";
 import { useCustomers } from "@/hooks/queries/use-customers";
 import { usePreventivi } from "@/hooks/queries/use-preventivi";
-import { useCommesse } from "@/hooks/queries/use-commesse";
 import { useAppointments } from "@/hooks/queries/use-appointments";
 import { useSession } from "@/lib/auth-client";
 import { canAccessSection, normalizeRole } from "@/lib/permissions";
@@ -22,7 +20,7 @@ export function DashboardView() {
   const userRole = normalizeRole(
     (session?.user as { role?: string | null } | undefined)?.role
   );
-  const [activeTab, setActiveTab] = useState<"clienti" | "preventivi" | "commesse" | "calendario" | "listino" | "analytics" | "settings">("clienti");
+  const [activeTab, setActiveTab] = useState<"clienti" | "preventivi" | "calendario" | "listino" | "analytics" | "settings">("clienti");
 
   const effectiveTab = canAccessSection(userRole, activeTab)
     ? activeTab
@@ -33,12 +31,10 @@ export function DashboardView() {
   // Fetch diretto dei conteggi per aggiornare subito i badge nella sidebar
   const customersQuery = useCustomers();
   const preventiviQuery = usePreventivi();
-  const commesseQuery = useCommesse();
   const appointmentsQuery = useAppointments();
 
   const customerCount = customersQuery.data?.length ?? 0;
   const preventivoCount = preventiviQuery.data?.length ?? 0;
-  const commessaCount = commesseQuery.data?.length ?? 0;
   const appointmentCount = appointmentsQuery.data?.length ?? 0;
 
   return (
@@ -48,7 +44,6 @@ export function DashboardView() {
         onTabChange={setActiveTab}
         customerCount={customerCount}
         preventivoCount={preventivoCount}
-        commessaCount={commessaCount}
         appointmentCount={appointmentCount}
       />
 
@@ -58,7 +53,6 @@ export function DashboardView() {
             <>
               <TodayOverview
                 preventivi={preventiviQuery.data ?? []}
-                commesse={commesseQuery.data ?? []}
                 appointments={appointmentsQuery.data ?? []}
                 onNavigate={setActiveTab}
               />
@@ -66,7 +60,6 @@ export function DashboardView() {
             </>
           )}
           {effectiveTab === "preventivi" && <PreventivoView />}
-          {effectiveTab === "commesse" && <CommessaView />}
           {effectiveTab === "calendario" && <CalendarView />}
           {effectiveTab === "listino" && <PriceListView />}
           {effectiveTab === "analytics" && <FinancialView />}

@@ -8,7 +8,6 @@ import {
   useDeleteAppointment,
 } from "@/hooks/queries/use-appointments";
 import { useCustomers } from "@/hooks/queries/use-customers";
-import { useCommesse } from "@/hooks/queries/use-commesse";
 import { QueryResult } from "@/components/query-state/query-result";
 import { Modal } from "@/components/ui/modal";
 import {
@@ -75,7 +74,6 @@ export function CalendarView() {
 
   const appointmentsQuery = useAppointments();
   const customersQuery = useCustomers();
-  const commesseQuery = useCommesse();
 
   const createMutation = useCreateAppointment();
   const updateMutation = useUpdateAppointment();
@@ -86,7 +84,6 @@ export function CalendarView() {
     [appointmentsQuery.data]
   );
   const customers = useMemo(() => customersQuery.data ?? [], [customersQuery.data]);
-  const commesse = useMemo(() => commesseQuery.data ?? [], [commesseQuery.data]);
 
   // Form State
   const [formData, setFormData] = useState<{
@@ -606,7 +603,6 @@ export function CalendarView() {
                       <p className="text-xs text-neutral-500 mt-0.5">
                         Cliente: <strong className="text-neutral-700">{apt.customer?.name}</strong>
                         {apt.address && ` · Indirizzo: ${apt.address}`}
-                        {apt.commessa && ` · Commessa: ${apt.commessa.code}`}
                       </p>
                     </div>
 
@@ -796,11 +792,6 @@ export function CalendarView() {
                   className="ui-input w-full"
                 >
                   <option value="">Nessuna commessa collegata</option>
-                  {commesse.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.code} ({c.phase})
-                    </option>
-                  ))}
                 </select>
               </div>
             </div>

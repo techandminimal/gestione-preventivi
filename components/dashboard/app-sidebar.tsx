@@ -9,7 +9,6 @@ import {
   IconUsers,
   IconFileText,
   IconChartBar,
-  IconBriefcase,
   IconCalendar,
 } from "@/components/ui/icons";
 import type { AppSidebarProps } from "@/types/components";
@@ -19,7 +18,6 @@ export function AppSidebar({
   onTabChange,
   customerCount,
   preventivoCount,
-  commessaCount = 0,
   appointmentCount = 0,
 }: AppSidebarProps) {
   const router = useRouter();
@@ -48,7 +46,6 @@ export function AppSidebar({
   const navItems = [
     { id: "clienti", label: "Clienti", icon: IconUsers, count: customerCount },
     { id: "preventivi", label: "Preventivi", icon: IconFileText, count: preventivoCount },
-    { id: "commesse", label: "Commesse", icon: IconBriefcase, count: commessaCount },
     { id: "calendario", label: "Calendario", icon: IconCalendar, count: appointmentCount },
     { id: "listino", label: "Listino Prezzi", icon: IconFileText, count: 0 },
     { id: "analytics", label: "Fatturato", icon: IconChartBar, count: 0 },

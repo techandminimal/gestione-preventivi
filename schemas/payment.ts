@@ -5,7 +5,7 @@ export const paymentStatusSchema = z.enum(PAYMENT_STATUSES);
 export const installmentTypeSchema = z.enum(INSTALLMENT_TYPES);
 
 export const createPaymentRecordSchema = z.object({
-  commessaId: z.number().int().positive({ error: "Commessa obbligatoria" }),
+  preventiveId: z.number().int().positive({ error: "Commessa obbligatoria" }),
   installmentType: installmentTypeSchema.default("acconto"),
   amountExpected: z
     .string()

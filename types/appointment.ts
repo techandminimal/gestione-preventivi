@@ -1,7 +1,6 @@
 import type { InferInsertModel, InferSelectModel } from "drizzle-orm";
 import type { appointment } from "@/lib/db/schema";
 import type { Customer } from "./customer";
-import type { Commessa } from "./commessa";
 import type { Preventive } from "./preventive";
 
 export const APPOINTMENT_TYPES = [
@@ -27,7 +26,6 @@ export type NewAppointment = InferInsertModel<typeof appointment>;
 
 export type AppointmentWithRelations = Appointment & {
   customer?: Customer;
-  commessa?: Commessa;
   preventive?: Preventive;
   hasConflict?: boolean;
   conflictDetails?: string[];

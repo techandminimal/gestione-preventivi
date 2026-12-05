@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { headers } from "next/headers";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { paymentRecord, commessa, preventive, customer } from "@/lib/db/schema";
+import { paymentRecord, preventive, customer } from "@/lib/db/schema";
 import { createPaymentRecordSchema } from "@/schemas/payment";
 import { and, desc, eq } from "drizzle-orm";
 import { z } from "zod";
@@ -27,14 +27,14 @@ export async function GET(request: Request) {
     }
 
     const { searchParams } = new URL(request.url);
-    const commessaIdParam = searchParams.get("commessaId");
+    const preventiveIdParam = searchParams.get("preventiveId");
     const statusParam = searchParams.get("status");
 
     const conditions = [];
 
-    if (commessaIdParam) {
-      const cId = Number(commessaIdParam);
-      if (!isNaN(cId)) conditions.push(eq(paymentRecord.commessaId, cId));
+    if (preventiveIdParam) {
+      const cId = Number(preventiveIdParam);
+      if (!isNaN(cId)) conditions.push(eq(paymentRecord.preventiveId, cId));
     }
 
     if (statusParam) {
@@ -50,7 +50,7 @@ export async function GET(request: Request) {
     const records = await db
       .select({
         id: paymentRecord.id,
-        commessaId: paymentRecord.commessaId,
+        preventiveId: paymentRecord.preventiveId,
         installmentType: paymentRecord.installmentType,
         amountExpected: paymentRecord.amountExpected,
         amountPaid: paymentRecord.amountPaid,
@@ -62,9 +62,6 @@ export async function GET(request: Request) {
         notes: paymentRecord.notes,
         createdAt: paymentRecord.createdAt,
         updatedAt: paymentRecord.updatedAt,
-        commessaCode: commessa.code,
-        commessaPhase: commessa.phase,
-        preventiveId: preventive.id,
         quoteNumber: preventive.quoteNumber,
         totalAmount: preventive.totalAmount,
         preventiveStatus: preventive.status,
@@ -74,16 +71,13 @@ export async function GET(request: Request) {
         customerPhone: customer.phone,
       })
       .from(paymentRecord)
-      .innerJoin(commessa, eq(paymentRecord.commessaId, commessa.id))
-      .innerJoin(preventive, eq(commessa.preventiveId, preventive.id))
+      .innerJoin(preventive, eq(paymentRecord.preventiveId, preventive.id))
       .leftJoin(customer, eq(preventive.customerId, customer.id))
       .where(whereClause)
       .orderBy(desc(paymentRecord.createdAt));
 
     const result = records.map(
       ({
-        commessaCode,
-        commessaPhase,
         preventiveId,
         quoteNumber,
         totalAmount,
@@ -95,14 +89,11 @@ export async function GET(request: Request) {
         ...record
       }) => ({
         ...record,
-        commessa: {
-          id: record.commessaId,
-          code: commessaCode,
-          phase: commessaPhase,
-          preventive: {
-            id: preventiveId,
-            quoteNumber,
-            totalAmount,
+        preventiveId,
+        preventive: {
+          id: preventiveId,
+          quoteNumber,
+          totalAmount,
             status: preventiveStatus,
             customer:
               customerId === null
@@ -114,7 +105,6 @@ export async function GET(request: Request) {
                     phone: customerPhone,
                   },
           },
-        },
       })
     );
 

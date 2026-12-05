@@ -1,6 +1,5 @@
 import type { InferInsertModel, InferSelectModel } from "drizzle-orm";
 import type { paymentRecord } from "@/lib/db/schema";
-import type { Commessa } from "./commessa";
 import type { Preventive } from "./preventive";
 import type { Customer } from "./customer";
 
@@ -25,10 +24,8 @@ export type PaymentRecord = InferSelectModel<typeof paymentRecord>;
 export type NewPaymentRecord = InferInsertModel<typeof paymentRecord>;
 
 export type PaymentRecordWithRelations = PaymentRecord & {
-  commessa?: Commessa & {
-    preventive?: Preventive & {
-      customer?: Customer;
-    };
+  preventive?: Preventive & {
+    customer?: Customer;
   };
 };
 

@@ -1,20 +1,17 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import type { CommessaWithRelations } from "@/types/commessa";
 import type { Preventive } from "@/types/preventive";
 import type { Appointment } from "@/types/appointment";
 
 interface TodayOverviewProps {
   preventivi: Preventive[];
-  commesse: CommessaWithRelations[];
   appointments: Appointment[];
-  onNavigate: (tab: "preventivi" | "commesse" | "calendario") => void;
+  onNavigate: (tab: "preventivi" | "calendario") => void;
 }
 
 export function TodayOverview({
   preventivi,
-  commesse,
   appointments,
   onNavigate,
 }: TodayOverviewProps) {
@@ -35,7 +32,6 @@ export function TodayOverview({
         return refDate ? new Date(refDate) <= threeDaysAgo : false;
       })
     : [];
-  const activeCommesse = commesse.filter((c) => c.phase !== "completata");
   const todayAppointments = todayStr
     ? appointments.filter((a) =>
         a.startDate ? String(a.startDate).slice(0, 10) === todayStr : false
@@ -44,8 +40,8 @@ export function TodayOverview({
 
   return (
     <div className="mb-6 space-y-4">
-      {/* 4 KPI essenziali */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      {/* 3 KPI essenziali */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <button
           type="button"
           onClick={() => onNavigate("preventivi")}
@@ -73,19 +69,6 @@ export function TodayOverview({
             }`}
           >
             {toFollowUp.length}
-          </p>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => onNavigate("commesse")}
-          className="text-left bg-white rounded-xl border border-neutral-200 p-4 hover:border-[#b89b68] transition-colors cursor-pointer"
-        >
-          <p className="text-[11px] font-medium text-neutral-500 uppercase tracking-wide">
-            Commesse Attive
-          </p>
-          <p className="text-2xl font-bold text-[#111317] mt-1">
-            {activeCommesse.length}
           </p>
         </button>
 

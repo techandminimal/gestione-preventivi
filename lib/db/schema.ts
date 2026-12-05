@@ -338,9 +338,9 @@ export const paymentRecord = pgTable(
   "payment_record",
   {
     id: serial("id").primaryKey(),
-    commessaId: integer("commessa_id")
+    preventiveId: integer("preventive_id")
       .notNull()
-      .references(() => commessa.id, { onDelete: "cascade" }),
+      .references(() => preventive.id, { onDelete: "cascade" }),
     installmentType: varchar("installment_type", { length: 50 }).default("acconto").notNull(), // acconto, saldo, rata
     amountExpected: numeric("amount_expected", { precision: 10, scale: 2 }).notNull(),
     amountPaid: numeric("amount_paid", { precision: 10, scale: 2 }).default("0.00").notNull(),
@@ -357,7 +357,7 @@ export const paymentRecord = pgTable(
       .notNull(),
   },
   (table) => [
-    index("paymentRecord_commessaId_idx").on(table.commessaId),
+    index("paymentRecord_preventiveId_idx").on(table.preventiveId),
     index("paymentRecord_status_idx").on(table.status),
     index("paymentRecord_dueDate_idx").on(table.dueDate),
   ]
@@ -467,9 +467,9 @@ export const commessaRelations = relations(commessa, ({ one, many }) => ({
 }));
 
 export const paymentRecordRelations = relations(paymentRecord, ({ one }) => ({
-  commessa: one(commessa, {
-    fields: [paymentRecord.commessaId],
-    references: [commessa.id],
+  preventive: one(preventive, {
+    fields: [paymentRecord.preventiveId],
+    references: [preventive.id],
   }),
 }));
 

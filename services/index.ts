@@ -4,7 +4,6 @@ export * from "./preventivo.service";
 export * from "./service.service";
 export * from "./email.service";
 export * from "./reminder.service";
-export * from "./commessa.service";
 export * from "./quote-request.service";
 export * from "./appointment.service";
 export * from "./payment.service";

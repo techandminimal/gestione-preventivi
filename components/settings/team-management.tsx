@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiClient } from "@/lib/axios";
 import { ROLE_LABELS, USER_ROLES, type UserRole } from "@/lib/permissions";
@@ -17,11 +17,45 @@ const USERS_KEY = ["team-users"] as const;
 
 export function TeamManagement() {
   const queryClient = useQueryClient();
+  const [showAddForm, setShowAddForm] = useState(false);
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [role, setRole] = useState<UserRole>("sales");
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
   const { data: users = [], isLoading } = useQuery({
     queryKey: USERS_KEY,
     queryFn: async () => {
       const { data } = await apiClient.get<TeamUser[]>("/users");
       return data;
+    },
+  });
+
+  const createUser = useMutation({
+    mutationFn: async (payload: {
+      name: string;
+      email: string;
+      password: string;
+      role: UserRole;
+    }) => {
+      const { data } = await apiClient.post<TeamUser>("/users", payload);
+      return data;
+    },
+    onSuccess: () => {
+      setName("");
+      setEmail("");
+      setPassword("");
+      setRole("sales");
+      setShowAddForm(false);
+      setErrorMsg(null);
+      queryClient.invalidateQueries({ queryKey: USERS_KEY });
+    },
+    onError: (err: unknown) => {
+      const msg =
+        (err as { response?: { data?: { error?: string } } })?.response?.data?.error ||
+        "Errore nella creazione del collaboratore";
+      setErrorMsg(msg);
     },
   });
 
@@ -41,14 +75,118 @@ export function TeamManagement() {
     },
   });
 
+  const deleteUser = useMutation({
+    mutationFn: async (id: string) => {
+      await apiClient.delete(`/users/${id}`);
+    },
+    onSuccess: () => {
+      setErrorMsg(null);
+      queryClient.invalidateQueries({ queryKey: USERS_KEY });
+    },
+    onError: (err: unknown) => {
+      const msg =
+        (err as { response?: { data?: { error?: string } } })?.response?.data?.error ||
+        "Errore nella rimozione del collaboratore";
+      setErrorMsg(msg);
+    },
+  });
+
+  function handleCreateSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setErrorMsg(null);
+    createUser.mutate({ name, email, password, role });
+  }
+
   return (
     <div className="bg-white rounded-xl border border-neutral-200 p-6 space-y-4">
-      <div>
-        <h2 className="text-base font-semibold text-neutral-900">Gestione Team & Ruoli</h2>
-        <p className="text-xs text-neutral-500 mt-0.5">
-          Modifica il ruolo o attiva/disattiva l&apos;accesso dei collaboratori.
-        </p>
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          <h2 className="text-base font-semibold text-neutral-900">Gestione Team &amp; Ruoli</h2>
+          <p className="text-xs text-neutral-500 mt-0.5">
+            Aggiungi collaboratori, modifica il ruolo o attiva/disattiva e rimuovi l&apos;accesso.
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={() => {
+            setShowAddForm((prev) => !prev);
+            setErrorMsg(null);
+          }}
+          className="px-3 py-1.5 rounded-lg bg-[#111317] text-white text-xs font-medium hover:bg-[#1f232b] transition-colors cursor-pointer shrink-0"
+        >
+          {showAddForm ? "Annulla" : "+ Aggiungi collaboratore"}
+        </button>
       </div>
+
+      {errorMsg && (
+        <p role="alert" className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
+          {errorMsg}
+        </p>
+      )}
+
+      {showAddForm && (
+        <form
+          onSubmit={handleCreateSubmit}
+          className="rounded-lg border border-neutral-200 bg-neutral-50/70 p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end"
+        >
+          <div className="space-y-1">
+            <label className="block text-[11px] font-medium text-neutral-700">Nome</label>
+            <input
+              type="text"
+              required
+              minLength={2}
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="Mario Rossi"
+              className="ui-input w-full text-xs"
+            />
+          </div>
+          <div className="space-y-1">
+            <label className="block text-[11px] font-medium text-neutral-700">Email</label>
+            <input
+              type="email"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="mario@azienda.it"
+              className="ui-input w-full text-xs"
+            />
+          </div>
+          <div className="space-y-1">
+            <label className="block text-[11px] font-medium text-neutral-700">Password</label>
+            <input
+              type="password"
+              required
+              minLength={8}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="Min. 8 caratteri"
+              className="ui-input w-full text-xs"
+            />
+          </div>
+          <div className="space-y-1">
+            <label className="block text-[11px] font-medium text-neutral-700">Ruolo</label>
+            <select
+              value={role}
+              onChange={(e) => setRole(e.target.value as UserRole)}
+              className="ui-input w-full text-xs"
+            >
+              {USER_ROLES.map((r) => (
+                <option key={r} value={r}>
+                  {ROLE_LABELS[r]}
+                </option>
+              ))}
+            </select>
+          </div>
+          <button
+            type="submit"
+            disabled={createUser.isPending}
+            className="px-3 py-2 rounded-lg bg-[#111317] text-white text-xs font-medium hover:bg-[#1f232b] transition-colors disabled:opacity-50 cursor-pointer"
+          >
+            {createUser.isPending ? "Salvataggio..." : "Crea utente"}
+          </button>
+        </form>
+      )}
 
       {isLoading ? (
         <p className="text-xs text-neutral-500">Caricamento utenti...</p>
@@ -60,7 +198,8 @@ export function TeamManagement() {
                 <th className="py-2 pr-4 font-medium">Nome</th>
                 <th className="py-2 pr-4 font-medium">Email</th>
                 <th className="py-2 pr-4 font-medium">Ruolo</th>
-                <th className="py-2 font-medium">Stato</th>
+                <th className="py-2 pr-4 font-medium">Stato</th>
+                <th className="py-2 font-medium text-right">Azioni</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-neutral-100">
@@ -87,7 +226,7 @@ export function TeamManagement() {
                       ))}
                     </select>
                   </td>
-                  <td className="py-2.5">
+                  <td className="py-2.5 pr-4">
                     <button
                       type="button"
                       disabled={updateUser.isPending}
@@ -104,6 +243,20 @@ export function TeamManagement() {
                       }`}
                     >
                       {u.isActive ? "Attivo" : "Disattivato"}
+                    </button>
+                  </td>
+                  <td className="py-2.5 text-right">
+                    <button
+                      type="button"
+                      disabled={deleteUser.isPending}
+                      onClick={() => {
+                        if (window.confirm(`Rimuovere ${u.name} (${u.email})?`)) {
+                          deleteUser.mutate(u.id);
+                        }
+                      }}
+                      className="text-xs text-red-600 hover:text-red-800 font-medium cursor-pointer disabled:opacity-50"
+                    >
+                      Rimuovi
                     </button>
                   </td>
                 </tr>

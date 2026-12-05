@@ -311,6 +311,44 @@ button:disabled { cursor: not-allowed; opacity: 0.6; }
 .customer-overview .overview-action { color: #111827; }
 .customer-overview .overview-action:hover { color: #000000; }
 
+/* Client registry card: keep search, fiscal data and table labels readable
+   as black text on a white surface. */
+.customer-section .customer-table-card {
+  background: #ffffff;
+  border-color: #d7dde2;
+}
+.customer-section .customer-table-card .ui-search-input {
+  background: #ffffff;
+  color: #111827;
+  border-color: #c8d0d6;
+}
+.customer-section .customer-table-card .ui-search-input::placeholder {
+  color: #4b5563;
+}
+.customer-section .customer-table-card .surface-table th,
+.customer-section .customer-table-card .surface-table td,
+.customer-section .customer-table-card .surface-table td span,
+.customer-section .customer-table-card .surface-table td div {
+  color: #111827;
+}
+.customer-section .customer-table-card .surface-table th {
+  background: #ffffff;
+  border-color: #d7dde2;
+}
+.customer-section .customer-table-card .surface-table tbody tr:hover {
+  background: #f5f7f8;
+}
+.customer-section .customer-table-card .surface-table td button {
+  color: #111827;
+}
+.customer-section .customer-table-card .surface-table td button:hover {
+  color: #000000;
+}
+.customer-section .customer-table-card .surface-table td input {
+  background: #ffffff;
+  color: #111827;
+}
+
 @media (min-width: 1024px) {
   .app-shell aside {
     min-height: 100vh;

@@ -208,7 +208,7 @@ export function CustomerView({ onCountChange }: CustomerViewProps) {
       </div>
 
       {/* Main Table Card */}
-      <div className="surface-card overflow-hidden">
+      <div className="customer-table-card surface-card overflow-hidden">
         {/* Table Toolbar */}
         <div className="p-4 sm:p-5 border-b border-[#eaecf0] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="relative w-full sm:max-w-sm">

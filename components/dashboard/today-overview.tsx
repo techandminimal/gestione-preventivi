@@ -41,7 +41,7 @@ export function TodayOverview({
     : [];
 
   return (
-    <div className="mb-6 space-y-4">
+    <div className="customer-overview mb-6 space-y-4">
       {/* 3 KPI essenziali */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <button
@@ -49,10 +49,10 @@ export function TodayOverview({
           onClick={() => onNavigate("preventivi")}
           className="text-left bg-white rounded-xl border border-neutral-200 p-4 hover:border-[#b89b68] transition-colors cursor-pointer"
         >
-          <p className="text-[11px] font-medium text-neutral-500 uppercase tracking-wide">
+          <p className="overview-label text-[11px] font-medium uppercase tracking-wide">
             Preventivi In Attesa
           </p>
-          <p className="text-2xl font-bold text-[#111317] mt-1">
+          <p className="overview-value text-2xl font-bold mt-1">
             {sentPreventivi.length}
           </p>
         </button>
@@ -62,13 +62,11 @@ export function TodayOverview({
           onClick={() => onNavigate("preventivi")}
           className="text-left bg-white rounded-xl border border-neutral-200 p-4 hover:border-[#b89b68] transition-colors cursor-pointer"
         >
-          <p className="text-[11px] font-medium text-neutral-500 uppercase tracking-wide">
+          <p className="overview-label text-[11px] font-medium uppercase tracking-wide">
             Da Sollecitare (&gt;3 gg)
           </p>
           <p
-            className={`text-2xl font-bold mt-1 ${
-              toFollowUp.length > 0 ? "text-amber-600" : "text-[#111317]"
-            }`}
+            className="overview-value text-2xl font-bold mt-1"
           >
             {toFollowUp.length}
           </p>
@@ -79,10 +77,10 @@ export function TodayOverview({
           onClick={() => onNavigate("calendario")}
           className="text-left bg-white rounded-xl border border-neutral-200 p-4 hover:border-[#b89b68] transition-colors cursor-pointer"
         >
-          <p className="text-[11px] font-medium text-neutral-500 uppercase tracking-wide">
+          <p className="overview-label text-[11px] font-medium uppercase tracking-wide">
             Appuntamenti Oggi
           </p>
-          <p className="text-2xl font-bold text-emerald-600 mt-1">
+          <p className="overview-value text-2xl font-bold mt-1">
             {todayAppointments.length}
           </p>
         </button>
@@ -91,7 +89,7 @@ export function TodayOverview({
       {/* Richiede attenzione oggi */}
       {(toFollowUp.length > 0 || todayAppointments.length > 0) && (
         <div className="bg-white rounded-xl border border-neutral-200 p-4 space-y-2">
-          <h2 className="text-xs font-bold uppercase tracking-wider text-neutral-500">
+          <h2 className="overview-label text-xs font-bold uppercase tracking-wider">
             Richiede attenzione oggi
           </h2>
           <div className="divide-y divide-neutral-100 text-xs">
@@ -100,7 +98,7 @@ export function TodayOverview({
                 key={`followup-${p.id}`}
                 className="py-2 flex items-center justify-between gap-2"
               >
-                <span className="text-neutral-700">
+                <span className="overview-row text-neutral-700">
                   <span className="inline-block w-2 h-2 rounded-full bg-amber-500 mr-2" />
                   Preventivo <strong>{p.quoteNumber}</strong> inviato da oltre 3 giorni
                 </span>
@@ -109,7 +107,7 @@ export function TodayOverview({
                   onClick={() =>
                     onOpenPreventivo ? onOpenPreventivo(p.id) : onNavigate("preventivi")
                   }
-                  className="text-[11px] font-semibold text-[#b89b68] hover:underline cursor-pointer"
+                  className="overview-action text-[11px] font-semibold hover:underline cursor-pointer"
                 >
                   Apri →
                 </button>
@@ -120,14 +118,14 @@ export function TodayOverview({
                 key={`appt-${a.id}`}
                 className="py-2 flex items-center justify-between gap-2"
               >
-                <span className="text-neutral-700">
+                <span className="overview-row text-neutral-700">
                   <span className="inline-block w-2 h-2 rounded-full bg-emerald-500 mr-2" />
                   Appuntamento oggi: <strong>{a.title}</strong>
                 </span>
                 <button
                   type="button"
                   onClick={() => onNavigate("calendario")}
-                  className="text-[11px] font-semibold text-[#b89b68] hover:underline cursor-pointer"
+                  className="overview-action text-[11px] font-semibold hover:underline cursor-pointer"
                 >
                   Calendario →
                 </button>

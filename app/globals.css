@@ -302,6 +302,15 @@ button:disabled { cursor: not-allowed; opacity: 0.6; }
 .app-shell select:focus,
 .app-shell textarea:focus { border-color: #5bb994; }
 
+/* Client overview: high-contrast black copy on white cards. */
+.customer-overview .bg-white { background-color: #ffffff; }
+.customer-overview .overview-label,
+.customer-overview .overview-value,
+.customer-overview .overview-row,
+.customer-overview .overview-row strong { color: #111827; }
+.customer-overview .overview-action { color: #111827; }
+.customer-overview .overview-action:hover { color: #000000; }
+
 @media (min-width: 1024px) {
   .app-shell aside {
     min-height: 100vh;

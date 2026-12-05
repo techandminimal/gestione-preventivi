@@ -339,8 +339,12 @@ button:disabled { cursor: not-allowed; opacity: 0.6; }
   color: #ffffff;
 }
 .customer-section .customer-table-card .surface-table th {
-  background: transparent;
+  background: #1b5554;
   border-color: rgba(215, 239, 232, 0.28);
+  color: #ffffff;
+}
+.customer-section .customer-table-card .surface-table thead {
+  background: #1b5554;
 }
 .customer-section .customer-table-card .surface-table tbody tr:hover {
   background: rgba(91, 185, 148, 0.1);

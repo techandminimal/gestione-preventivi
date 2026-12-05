@@ -434,6 +434,70 @@ button:disabled { cursor: not-allowed; opacity: 0.6; }
   color: #ffffff;
 }
 
+/* Calendar: cohesive dark teal surfaces with clear white typography. */
+.calendar-section .bg-white,
+.calendar-section .surface-card {
+  background: var(--surface);
+  border-color: var(--border);
+}
+.calendar-section .bg-neutral-100,
+.calendar-section .bg-neutral-200\/50 {
+  background: rgba(5, 25, 43, 0.48);
+}
+.calendar-section .text-neutral-900,
+.calendar-section .text-neutral-800,
+.calendar-section .text-neutral-700,
+.calendar-section .text-neutral-600,
+.calendar-section .text-neutral-500,
+.calendar-section .text-neutral-400,
+.calendar-section .text-neutral-300 {
+  color: #f4fbfa;
+}
+.calendar-section .border-neutral-200,
+.calendar-section .border-neutral-100,
+.calendar-section .border-neutral-300 {
+  border-color: rgba(215, 239, 232, 0.28);
+}
+.calendar-section .hover\:bg-neutral-50:hover,
+.calendar-section .hover\:bg-neutral-900\/30:hover {
+  background: rgba(91, 185, 148, 0.12);
+}
+.calendar-section .bg-amber-50\/20 {
+  background: rgba(91, 185, 148, 0.12);
+}
+.calendar-section .text-\[\#b89b68\] {
+  color: #70cba6;
+}
+.calendar-section .bg-\[\#b89b68\] {
+  background-color: #5bb994;
+}
+.calendar-section .calendar-section select,
+.calendar-section .ui-input {
+  background: #eaf5f2;
+  color: #102b35;
+  border-color: #6b9b93;
+}
+.calendar-section .ui-input::placeholder {
+  color: #526b70;
+}
+.calendar-section .ui-input:focus {
+  border-color: #5bb994;
+  box-shadow: 0 0 0 3px rgba(91, 185, 148, 0.22);
+}
+.calendar-section .fixed > .relative {
+  background: #154b4d;
+  border-color: #5b8b83;
+  color: #f4fbfa;
+}
+.calendar-section .fixed > .relative h3,
+.calendar-section .fixed > .relative label {
+  color: #f4fbfa;
+}
+.calendar-section .fixed > .relative .border-slate-100,
+.calendar-section .fixed > .relative .border-neutral-200 {
+  border-color: rgba(215, 239, 232, 0.28);
+}
+
 @media (min-width: 1024px) {
   .app-shell aside {
     min-height: 100vh;

@@ -241,7 +241,7 @@ export function CalendarView() {
   };
 
   return (
-    <div className="p-4 lg:p-8 max-w-7xl mx-auto space-y-6">
+    <div className="calendar-section p-4 lg:p-8 max-w-7xl mx-auto space-y-6">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b pb-5 border-neutral-200">
         <div>
@@ -258,7 +258,7 @@ export function CalendarView() {
           <button
             type="button"
             onClick={() => openNewModal()}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-lg bg-[#b89b68] text-white hover:bg-[#a68a57] transition-colors cursor-pointer shadow-sm"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-lg bg-[#5bb994] text-[#082033] hover:bg-[#70cba6] transition-colors cursor-pointer shadow-sm"
           >
             <IconPlus className="w-4 h-4" />
             Nuovo Appuntamento
@@ -417,16 +417,16 @@ export function CalendarView() {
                 <div
                   key={idx}
                   className={`min-h-[220px] rounded-lg p-2.5 flex flex-col bg-white border ${
-                    isToday ? "border-[#b89b68] shadow-xs ring-1 ring-[#b89b68]/30" : "border-neutral-200"
+                    isToday ? "border-[#5bb994] shadow-xs ring-1 ring-[#5bb994]/30" : "border-neutral-200"
                   }`}
                 >
                   <div className="flex items-center justify-between pb-2 border-b border-neutral-100">
-                    <span className={`text-[11px] font-bold ${isToday ? "text-[#b89b68]" : "text-neutral-700"}`}>
+                    <span className={`text-[11px] font-bold ${isToday ? "text-[#70cba6]" : "text-neutral-700"}`}>
                       {day.toLocaleDateString("it-IT", { weekday: "short" }).toUpperCase()}
                     </span>
                     <span
                       className={`text-xs font-semibold px-1.5 py-0.5 rounded-full ${
-                        isToday ? "bg-[#b89b68] text-white" : "text-neutral-500"
+                        isToday ? "bg-[#5bb994] text-[#082033]" : "text-neutral-500"
                       }`}
                     >
                       {day.getDate()}
@@ -522,10 +522,10 @@ export function CalendarView() {
                       }
                     }}
                     className={`min-h-[75px] sm:min-h-[90px] p-1.5 border rounded-lg flex flex-col justify-between hover:bg-neutral-50 cursor-pointer ${
-                      isToday ? "border-[#b89b68] bg-amber-50/20" : "border-neutral-100"
+                      isToday ? "border-[#5bb994] bg-amber-50/20" : "border-neutral-100"
                     }`}
                   >
-                    <span className={`text-xs font-semibold ${isToday ? "text-[#b89b68]" : "text-neutral-700"}`}>
+                    <span className={`text-xs font-semibold ${isToday ? "text-[#70cba6]" : "text-neutral-700"}`}>
                       {dayNum}
                     </span>
                     <div className="space-y-0.5">
@@ -845,7 +845,7 @@ export function CalendarView() {
                 <button
                   type="submit"
                   disabled={createMutation.isPending || updateMutation.isPending}
-                  className="px-4 py-1.5 font-semibold rounded-md bg-[#b89b68] text-white hover:bg-[#a68a57] disabled:opacity-50 cursor-pointer"
+                  className="px-4 py-1.5 font-semibold rounded-md bg-[#5bb994] text-[#082033] hover:bg-[#70cba6] disabled:opacity-50 cursor-pointer"
                 >
                   {createMutation.isPending || updateMutation.isPending
                     ? "Salvataggio..."

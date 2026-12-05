@@ -376,7 +376,7 @@ export function PreventivoView({
                 ])
               )
             }
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-neutral-200 bg-white text-neutral-700 text-xs font-medium hover:bg-neutral-50 transition-colors cursor-pointer"
+            className="preventivi-export-button inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium transition-colors cursor-pointer"
           >
             Esporta CSV
           </button>

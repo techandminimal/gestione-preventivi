@@ -423,6 +423,17 @@ button:disabled { cursor: not-allowed; opacity: 0.6; }
   border-color: rgba(215, 239, 232, 0.32);
 }
 
+.preventivi-export-button {
+  border: 1px solid #5b9988;
+  background: #154b4d;
+  color: #e6fff4;
+}
+.preventivi-export-button:hover {
+  border-color: #70cba6;
+  background: #1b5554;
+  color: #ffffff;
+}
+
 @media (min-width: 1024px) {
   .app-shell aside {
     min-height: 100vh;

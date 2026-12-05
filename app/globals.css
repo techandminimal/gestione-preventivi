@@ -1,25 +1,25 @@
 @import "tailwindcss";
 
 :root {
-  --canvas: #f2f4f7;
-  --surface: #ffffff;
-  --surface-subtle: #f8f9fa;
-  --surface-elevated: #ffffff;
-  --text: #11141a;
-  --text-muted: #667085;
-  --text-subtle: #98a2b3;
-  --border: #eaecf0;
-  --border-strong: #d0d5dd;
+  --canvas: #071d32;
+  --surface: #123b49;
+  --surface-subtle: #164453;
+  --surface-elevated: #194b5b;
+  --text: #f4fbfa;
+  --text-muted: #b7c9cc;
+  --text-subtle: #88a4aa;
+  --border: #456b77;
+  --border-strong: #6b8b94;
 
   /* Brand accents */
-  --primary: #121417;
-  --primary-hover: #1e2229;
-  --primary-soft: #f4f5f6;
+  --primary: #5bb994;
+  --primary-hover: #70cba6;
+  --primary-soft: #1c4d51;
 
-  --accent: #b89b68;
-  --accent-hover: #a68a57;
-  --accent-subtle: #f7f4ed;
-  --accent-text: #11141a;
+  --accent: #5bb994;
+  --accent-hover: #70cba6;
+  --accent-subtle: #1c4d51;
+  --accent-text: #082033;
 
   --success: #12b76a;
   --success-soft: #ecfdf3;
@@ -28,11 +28,11 @@
   --danger: #f04438;
   --danger-soft: #fef3f2;
 
-  --sidebar-bg: #111317;
-  --sidebar-surface: #1a1d24;
-  --sidebar-border: #232731;
-  --sidebar-text: #94969c;
-  --sidebar-text-hover: #f8f9fa;
+  --sidebar-bg: #06182b;
+  --sidebar-surface: #0c2a42;
+  --sidebar-border: #335367;
+  --sidebar-text: #a9c0c5;
+  --sidebar-text-hover: #f4fbfa;
 }
 
 * { box-sizing: border-box; }
@@ -54,7 +54,10 @@ button:disabled { cursor: not-allowed; opacity: 0.6; }
 
 .app-shell {
   min-height: 100vh;
-  background: var(--canvas);
+  background:
+    radial-gradient(circle at 75% 55%, rgba(86, 148, 166, 0.3), transparent 35%),
+    radial-gradient(circle at 98% 20%, rgba(34, 86, 124, 0.42), transparent 32%),
+    linear-gradient(135deg, #06182b 0%, #0a2740 52%, #09233a 100%);
 }
 
 .app-shell aside {
@@ -85,12 +88,12 @@ button:disabled { cursor: not-allowed; opacity: 0.6; }
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 1.25rem;
-  box-shadow: 0 1px 3px 0 rgba(16, 24, 40, 0.04), 0 1px 2px -1px rgba(16, 24, 40, 0.02);
+  box-shadow: 0 10px 24px rgba(1, 13, 27, 0.14);
   transition: all 0.2s ease;
 }
 
 .surface-card:hover {
-  box-shadow: 0 4px 12px 0 rgba(16, 24, 40, 0.06);
+  box-shadow: 0 14px 30px rgba(1, 13, 27, 0.2);
 }
 
 /* Pill pill-tag buttons & filters */
@@ -116,9 +119,9 @@ button:disabled { cursor: not-allowed; opacity: 0.6; }
 }
 
 .pill-tab.active {
-  background: #11141a;
+  background: var(--accent);
   color: #ffffff;
-  border-color: #11141a;
+  border-color: var(--accent);
 }
 
 /* Table styling with clean dividers & soft pill badges */
@@ -128,8 +131,8 @@ button:disabled { cursor: not-allowed; opacity: 0.6; }
   border-spacing: 0;
 }
 .surface-table th {
-  background: #fbfcfd;
-  color: #667085;
+  background: rgba(5, 25, 43, 0.36);
+  color: var(--text-muted);
   font-size: 0.75rem;
   font-weight: 600;
   letter-spacing: 0.02em;
@@ -146,7 +149,7 @@ button:disabled { cursor: not-allowed; opacity: 0.6; }
   transition: background-color 150ms ease;
 }
 .surface-table tbody tr:hover {
-  background: #f9fafb;
+  background: rgba(91, 185, 148, 0.08);
 }
 
 /* Search input rounded pill */
@@ -155,16 +158,16 @@ button:disabled { cursor: not-allowed; opacity: 0.6; }
   width: 100%;
   border: 1px solid var(--border);
   border-radius: 9999px;
-  background: #ffffff;
-  color: var(--text);
+  background: #f8fbfb;
+  color: #123044;
   padding: 0.5rem 1rem 0.5rem 2.5rem;
   font-size: 0.875rem;
   outline: none;
   transition: all 150ms ease;
 }
 .ui-search-input:focus {
-  border-color: #11141a;
-  box-shadow: 0 0 0 3px rgba(17, 20, 26, 0.08);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(91, 185, 148, 0.2);
 }
 .ui-search-input::placeholder {
   color: var(--text-subtle);
@@ -176,16 +179,16 @@ button:disabled { cursor: not-allowed; opacity: 0.6; }
   width: 100%;
   border: 1px solid var(--border);
   border-radius: 0.75rem;
-  background: #ffffff;
-  color: var(--text);
+  background: #f8fbfb;
+  color: #123044;
   padding: 0.625rem 0.875rem;
   font-size: 0.875rem;
   outline: none;
   transition: border-color 150ms ease, box-shadow 150ms ease;
 }
 .ui-input:focus {
-  border-color: #11141a;
-  box-shadow: 0 0 0 3px rgba(17, 20, 26, 0.08);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(91, 185, 148, 0.2);
 }
 .ui-input::placeholder {
   color: var(--text-subtle);
@@ -202,15 +205,15 @@ button:disabled { cursor: not-allowed; opacity: 0.6; }
   padding: 0.55rem 1.15rem;
   font-size: 0.84rem;
   font-weight: 600;
-  border: 1px solid #11141a;
-  background: #11141a;
-  color: #ffffff;
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: #082033;
   box-shadow: 0 1px 2px 0 rgba(16, 24, 40, 0.08);
   transition: all 150ms ease;
 }
 .ui-button-primary:hover {
-  background: #232731;
-  border-color: #232731;
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
 }
 
 .ui-button-secondary {
@@ -224,13 +227,13 @@ button:disabled { cursor: not-allowed; opacity: 0.6; }
   font-size: 0.84rem;
   font-weight: 550;
   border: 1px solid var(--border);
-  background: #ffffff;
+  background: rgba(255, 255, 255, 0.06);
   color: var(--text);
   transition: all 150ms ease;
 }
 .ui-button-secondary:hover {
   border-color: var(--border-strong);
-  background: var(--surface-subtle);
+  background: rgba(255, 255, 255, 0.12);
 }
 
 .ui-button-accent {
@@ -268,9 +271,36 @@ button:disabled { cursor: not-allowed; opacity: 0.6; }
 }
 
 :focus-visible {
-  outline: 2px solid #11141a;
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
+
+/* Theme bridge for existing utility classes: presentation only. */
+.app-shell .bg-white { background-color: #f8fbfb; }
+.app-shell .text-white { color: #f4fbfa; }
+.app-shell .text-neutral-900,
+.app-shell .text-neutral-950,
+.app-shell .text-\[\#11141a\] { color: #f4fbfa; }
+.app-shell .text-neutral-800,
+.app-shell .text-neutral-700,
+.app-shell .text-neutral-600 { color: #c1d1d3; }
+.app-shell .text-neutral-500,
+.app-shell .text-neutral-400,
+.app-shell .text-\[\#667085\] { color: #a5bcc0; }
+.app-shell .border-neutral-200,
+.app-shell .border-neutral-300,
+.app-shell .border-\[\#eaecf0\] { border-color: #456b77; }
+.app-shell .bg-neutral-50,
+.app-shell .bg-neutral-50\/50,
+.app-shell .bg-neutral-100 { background-color: rgba(7, 29, 50, 0.5); }
+.app-shell .bg-neutral-900 { background-color: #5bb994; }
+.app-shell .hover\:bg-neutral-50:hover { background-color: rgba(91, 185, 148, 0.1); }
+.app-shell input,
+.app-shell select,
+.app-shell textarea { border-color: #527682; }
+.app-shell input:focus,
+.app-shell select:focus,
+.app-shell textarea:focus { border-color: #5bb994; }
 
 @media (min-width: 1024px) {
   .app-shell aside {

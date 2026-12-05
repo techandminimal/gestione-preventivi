@@ -57,11 +57,11 @@ export function AppSidebar({
   );
 
   return (
-    <aside className="w-full lg:w-64 flex flex-col shrink-0 bg-[#111317] text-[#94969c] border-b lg:border-b-0 lg:border-r border-[#232731]">
+    <aside className="w-full lg:w-64 flex flex-col shrink-0 bg-[#06182b] text-[#a9c0c5] border-b lg:border-b-0 lg:border-r border-[#335367]">
       {/* Brand Header */}
       <div className="px-5 py-5 flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <div className="h-9 w-9 rounded-md border border-[#b89b68]/50 bg-[#b89b68]/10 flex items-center justify-center text-[#d0b989]">
+          <div className="h-9 w-9 rounded-md border border-[#5bb994]/50 bg-[#5bb994]/15 flex items-center justify-center text-[#7bd0ad]">
             <IconBuilding className="w-[18px] h-[18px]" />
           </div>
           <div>
@@ -73,7 +73,7 @@ export function AppSidebar({
         <button
           type="button"
           onClick={handleLogout}
-          className="lg:hidden text-xs px-2.5 py-1 border border-[#232731] rounded-full text-slate-300 hover:bg-white/10 transition-colors"
+          className="lg:hidden text-xs px-2.5 py-1 border border-[#335367] rounded-full text-slate-300 hover:bg-white/10 transition-colors"
         >
           Esci
         </button>
@@ -81,7 +81,7 @@ export function AppSidebar({
 
       {/* Navigation */}
       <nav aria-label="Navigazione principale" className="flex-1 overflow-x-auto lg:overflow-visible flex lg:block items-stretch gap-1 px-3 py-2 lg:px-4 lg:space-y-1.5">
-        <div className="hidden lg:block px-3 pt-3 pb-1.5 text-[10px] font-bold tracking-[.18em] text-[#636773] uppercase">
+        <div className="hidden lg:block px-3 pt-3 pb-1.5 text-[10px] font-bold tracking-[.18em] text-[#76949d] uppercase">
           Menu
         </div>
 
@@ -96,14 +96,14 @@ export function AppSidebar({
               onClick={() => onTabChange(item.id)}
               className={`group flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs lg:text-[13px] font-medium transition-all duration-200 cursor-pointer w-full ${
                 isActive
-                  ? "bg-[#1f232b] text-white shadow-sm border-l-4 border-[#b89b68]"
-                  : "text-[#94969c] hover:bg-[#181a20] hover:text-[#f8f9fa]"
+                  ? "bg-[#17435a] text-white shadow-sm border-l-4 border-[#5bb994]"
+                  : "text-[#a9c0c5] hover:bg-[#0d3048] hover:text-[#f4fbfa]"
               }`}
             >
               <div className="flex items-center gap-3">
                 <Icon
                   className={`w-4 h-4 shrink-0 transition-colors ${
-                    isActive ? "text-[#d0b989]" : "text-[#717684] group-hover:text-white"
+                    isActive ? "text-[#7bd0ad]" : "text-[#76949d] group-hover:text-white"
                   }`}
                 />
                 <span className="truncate">{item.label}</span>
@@ -112,8 +112,8 @@ export function AppSidebar({
                 <span
                   className={`text-[11px] px-2 py-0.5 rounded-full tabular-nums font-semibold ${
                     isActive
-                      ? "bg-[#b89b68] text-[#11141a]"
-                      : "bg-[#232731] text-[#94969c] group-hover:text-white"
+                      ? "bg-[#5bb994] text-[#082033]"
+                      : "bg-[#244b61] text-[#a9c0c5] group-hover:text-white"
                   }`}
                 >
                   {item.count}
@@ -125,17 +125,17 @@ export function AppSidebar({
       </nav>
 
       {/* User profile footer */}
-      <div className="hidden lg:block p-4 border-t border-[#232731] bg-[#111317]">
+      <div className="hidden lg:block p-4 border-t border-[#335367] bg-[#06182b]">
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="h-8 w-8 rounded-full bg-[#b89b68] text-[#11141a] flex items-center justify-center font-bold text-xs shrink-0">
+            <div className="h-8 w-8 rounded-full bg-[#5bb994] text-[#082033] flex items-center justify-center font-bold text-xs shrink-0">
               {initials}
             </div>
             <div className="min-w-0 flex-1">
               <p className="text-xs font-semibold text-white truncate">
                 {userName}
               </p>
-              <p className="text-[10px] text-[#717684] truncate">
+              <p className="text-[10px] text-[#76949d] truncate">
                 {userEmail}
               </p>
             </div>
@@ -144,7 +144,7 @@ export function AppSidebar({
             type="button"
             onClick={handleLogout}
             title="Esci"
-            className="p-1.5 text-[#717684] hover:text-white hover:bg-[#1f232b] rounded-lg transition-colors"
+            className="p-1.5 text-[#76949d] hover:text-white hover:bg-[#17435a] rounded-lg transition-colors"
           >
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />

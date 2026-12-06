@@ -58,15 +58,17 @@ function Field({
   hint,
   children,
   className = "",
+  labelClassName = "",
 }: {
   label: string;
   hint?: string;
   children: React.ReactNode;
   className?: string;
+  labelClassName?: string;
 }) {
   return (
     <label className={`block ${className}`}>
-      <span className="mb-2 block text-base font-bold text-black">{label}</span>
+      <span className={`mb-2 block text-base font-bold text-black ${labelClassName}`}>{label}</span>
       {children}
       {hint && <span className="mt-1 block text-sm text-neutral-800">{hint}</span>}
     </label>
@@ -78,16 +80,18 @@ function FormSection({
   aside,
   children,
 }: {
-  title: string;
+  title?: string;
   aside?: React.ReactNode;
   children: React.ReactNode;
 }) {
   return (
     <section className="py-6 first:pt-0 border-t border-neutral-200 first:border-t-0">
-      <div className="flex items-center justify-between mb-4">
-        <h4 className="text-base font-bold text-black">{title}</h4>
-        {aside}
-      </div>
+      {title && (
+        <div className="mb-4 flex items-center justify-between">
+          <h4 className="text-base font-bold text-black">{title}</h4>
+          {aside}
+        </div>
+      )}
       <div className="space-y-4">{children}</div>
     </section>
   );
@@ -645,7 +649,7 @@ export function PreventivoView({
         subtitle={quoteNumber}
       >
         <form onSubmit={handleSubmitPreventivo} className="space-y-1">
-          <FormSection title="Cliente">
+          <FormSection>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <Field label="Cliente" className="sm:col-span-2">
                 <select
@@ -721,7 +725,7 @@ export function PreventivoView({
 
           <FormSection title="Prezzi e pagamento">
             <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
-              <Field label="Fornitura (€)">
+              <Field label="Fornitura (€)" labelClassName="flex min-h-12 items-end">
                 <input
                   type="number"
                   step="0.01"
@@ -732,7 +736,7 @@ export function PreventivoView({
                   className={`${inputCls} tabular-nums`}
                 />
               </Field>
-              <Field label="Posa e smaltimento (€)">
+              <Field label="Posa e smaltimento (€)" labelClassName="flex min-h-12 items-end">
                 <input
                   type="number"
                   step="0.01"
@@ -742,7 +746,7 @@ export function PreventivoView({
                   className={`${inputCls} tabular-nums`}
                 />
               </Field>
-              <Field label="Sconto commerciale (%)">
+              <Field label="Sconto commerciale (%)" labelClassName="flex min-h-12 items-end">
                 <input
                   type="number"
                   step="0.5"
@@ -757,7 +761,7 @@ export function PreventivoView({
                   className={`${inputCls} tabular-nums`}
                 />
               </Field>
-              <Field label="Detrazione fiscale">
+              <Field label="Detrazione fiscale" labelClassName="flex min-h-12 items-end">
                 <select
                   value={taxDeductionRate}
                   onChange={(e) => setTaxDeductionRate(Number(e.target.value))}
@@ -831,14 +835,14 @@ export function PreventivoView({
             </Field>
           </FormSection>
 
-          <details className="group py-6 border-t border-neutral-200">
+          <details open className="group rounded-lg border border-neutral-200 bg-neutral-50 px-4 py-5">
             <summary className="flex cursor-pointer list-none items-center justify-between text-base font-bold text-black">
-              Altre impostazioni
+              Solleciti automatici
               <span className="text-sm font-medium text-neutral-700 group-open:hidden">
-                sollecito
+                mostra
               </span>
             </summary>
-            <div className="space-y-4 mt-4">
+            <div className="mt-4 space-y-4 border-t border-neutral-200 pt-4">
               <Field label="Sollecito dopo (giorni)" hint="Imposta 0 per inviare il sollecito subito (utile per test)">
                 <input
                   type="number"

@@ -644,7 +644,7 @@ export function PreventivoView({
         title={editingPreventivo ? "Modifica preventivo" : "Nuovo preventivo"}
         subtitle={quoteNumber}
       >
-        <form onSubmit={handleSubmitPreventivo}>
+        <form onSubmit={handleSubmitPreventivo} className="space-y-1">
           <FormSection title="Cliente">
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <Field label="Cliente" className="sm:col-span-2">
@@ -695,14 +695,16 @@ export function PreventivoView({
           </FormSection>
 
           <FormSection title="Oggetto">
-            <textarea
-              rows={3}
-              required
-              value={objective}
-              onChange={(e) => setObjective(e.target.value)}
-              aria-label="Oggetto dell'intervento"
-              className={`${inputCls} leading-relaxed`}
-            />
+            <Field label="Descrizione dell'intervento">
+              <textarea
+                rows={3}
+                required
+                value={objective}
+                onChange={(e) => setObjective(e.target.value)}
+                placeholder="Descrivi brevemente i lavori richiesti..."
+                className={`${inputCls} leading-relaxed`}
+              />
+            </Field>
           </FormSection>
 
           <FormSection title="Tempistiche">
@@ -768,7 +770,7 @@ export function PreventivoView({
               </Field>
             </div>
 
-            <dl className="text-sm tabular-nums bg-neutral-50 rounded-md px-4 py-3 space-y-1">
+            <dl className="space-y-1 rounded-lg border border-neutral-200 bg-neutral-50 px-4 py-3 text-sm tabular-nums">
               {discountRate > 0 && (
                 <>
                   <div className="flex justify-between text-neutral-700">
@@ -781,15 +783,15 @@ export function PreventivoView({
                   </div>
                 </>
               )}
-              <div className="flex justify-between text-neutral-600">
+              <div className="flex justify-between text-neutral-800">
                 <dt>Totale Imponibile Netto</dt>
                 <dd>{eur(totaleCalcolato)}</dd>
               </div>
-              <div className="flex justify-between text-neutral-600">
+              <div className="flex justify-between text-neutral-800">
                 <dt>IVA 10% (agevolata stimata)</dt>
                 <dd>{eur(ivaStimata)}</dd>
               </div>
-              <div className="flex justify-between font-medium text-neutral-950 pt-1 border-t border-neutral-200">
+              <div className="flex justify-between border-t border-neutral-300 pt-2 font-bold text-neutral-950">
                 <dt>Totale Documento (IVA incl.)</dt>
                 <dd>{eur(totaleConIva)}</dd>
               </div>
@@ -830,9 +832,9 @@ export function PreventivoView({
           </FormSection>
 
           <details className="group py-6 border-t border-neutral-200">
-            <summary className="text-sm font-semibold text-neutral-900 cursor-pointer list-none flex items-center justify-between">
+            <summary className="flex cursor-pointer list-none items-center justify-between text-base font-bold text-black">
               Altre impostazioni
-              <span className="text-xs font-normal text-neutral-400 group-open:hidden">
+              <span className="text-sm font-medium text-neutral-700 group-open:hidden">
                 sollecito
               </span>
             </summary>

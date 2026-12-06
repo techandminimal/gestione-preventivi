@@ -20,13 +20,24 @@ export function ConfirmDialog({
       subtitle="Questa operazione richiede conferma"
       maxWidth="max-w-md"
     >
-      <p className="text-sm text-neutral-700">{description}</p>
-      <div className="mt-6 flex justify-end gap-2">
+      <div
+        role="alert"
+        className="rounded-lg border-2 border-red-200 bg-red-50 p-4 text-red-950"
+      >
+        <p className="text-sm font-extrabold uppercase tracking-wide text-red-700">
+          Attenzione: eliminazione definitiva
+        </p>
+        <p className="mt-2 text-sm font-medium leading-6">{description}</p>
+        <p className="mt-2 text-xs font-semibold text-red-700">
+          Questa operazione non può essere annullata.
+        </p>
+      </div>
+      <div className="mt-6 flex flex-col-reverse justify-end gap-2 sm:flex-row">
         <button
           type="button"
           onClick={onCancel}
           disabled={loading}
-          className="px-4 py-2 text-sm text-neutral-600 hover:text-neutral-950 disabled:opacity-50"
+          className="rounded-md px-4 py-2 text-sm font-medium text-neutral-600 hover:bg-neutral-100 hover:text-neutral-950 disabled:opacity-50"
         >
           Annulla
         </button>
@@ -34,9 +45,9 @@ export function ConfirmDialog({
           type="button"
           onClick={onConfirm}
           disabled={loading}
-          className="px-4 py-2 text-sm font-medium text-white bg-red-600 hover:bg-red-700 rounded-md disabled:opacity-50"
+          className="rounded-md bg-red-600 px-4 py-2 text-sm font-bold text-white shadow-sm hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 disabled:opacity-50"
         >
-          {loading ? "Operazione..." : confirmLabel}
+          {loading ? "Eliminazione..." : `Sì, ${confirmLabel.toLowerCase()}`}
         </button>
       </div>
     </Modal>

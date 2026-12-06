@@ -66,9 +66,9 @@ function Field({
 }) {
   return (
     <label className={`block ${className}`}>
-      <span className="mb-1.5 block text-sm font-semibold text-neutral-900">{label}</span>
+      <span className="mb-2 block text-base font-bold text-black">{label}</span>
       {children}
-      {hint && <span className="mt-1 block text-xs text-neutral-600">{hint}</span>}
+      {hint && <span className="mt-1 block text-sm text-neutral-800">{hint}</span>}
     </label>
   );
 }
@@ -85,7 +85,7 @@ function FormSection({
   return (
     <section className="py-6 first:pt-0 border-t border-neutral-200 first:border-t-0">
       <div className="flex items-center justify-between mb-4">
-        <h4 className="text-sm font-semibold text-neutral-900">{title}</h4>
+        <h4 className="text-base font-bold text-black">{title}</h4>
         {aside}
       </div>
       <div className="space-y-4">{children}</div>

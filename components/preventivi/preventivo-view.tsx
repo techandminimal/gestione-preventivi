@@ -66,9 +66,9 @@ function Field({
 }) {
   return (
     <label className={`block ${className}`}>
-      <span className="block text-xs font-medium text-neutral-700 mb-1.5">{label}</span>
+      <span className="mb-1.5 block text-sm font-semibold text-neutral-900">{label}</span>
       {children}
-      {hint && <span className="block text-[11px] text-neutral-400 mt-1">{hint}</span>}
+      {hint && <span className="mt-1 block text-xs text-neutral-600">{hint}</span>}
     </label>
   );
 }
@@ -771,7 +771,7 @@ export function PreventivoView({
             <dl className="text-sm tabular-nums bg-neutral-50 rounded-md px-4 py-3 space-y-1">
               {discountRate > 0 && (
                 <>
-                  <div className="flex justify-between text-neutral-500">
+                  <div className="flex justify-between text-neutral-700">
                     <dt>Subtotale Lordo Imponibile</dt>
                     <dd>{eur(lordoImponibile)}</dd>
                   </div>
@@ -795,7 +795,7 @@ export function PreventivoView({
               </div>
               {taxDeductionRate > 0 && (
                 <>
-                  <div className="flex justify-between text-neutral-500 pt-1">
+                  <div className="flex justify-between text-neutral-700 pt-1">
                     <dt>Recupero IRPEF {taxDeductionRate}% (10 anni)</dt>
                     <dd>{eur(risparmioFiscale)}</dd>
                   </div>
@@ -853,7 +853,7 @@ export function PreventivoView({
                   onChange={(e) => setAutoFollowup(e.target.checked)}
                   className="w-4 h-4 rounded border-neutral-300 text-neutral-900 focus:ring-neutral-900"
                 />
-                <span className="text-xs font-medium text-neutral-800">
+                <span className="text-sm font-medium text-neutral-900">
                   Invia sollecito automatico via email dopo {followupDays || "—"}{" "}
                   {followupDays === "1" ? "giorno" : "giorni"} se il preventivo resta in attesa
                 </span>
@@ -874,7 +874,7 @@ export function PreventivoView({
                 setIsModalOpen(false);
                 setEditingPreventivo(null);
               }}
-              className="px-4 py-2 text-sm text-neutral-600 hover:text-neutral-950 cursor-pointer"
+              className="rounded-md border border-neutral-300 bg-white px-4 py-2 text-sm font-semibold text-black shadow-sm transition-colors hover:bg-gray-300 hover:text-black focus:outline-none focus:ring-2 focus:ring-neutral-400 focus:ring-offset-2 cursor-pointer"
             >
               Annulla
             </button>

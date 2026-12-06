@@ -185,7 +185,8 @@ export function CustomerView({ onCountChange }: CustomerViewProps) {
           title="Totale Clienti"
           value={customers.length}
           subtitle="Anagrafiche in archivio"
-          icon={<IconUsers className="w-5 h-5" />}
+          icon={<IconUsers className="h-6 w-6 text-[#176b4d]" />}
+          iconBgColor="bg-[#d9f7e8]"
         />
         <StatCard
           title="Partite IVA / Società"

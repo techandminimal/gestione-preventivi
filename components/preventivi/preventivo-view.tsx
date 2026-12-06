@@ -644,7 +644,7 @@ export function PreventivoView({
           setIsModalOpen(false);
           setEditingPreventivo(null);
         }}
-        maxWidth="max-w-3xl"
+        maxWidth="max-w-4xl"
         title={editingPreventivo ? "Modifica preventivo" : "Nuovo preventivo"}
         subtitle={quoteNumber}
       >
@@ -724,8 +724,8 @@ export function PreventivoView({
           </FormSection>
 
           <FormSection title="Prezzi e pagamento">
-            <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
-              <Field label="Fornitura (€)" labelClassName="flex min-h-12 items-end">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
+              <Field label="Fornitura (€)" className="min-w-0" labelClassName="flex min-h-12 items-end">
                 <input
                   type="number"
                   step="0.01"
@@ -736,7 +736,7 @@ export function PreventivoView({
                   className={`${inputCls} tabular-nums`}
                 />
               </Field>
-              <Field label="Posa e smaltimento (€)" labelClassName="flex min-h-12 items-end">
+              <Field label="Posa e smaltimento (€)" className="min-w-0" labelClassName="flex min-h-12 items-end">
                 <input
                   type="number"
                   step="0.01"
@@ -746,7 +746,7 @@ export function PreventivoView({
                   className={`${inputCls} tabular-nums`}
                 />
               </Field>
-              <Field label="Sconto commerciale (%)" labelClassName="flex min-h-12 items-end">
+              <Field label="Sconto commerciale (%)" className="min-w-0" labelClassName="flex min-h-12 items-end">
                 <input
                   type="number"
                   step="0.5"
@@ -761,7 +761,7 @@ export function PreventivoView({
                   className={`${inputCls} tabular-nums`}
                 />
               </Field>
-              <Field label="Detrazione fiscale" labelClassName="flex min-h-12 items-end">
+              <Field label="Detrazione fiscale" className="min-w-0" labelClassName="flex min-h-12 items-end">
                 <select
                   value={taxDeductionRate}
                   onChange={(e) => setTaxDeductionRate(Number(e.target.value))}

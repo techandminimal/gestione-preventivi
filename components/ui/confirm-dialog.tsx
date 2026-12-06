@@ -37,7 +37,7 @@ export function ConfirmDialog({
           type="button"
           onClick={onCancel}
           disabled={loading}
-          className="rounded-md border border-neutral-300 bg-white px-4 py-2 text-sm font-semibold text-neutral-800 shadow-sm transition-colors duration-150 hover:border-neutral-500 hover:bg-neutral-300 hover:text-neutral-950 focus:outline-none focus:ring-2 focus:ring-neutral-400 focus:ring-offset-2 disabled:opacity-50"
+          className="rounded-md border border-neutral-300 bg-white px-4 py-2 text-sm font-semibold text-black shadow-sm transition-colors duration-150 hover:border-neutral-400 hover:bg-gray-300 hover:text-black focus:outline-none focus:ring-2 focus:ring-neutral-400 focus:ring-offset-2 disabled:opacity-50"
         >
           Annulla
         </button>

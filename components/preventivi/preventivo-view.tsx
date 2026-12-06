@@ -733,6 +733,7 @@ export function PreventivoView({
                   required
                   value={fornituraFee}
                   onChange={(e) => setFornituraFee(e.target.value)}
+                  placeholder="es. 4500"
                   className={`${inputCls} tabular-nums`}
                 />
               </Field>
@@ -743,6 +744,7 @@ export function PreventivoView({
                   min="0"
                   value={posaFee}
                   onChange={(e) => setPosaFee(e.target.value)}
+                  placeholder="es. 1200"
                   className={`${inputCls} tabular-nums`}
                 />
               </Field>

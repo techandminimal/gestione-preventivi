@@ -293,7 +293,7 @@ export function FinancialView() {
             <button
               type="button"
               onClick={() => openNewPaymentModal()}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-lg bg-[#5bb994] text-[#082033] hover:bg-[#70cba6] transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-lg bg-[#3b82f6] text-white hover:bg-[#60a5fa] transition-colors cursor-pointer"
             >
               <IconPlus className="w-4 h-4" />
               Registra Pagamento / Rata
@@ -766,7 +766,7 @@ export function FinancialView() {
                 <button
                   type="submit"
                   disabled={createPaymentMutation.isPending || updatePaymentMutation.isPending}
-                  className="px-4 py-1.5 font-semibold rounded-md bg-[#5bb994] text-[#082033] hover:bg-[#70cba6] disabled:opacity-50 cursor-pointer"
+                  className="px-4 py-1.5 font-semibold rounded-md bg-[#3b82f6] text-white hover:bg-[#60a5fa] disabled:opacity-50 cursor-pointer"
                 >
                   {createPaymentMutation.isPending || updatePaymentMutation.isPending
                     ? "Salvataggio..."

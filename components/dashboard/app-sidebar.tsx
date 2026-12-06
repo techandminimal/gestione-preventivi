@@ -61,7 +61,7 @@ export function AppSidebar({
       {/* Brand Header */}
       <div className="px-5 py-5 flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <div className="h-9 w-9 rounded-md border border-[#5bb994]/50 bg-[#5bb994]/15 flex items-center justify-center text-[#7bd0ad]">
+          <div className="h-9 w-9 rounded-md border border-[#3b82f6]/50 bg-[#3b82f6]/15 flex items-center justify-center text-[#93c5fd]">
             <IconBuilding className="w-[18px] h-[18px]" />
           </div>
           <div>
@@ -96,14 +96,14 @@ export function AppSidebar({
               onClick={() => onTabChange(item.id)}
               className={`group flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs lg:text-[13px] font-medium transition-all duration-200 cursor-pointer w-full ${
                 isActive
-                  ? "bg-[#17435a] text-white shadow-sm border-l-4 border-[#5bb994]"
+                  ? "bg-[#153e75] text-white shadow-sm border-l-4 border-[#3b82f6]"
                   : "text-[#a9c0c5] hover:bg-[#0d3048] hover:text-[#f4fbfa]"
               }`}
             >
               <div className="flex items-center gap-3">
                 <Icon
                   className={`w-4 h-4 shrink-0 transition-colors ${
-                    isActive ? "text-[#7bd0ad]" : "text-[#76949d] group-hover:text-white"
+                    isActive ? "text-[#93c5fd]" : "text-[#76949d] group-hover:text-white"
                   }`}
                 />
                 <span className="truncate">{item.label}</span>
@@ -112,7 +112,7 @@ export function AppSidebar({
                 <span
                   className={`text-[11px] px-2 py-0.5 rounded-full tabular-nums font-semibold ${
                     isActive
-                      ? "bg-[#5bb994] text-[#082033]"
+                      ? "bg-[#3b82f6] text-white"
                       : "bg-[#244b61] text-[#a9c0c5] group-hover:text-white"
                   }`}
                 >
@@ -128,7 +128,7 @@ export function AppSidebar({
       <div className="hidden lg:block p-4 border-t border-[#335367] bg-[#06182b]">
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="h-8 w-8 rounded-full bg-[#5bb994] text-[#082033] flex items-center justify-center font-bold text-xs shrink-0">
+            <div className="h-8 w-8 rounded-full bg-[#3b82f6] text-white flex items-center justify-center font-bold text-xs shrink-0">
               {initials}
             </div>
             <div className="min-w-0 flex-1">

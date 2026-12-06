@@ -47,7 +47,7 @@ export function TodayOverview({
         <button
           type="button"
           onClick={() => onNavigate("preventivi")}
-          className="dashboard-overview-card surface-card text-left rounded-xl p-4 hover:border-[#5bb994] transition-colors cursor-pointer"
+          className="dashboard-overview-card surface-card text-left rounded-xl p-4 hover:border-[#3b82f6] transition-colors cursor-pointer"
         >
           <p className="overview-label text-[11px] font-medium uppercase tracking-wide">
             Preventivi In Attesa
@@ -60,7 +60,7 @@ export function TodayOverview({
         <button
           type="button"
           onClick={() => onNavigate("preventivi")}
-          className="dashboard-overview-card surface-card text-left rounded-xl p-4 hover:border-[#5bb994] transition-colors cursor-pointer"
+          className="dashboard-overview-card surface-card text-left rounded-xl p-4 hover:border-[#3b82f6] transition-colors cursor-pointer"
         >
           <p className="overview-label text-[11px] font-medium uppercase tracking-wide">
             Da Sollecitare (&gt;3 gg)
@@ -75,7 +75,7 @@ export function TodayOverview({
         <button
           type="button"
           onClick={() => onNavigate("calendario")}
-          className="dashboard-overview-card surface-card text-left rounded-xl p-4 hover:border-[#5bb994] transition-colors cursor-pointer"
+          className="dashboard-overview-card surface-card text-left rounded-xl p-4 hover:border-[#3b82f6] transition-colors cursor-pointer"
         >
           <p className="overview-label text-[11px] font-medium uppercase tracking-wide">
             Appuntamenti Oggi

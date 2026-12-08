@@ -709,34 +709,21 @@ export function PreventivoView({
       >
         <form onSubmit={handleSubmitPreventivo} className="space-y-4">
           <FormSection title="Cliente e cantiere">
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <Field label="Cliente" className="sm:col-span-2">
-                <select
-                  required
-                  value={customerId}
-                  onChange={(e) => handleCustomerChange(Number(e.target.value) || "")}
-                  className={inputCls}
-                >
-                  <option value="">Seleziona…</option>
-                  {customers.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.name}
-                    </option>
-                  ))}
-                </select>
-              </Field>
-              <Field label="Numero preventivo">
-                <input
-                  type="text"
-                  required={Boolean(editingPreventivo)}
-                  readOnly={!editingPreventivo}
-                  value={quoteNumber}
-                  placeholder="Automatico"
-                  onChange={(e) => setQuoteNumber(e.target.value)}
-                  className={`${inputCls} font-mono ${!editingPreventivo ? "opacity-75 cursor-default" : ""}`}
-                />
-              </Field>
-            </div>
+            <Field label="Cliente">
+              <select
+                required
+                value={customerId}
+                onChange={(e) => handleCustomerChange(Number(e.target.value) || "")}
+                className={inputCls}
+              >
+                <option value="">Seleziona…</option>
+                {customers.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name}
+                  </option>
+                ))}
+              </select>
+            </Field>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <Field label="Referente">
                 <input
@@ -757,39 +744,6 @@ export function PreventivoView({
                 />
               </Field>
             </div>
-          </FormSection>
-
-          <FormSection title="Oggetto">
-            <Field label="Descrizione dell'intervento">
-              <textarea
-                rows={3}
-                required
-                value={objective}
-                onChange={(e) => setObjective(e.target.value)}
-                placeholder="Descrivi brevemente i lavori richiesti..."
-                className={`${inputCls} leading-relaxed`}
-              />
-            </Field>
-          </FormSection>
-
-          <FormSection title="Tempistiche">
-            <Field label="Una fase per riga">
-              <textarea
-                rows={3}
-                required
-                value={timeline}
-                onChange={(e) => setTimeline(e.target.value)}
-                className={`${inputCls} leading-relaxed`}
-              />
-            </Field>
-            <Field label="Data prevista lavori (opzionale — se vuota usa le tempistiche del listino)">
-              <input
-                type="date"
-                value={plannedWorkDate}
-                onChange={(e) => setPlannedWorkDate(e.target.value)}
-                className={inputCls}
-              />
-            </Field>
           </FormSection>
 
           <FormSection title="Voci da Listino Prezzi">
@@ -831,6 +785,26 @@ export function PreventivoView({
                       },
                     ];
                     setSelectedItems(next);
+                    const itemDesc = picked.description?.trim()
+                      ? `${picked.name}: ${picked.description.trim()}`
+                      : picked.name;
+                    setObjective((prev) => {
+                      const trimmed = prev.trim();
+                      if (!trimmed || trimmed === DEFAULT_OBJECTIVE) {
+                        return itemDesc;
+                      }
+                      return `${trimmed}\n${itemDesc}`;
+                    });
+                    if (picked.timeline?.trim()) {
+                      const pickedTimeline = picked.timeline.trim();
+                      setTimeline((prev) => {
+                        const trimmed = prev.trim();
+                        if (!trimmed || trimmed === DEFAULT_TIMELINE) {
+                          return pickedTimeline;
+                        }
+                        return `${trimmed}\n${pickedTimeline}`;
+                      });
+                    }
                     setPriceListPickId("");
                   }}
                   className="ui-button-primary shrink-0 disabled:opacity-40"
@@ -921,6 +895,39 @@ export function PreventivoView({
                 </div>
               )}
             </div>
+          </FormSection>
+
+          <FormSection title="Oggetto">
+            <Field label="Descrizione dell'intervento">
+              <textarea
+                rows={3}
+                required
+                value={objective}
+                onChange={(e) => setObjective(e.target.value)}
+                placeholder="Descrivi brevemente i lavori richiesti..."
+                className={`${inputCls} leading-relaxed`}
+              />
+            </Field>
+          </FormSection>
+
+          <FormSection title="Tempistiche">
+            <Field label="Una fase per riga">
+              <textarea
+                rows={3}
+                required
+                value={timeline}
+                onChange={(e) => setTimeline(e.target.value)}
+                className={`${inputCls} leading-relaxed`}
+              />
+            </Field>
+            <Field label="Data prevista lavori (opzionale — se vuota usa le tempistiche del listino)">
+              <input
+                type="date"
+                value={plannedWorkDate}
+                onChange={(e) => setPlannedWorkDate(e.target.value)}
+                className={inputCls}
+              />
+            </Field>
           </FormSection>
 
           <FormSection title="Prezzi e pagamento">

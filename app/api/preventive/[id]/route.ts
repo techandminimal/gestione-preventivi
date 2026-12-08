@@ -3,7 +3,6 @@ import { db } from "@/lib/db";
 import { and, eq } from "drizzle-orm";
 import { updatepreventiveSchema } from "@/schemas/preventive";
 import { customer, email, preventive, reminder } from "@/lib/db/schema";
-import { ensureAppointmentForAcceptedQuote } from "@/lib/appointments";
 import { parseSender, sendPreventivoEmail } from "@/lib/email";
 import {
     processDueFollowups,
@@ -218,7 +217,6 @@ export async function PUT(request: Request, { params }: RouteContext) {
                 );
 
             if (updated.status === "accepted") {
-                await ensureAppointmentForAcceptedQuote(updated);
             }
         } else if (updated.autoFollowup && updated.status === "sent") {
             // Se autoFollowup viene attivato su un preventivo già inviato, pianifica il reminder se non esiste

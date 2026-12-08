@@ -9,13 +9,16 @@ import {
   useDeletePreventivo,
 } from "@/hooks/queries/use-preventivi";
 import { useCustomers } from "@/hooks/queries/use-customers";
+import { usePriceList } from "@/hooks/queries/use-price-list";
+import { useCompanySettings } from "@/hooks/queries/use-company-settings";
 import { useSendEmail } from "@/hooks/queries/use-emails";
 import { useSession } from "@/lib/auth-client";
 import { QueryResult } from "@/components/query-state/query-result";
 import { Modal } from "@/components/ui/modal";
 import { PreventivoDocument } from "./preventivo-document";
-import { Preventivo } from "@/types/preventive";
-import type { PreventiveStatus } from "@/lib/preventive-workflow";
+import { Preventivo, type SelectedPriceListModule } from "@/types/preventive";
+import { parseQuoteModules, type PreventiveStatus } from "@/lib/preventive";
+import { AlertPopup, type AlertPopupState } from "@/components/ui/alert-popup";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import {
   IconPlus,
@@ -119,12 +122,14 @@ export function PreventivoView({
   const [recipientAddress, setRecipientAddress] = useState("");
   const [objective, setObjective] = useState("");
   const [timeline, setTimeline] = useState("");
-  const [fornituraFee, setFornituraFee] = useState("");
+  const [plannedWorkDate, setPlannedWorkDate] = useState("");
   const [posaFee, setPosaFee] = useState("");
   const [discountRate, setDiscountRate] = useState<number>(0);
   const [taxDeductionRate, setTaxDeductionRate] = useState(50);
   const [paymentTerms, setPaymentTerms] = useState("");
   const [notes, setNotes] = useState("");
+  const [selectedItems, setSelectedItems] = useState<SelectedPriceListModule[]>([]);
+  const [priceListPickId, setPriceListPickId] = useState<string>("");
   const [status, setStatus] = useState<PreventiveStatus>("draft");
   const [followupDays, setFollowupDays] = useState("3");
   const [autoFollowup, setAutoFollowup] = useState(true);
@@ -132,6 +137,8 @@ export function PreventivoView({
   const { data: session } = useSession();
   const preventiviQuery = usePreventivi();
   const customersQuery = useCustomers();
+  const priceListQuery = usePriceList();
+  const companySettingsQuery = useCompanySettings();
   const createMutation = useCreatePreventivo();
   const updateMutation = useUpdatePreventivo();
   const deleteMutation = useDeletePreventivo();
@@ -140,6 +147,7 @@ export function PreventivoView({
   const [sentSuccessId, setSentSuccessId] = useState<number | null>(null);
   const [sendError, setSendError] = useState<string | null>(null);
   const [deleteCandidate, setDeleteCandidate] = useState<Preventivo | null>(null);
+  const [popupAlert, setPopupAlert] = useState<AlertPopupState | null>(null);
 
   React.useEffect(() => {
     if (preventiviQuery.data && onCountChange) {
@@ -149,9 +157,7 @@ export function PreventivoView({
 
   const openCreateModal = () => {
     setEditingPreventivo(null);
-    const year = new Date().getFullYear();
-    const count = (preventiviQuery.data?.length || 0) + 1;
-    setQuoteNumber(`INF-${year}-${String(count).padStart(3, "0")}`);
+    setQuoteNumber("");
 
     const firstCust = customersQuery.data?.[0];
     setCustomerId(firstCust?.id ?? "");
@@ -160,21 +166,27 @@ export function PreventivoView({
 
     setObjective(DEFAULT_OBJECTIVE);
     setTimeline(DEFAULT_TIMELINE);
-    setFornituraFee("");
+    setPlannedWorkDate("");
     setPosaFee("");
+    setSelectedItems([]);
+    setPriceListPickId("");
     setDiscountRate(0);
-    setTaxDeductionRate(50);
-    setPaymentTerms(DEFAULT_PAYMENT);
+    setTaxDeductionRate(companySettingsQuery.data?.defaultTaxDeductionRate ?? 50);
+    setPaymentTerms(companySettingsQuery.data?.defaultPaymentTerms || DEFAULT_PAYMENT);
     setNotes("• Opere murarie, ponteggi e tinteggiatura a carico del committente.\n• Rilievo misure esecutivo vincolante solo a falsotelai/intonaci finiti.\n• Offerta valida 30 giorni.");
     setStatus("draft");
-    setFollowupDays("3");
-    setAutoFollowup(true);
+    setFollowupDays(String(companySettingsQuery.data?.defaultFollowupDays ?? 3));
+    setAutoFollowup(companySettingsQuery.data?.defaultAutoFollowup ?? true);
     setIsModalOpen(true);
   };
 
   const openEditModal = (item: Preventivo) => {
     if (item.status === "accepted") {
-      alert("Questo preventivo è già stato accettato e firmato: non può più essere modificato.");
+      setPopupAlert({
+        title: "Modifica non consentita",
+        message: "Questo preventivo è già stato accettato e firmato: non può più essere modificato.",
+        variant: "warning",
+      });
       return;
     }
     setEditingPreventivo(item);
@@ -184,8 +196,14 @@ export function PreventivoView({
     setRecipientAddress(item.recipientAddress || "");
     setObjective(item.objective || DEFAULT_OBJECTIVE);
     setTimeline(item.timeline || DEFAULT_TIMELINE);
-    setFornituraFee(item.setupFee || item.totalAmount || "0.00");
-    setPosaFee(item.installationFee || item.monthlyFee || "0.00");
+    setPlannedWorkDate(
+      item.plannedWorkDate
+        ? new Date(item.plannedWorkDate).toISOString().slice(0, 10)
+        : ""
+    );
+    setPosaFee(item.installationFee || "0.00");
+    setSelectedItems(parseQuoteModules(item.modules));
+    setPriceListPickId("");
     setDiscountRate(item.discountRate ? Number(item.discountRate) : 0);
     setTaxDeductionRate(item.taxDeductionRate ?? 50);
     setPaymentTerms(item.paymentTerms || DEFAULT_PAYMENT);
@@ -203,9 +221,12 @@ export function PreventivoView({
     if (selected?.contactPerson) setRecipientContact(selected.contactPerson);
   };
 
-  const fornituraNumeric = parseFloat(fornituraFee || "0") || 0;
   const posaNumeric = parseFloat(posaFee || "0") || 0;
-  const lordoImponibile = fornituraNumeric + posaNumeric;
+  const itemsTotal = selectedItems.reduce(
+    (acc, it) => acc + it.quantity * it.unitPrice,
+    0
+  );
+  const lordoImponibile = itemsTotal + posaNumeric;
   const scontoApplicato = Math.min(
     lordoImponibile,
     Math.max(0, (lordoImponibile * discountRate) / 100)
@@ -219,23 +240,51 @@ export function PreventivoView({
   const handleSubmitPreventivo = (e: React.FormEvent) => {
     e.preventDefault();
     if (editingPreventivo && editingPreventivo.status === "accepted") {
-      alert("I preventivi accettati e firmati non possono essere modificati.");
+      setPopupAlert({
+        title: "Modifica non consentita",
+        message: "I preventivi accettati e firmati non possono essere modificati.",
+        variant: "warning",
+      });
       return;
     }
-    if (!quoteNumber.trim()) {
-      alert("Il numero del preventivo è obbligatorio.");
+    if (editingPreventivo && !quoteNumber.trim()) {
+      setPopupAlert({
+        title: "Campo obbligatorio",
+        message: "Il numero del preventivo è obbligatorio.",
+        variant: "error",
+      });
       return;
     }
     if (!customerId) {
-      alert("Seleziona un cliente per il preventivo.");
+      setPopupAlert({
+        title: "Campo obbligatorio",
+        message: "Seleziona un cliente per il preventivo.",
+        variant: "error",
+      });
       return;
     }
     if (!objective.trim()) {
-      alert("L'oggetto dell'intervento è obbligatorio.");
+      setPopupAlert({
+        title: "Campo obbligatorio",
+        message: "L'oggetto dell'intervento è obbligatorio.",
+        variant: "error",
+      });
       return;
     }
-    if (fornituraNumeric <= 0 && posaNumeric <= 0) {
-      alert("Inserisci un importo valido per fornitura o posa.");
+    if (posaNumeric < 0) {
+      setPopupAlert({
+        title: "Importo non valido",
+        message: "L'importo per la posa non può essere negativo.",
+        variant: "error",
+      });
+      return;
+    }
+    if (lordoImponibile <= 0) {
+      setPopupAlert({
+        title: "Preventivo senza importo",
+        message: "Aggiungi almeno una voce dal listino prezzi oppure un importo per la posa.",
+        variant: "error",
+      });
       return;
     }
 
@@ -245,26 +294,26 @@ export function PreventivoView({
       : Math.max(0, parsedFollowupDays);
 
     const payload = {
-      quoteNumber: quoteNumber.trim().toUpperCase(),
+      // In creazione il numero viene assegnato dal server
+      quoteNumber: quoteNumber.trim().toUpperCase() || "AUTO",
       customerId: Number(customerId),
       commercialId: editingPreventivo?.commercialId || session?.user.id || "",
       status,
       totalAmount: totaleCalcolato.toFixed(2),
-      setupFee: fornituraNumeric.toFixed(2),
       installationFee: posaNumeric.toFixed(2),
-      monthlyFee: "0.00",
       discountRate: Number(discountRate || 0).toFixed(2),
       discountAmount: scontoApplicato.toFixed(2),
       taxDeductionRate: Number(taxDeductionRate) || 0,
       paymentTerms: paymentTerms.trim(),
       notes: notes.trim(),
-      companyName: editingPreventivo?.companyName || DEFAULT_COMPANY,
-      companyClaim: editingPreventivo?.companyClaim || DEFAULT_CLAIM,
+      companyName: editingPreventivo?.companyName || companySettingsQuery.data?.name || DEFAULT_COMPANY,
+      companyClaim: editingPreventivo?.companyClaim || companySettingsQuery.data?.claim || DEFAULT_CLAIM,
       objective: objective.trim(),
       timeline: timeline.trim(),
+      plannedWorkDate: plannedWorkDate ? new Date(`${plannedWorkDate}T09:00:00`) : null,
       recipientAddress: recipientAddress.trim(),
       recipientContact: recipientContact.trim(),
-      modules: [],
+      modules: selectedItems,
       followupDays: resolvedFollowupDays,
       autoFollowup,
     };
@@ -669,10 +718,12 @@ export function PreventivoView({
               <Field label="Numero">
                 <input
                   type="text"
-                  required
+                  required={Boolean(editingPreventivo)}
+                  readOnly={!editingPreventivo}
                   value={quoteNumber}
+                  placeholder="Assegnato automaticamente"
                   onChange={(e) => setQuoteNumber(e.target.value)}
-                  className={`${inputCls} font-mono`}
+                  className={`${inputCls} font-mono ${!editingPreventivo ? "bg-slate-50 text-slate-500" : ""}`}
                 />
               </Field>
             </div>
@@ -721,22 +772,148 @@ export function PreventivoView({
                 className={`${inputCls} leading-relaxed`}
               />
             </Field>
+            <Field label="Data prevista lavori (opzionale — se vuota usa le tempistiche del listino)">
+              <input
+                type="date"
+                value={plannedWorkDate}
+                onChange={(e) => setPlannedWorkDate(e.target.value)}
+                className={inputCls}
+              />
+            </Field>
+          </FormSection>
+
+          <FormSection title="Voci da Listino Prezzi">
+            <div className="space-y-3">
+              <div className="flex flex-col sm:flex-row gap-2">
+                <select
+                  value={priceListPickId}
+                  onChange={(e) => setPriceListPickId(e.target.value)}
+                  className={`${inputCls} flex-1`}
+                >
+                  <option value="">Seleziona una voce dal listino...</option>
+                  {(priceListQuery.data || [])
+                    .filter((item) => item.isActive)
+                    .map((item) => (
+                      <option key={item.id} value={String(item.id)}>
+                        [{item.category}] {item.name} — €{" "}
+                        {Number(item.unitPrice).toFixed(2)} / {item.unit}
+                      </option>
+                    ))}
+                </select>
+                <button
+                  type="button"
+                  disabled={!priceListPickId}
+                  onClick={() => {
+                    const picked = (priceListQuery.data || []).find(
+                      (i) => String(i.id) === priceListPickId
+                    );
+                    if (!picked) return;
+                    const next = [
+                      ...selectedItems,
+                      {
+                        name: picked.name,
+                        description: picked.description || "",
+                        practicalBenefit: picked.practicalBenefit || "",
+                        timeline: picked.timeline || "",
+                        quantity: 1,
+                        unitPrice: Number(picked.unitPrice) || 0,
+                        unit: picked.unit || "pz",
+                      },
+                    ];
+                    setSelectedItems(next);
+                    setPriceListPickId("");
+                  }}
+                  className="shrink-0 rounded-lg bg-[#2563eb] border border-[#3b82f6] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#3b82f6] disabled:opacity-40 cursor-pointer"
+                >
+                  + Aggiungi voce
+                </button>
+              </div>
+
+              {priceListPickId && (() => {
+                const picked = (priceListQuery.data || []).find(
+                  (i) => String(i.id) === priceListPickId
+                );
+                if (!picked) return null;
+                return (
+                  <div className="rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs space-y-1">
+                    <div className="font-semibold text-slate-800">{picked.name}</div>
+                    {picked.description && (
+                      <p className="text-slate-600">{picked.description}</p>
+                    )}
+                    {picked.timeline && (
+                      <p className="text-slate-500">
+                        <span className="font-medium text-slate-700">Tempistiche:</span>{" "}
+                        {picked.timeline}
+                      </p>
+                    )}
+                  </div>
+                );
+              })()}
+
+              {selectedItems.length > 0 && (
+                <div className="divide-y divide-slate-100 rounded-lg border border-slate-200 bg-slate-50/50">
+                  {selectedItems.map((item, idx) => (
+                    <div
+                      key={`${item.name}-${idx}`}
+                      className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 text-xs"
+                    >
+                      <div className="min-w-0 flex-1">
+                        <div className="font-medium text-slate-900 truncate">
+                          {item.name}
+                        </div>
+                        <div className="text-slate-500">
+                          € {item.unitPrice.toFixed(2)} / {item.unit}
+                        </div>
+                        {item.description && (
+                          <div className="text-slate-500 truncate">
+                            {item.description}
+                          </div>
+                        )}
+                        {item.timeline && (
+                          <div className="text-slate-400">
+                            Tempistiche: {item.timeline}
+                          </div>
+                        )}
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <label className="text-slate-500">Qtà</label>
+                        <input
+                          type="number"
+                          min="1"
+                          step="1"
+                          value={item.quantity}
+                          onChange={(e) => {
+                            const qty = Math.max(1, Number(e.target.value) || 1);
+                            const next = selectedItems.map((it, i) =>
+                              i === idx ? { ...it, quantity: qty } : it
+                            );
+                            setSelectedItems(next);
+                          }}
+                          className="w-16 rounded border border-slate-200 bg-white px-2 py-1 text-right tabular-nums"
+                        />
+                        <span className="w-20 text-right font-semibold text-slate-900 tabular-nums">
+                          € {(item.quantity * item.unitPrice).toFixed(2)}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setSelectedItems(selectedItems.filter((_, i) => i !== idx));
+                          }}
+                          className="rounded px-1.5 py-1 text-slate-400 hover:bg-red-50 hover:text-red-600"
+                          title="Rimuovi voce"
+                        >
+                          ✕
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
           </FormSection>
 
           <FormSection title="Prezzi e pagamento">
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
-              <Field label="Fornitura (€)" className="min-w-0" labelClassName="flex min-h-12 items-end">
-                <input
-                  type="number"
-                  step="0.01"
-                  min="0"
-                  required
-                  value={fornituraFee}
-                  onChange={(e) => setFornituraFee(e.target.value)}
-                  placeholder="es. 4500"
-                  className={`${inputCls} tabular-nums`}
-                />
-              </Field>
               <Field label="Posa e smaltimento (€)" className="min-w-0" labelClassName="flex min-h-12 items-end">
                 <input
                   type="number"
@@ -859,7 +1036,7 @@ export function PreventivoView({
                   type="checkbox"
                   checked={autoFollowup}
                   onChange={(e) => setAutoFollowup(e.target.checked)}
-                  className="w-4 h-4 rounded border-neutral-300 text-neutral-900 focus:ring-neutral-900"
+                  className="w-4 h-4 rounded border-slate-300 text-[#1d4ed8] focus:ring-[#1d4ed8]"
                 />
                 <span className="text-sm font-medium text-neutral-900">
                   Invia sollecito automatico via email dopo {followupDays || "—"}{" "}
@@ -875,7 +1052,7 @@ export function PreventivoView({
             </p>
           )}
 
-          <div className="flex items-center justify-end gap-2 pt-4 border-t border-neutral-200">
+          <div className="flex items-center justify-end gap-2 pt-4 border-t border-[#254675]">
             <button
               type="button"
               onClick={() => {
@@ -889,7 +1066,7 @@ export function PreventivoView({
             <button
               type="submit"
               disabled={isSaving || !session}
-              className="px-4 py-2 text-sm font-medium text-white bg-neutral-900 hover:bg-neutral-700 rounded-md transition-colors disabled:opacity-50 cursor-pointer"
+              className="px-4 py-2 text-sm font-semibold text-white bg-[#2563eb] border border-[#3b82f6] hover:bg-[#3b82f6] rounded-lg transition-colors disabled:opacity-50 cursor-pointer"
             >
               {isSaving
                 ? "Salvataggio…"
@@ -938,6 +1115,8 @@ export function PreventivoView({
           }
         />
       )}
+
+      <AlertPopup alert={popupAlert} onClose={() => setPopupAlert(null)} />
     </div>
   );
 }

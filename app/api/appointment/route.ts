@@ -4,7 +4,7 @@ import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { appointment, customer, commessa, preventive } from "@/lib/db/schema";
 import { createAppointmentSchema } from "@/schemas/appointment";
-import { detectAppointmentConflicts } from "@/lib/appointment-conflict";
+import { detectAppointmentConflicts } from "@/lib/appointments";
 import { and, asc, eq, gte, lte, or } from "drizzle-orm";
 import { z } from "zod";
 import { normalizeRole } from "@/lib/permissions";

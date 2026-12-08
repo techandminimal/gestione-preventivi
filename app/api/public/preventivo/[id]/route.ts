@@ -2,10 +2,12 @@ import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { customer, preventive } from "@/lib/db/schema";
 import {
+  canViewPublicQuote,
   computeQuoteDocumentHash,
+  isQuoteLinkValid,
   parseSignatureCertificate,
   verifyQuoteActionToken,
-} from "@/lib/quote-signature";
+} from "@/lib/preventive";
 import { eq } from "drizzle-orm";
 
 import type { RouteContext } from "@/types/api";
@@ -36,13 +38,29 @@ export async function GET(request: Request, { params }: RouteContext) {
       );
     }
 
+    if (!isQuoteLinkValid(foundPreventive.sentAt)) {
+      return NextResponse.json(
+        { error: "Link non valido o scaduto" },
+        { status: 403 }
+      );
+    }
+
+    if (!canViewPublicQuote(foundPreventive.status)) {
+      return NextResponse.json(
+        { error: "Il preventivo non è disponibile" },
+        { status: 409 }
+      );
+    }
+
     const [foundCustomer] = await db
       .select()
       .from(customer)
       .where(eq(customer.id, foundPreventive.customerId));
 
-    const documentHash = computeQuoteDocumentHash(foundPreventive, foundCustomer);
     const signature = parseSignatureCertificate(foundPreventive.pdfUrl);
+    // Per i documenti firmati mostra l'impronta registrata al momento della firma
+    const documentHash =
+      signature?.documentHash ?? computeQuoteDocumentHash(foundPreventive, foundCustomer);
 
     return NextResponse.json({
       preventivo: foundPreventive,

@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
-import { priceListItem } from "@/lib/db/schema";
+import { priceListCategory, priceListItem } from "@/lib/db/schema";
 import { updatePriceListItemSchema } from "@/schemas/price-list";
-import { getAuthContext } from "@/lib/auth-session";
+import { getAuthContext } from "@/lib/security";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
 import type { RouteContext } from "@/types/api";
@@ -43,6 +43,13 @@ export async function PUT(request: Request, { params }: RouteContext) {
         { error: "Voce di listino non trovata" },
         { status: 404 }
       );
+    }
+
+    if (validatedData.category) {
+      await db
+        .insert(priceListCategory)
+        .values({ name: validatedData.category })
+        .onConflictDoNothing();
     }
 
     return NextResponse.json(updated, { status: 200 });

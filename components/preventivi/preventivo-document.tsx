@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { parseSignatureCertificate } from "@/lib/quote-signature";
+import { parseQuoteModules, parseSignatureCertificate, sumQuoteModules } from "@/lib/preventive";
 import { IconEdit, IconPrinter, IconX } from "@/components/ui/icons";
 import type { PreventivoDocumentProps } from "@/types/components";
 
@@ -60,12 +60,10 @@ export function PreventivoDocument({
       year: "numeric",
     });
 
-  const fornituraVal =
-    parseFloat(preventivo.setupFee || preventivo.totalAmount || "0") || 0;
-  const posaVal = parseFloat(
-    preventivo.installationFee || preventivo.monthlyFee || "0"
-  );
-  const lordoImponibile = fornituraVal + posaVal;
+  const quoteModules = parseQuoteModules(preventivo.modules);
+  const itemsTotal = sumQuoteModules(quoteModules);
+  const posaVal = parseFloat(preventivo.installationFee || "0") || 0;
+  const lordoImponibile = itemsTotal + posaVal;
   const discountRate = preventivo.discountRate
     ? parseFloat(preventivo.discountRate)
     : 0;
@@ -130,24 +128,24 @@ export function PreventivoDocument({
       className={
         inline
           ? "w-full flex justify-center print:p-0 print:bg-white"
-          : "fixed inset-0 z-50 overflow-y-auto bg-neutral-950/75 flex justify-center p-2 sm:p-6 print:p-0 print:bg-white print:static print:inset-auto"
+          : "fixed inset-0 z-50 overflow-y-auto bg-[#061020]/80 backdrop-blur-xs flex justify-center p-2 sm:p-6 print:p-0 print:bg-white print:static print:inset-auto"
       }
     >
       <div className="w-full max-w-[860px] my-auto flex flex-col gap-3 print:my-0 print:max-w-none">
         {/* Toolbar (solo schermo) */}
-        <div className="flex flex-wrap items-center justify-between gap-3 bg-white px-4 py-2.5 border border-neutral-200 print:hidden">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-[#152e54] text-[#f8fafc] px-4 py-2.5 border border-[#254675] shadow-lg print:hidden">
           <div className="flex flex-wrap items-center gap-3">
-            <span className="text-xs text-neutral-500">
+            <span className="text-xs text-[#93b4dc]">
               Documento ·{" "}
-              <span className="font-mono font-medium text-neutral-900">
+              <span className="font-mono font-semibold text-white">
                 {preventivo.quoteNumber}
               </span>
             </span>
 
-            <div className="h-3.5 w-px bg-neutral-200 hidden sm:block" />
+            <div className="h-3.5 w-px bg-[#254675] hidden sm:block" />
 
             <div className="flex items-center gap-1 text-[11px]">
-              <span className="text-neutral-400 mr-1">IVA:</span>
+              <span className="text-[#93b4dc] mr-1">IVA:</span>
               {([10, 22] as const).map((rate) => (
                 <button
                   key={rate}
@@ -155,8 +153,8 @@ export function PreventivoDocument({
                   onClick={() => setVatRate(rate)}
                   className={`px-2 py-0.5 rounded border transition-colors cursor-pointer ${
                     vatRate === rate
-                      ? "bg-neutral-900 text-white border-neutral-900"
-                      : "bg-white text-neutral-600 border-neutral-200 hover:border-neutral-400"
+                      ? "bg-[#2563eb] text-white border-[#3b82f6] font-semibold"
+                      : "bg-[#0c1d38] text-[#cbd5e1] border-[#254675] hover:border-[#60a5fa] hover:text-white"
                   }`}
                 >
                   {rate}%
@@ -166,7 +164,7 @@ export function PreventivoDocument({
 
             {deductionRate > 0 && (
               <div className="flex items-center gap-1 text-[11px]">
-                <span className="text-neutral-400 mr-1">Pratica ENEA:</span>
+                <span className="text-[#93b4dc] mr-1">Pratica ENEA:</span>
                 {([true, false] as const).map((inc) => (
                   <button
                     key={String(inc)}
@@ -174,8 +172,8 @@ export function PreventivoDocument({
                     onClick={() => setEneaIncluded(inc)}
                     className={`px-2 py-0.5 rounded border transition-colors cursor-pointer ${
                       eneaIncluded === inc
-                        ? "bg-neutral-900 text-white border-neutral-900"
-                        : "bg-white text-neutral-600 border-neutral-200 hover:border-neutral-400"
+                        ? "bg-[#2563eb] text-white border-[#3b82f6] font-semibold"
+                        : "bg-[#0c1d38] text-[#cbd5e1] border-[#254675] hover:border-[#60a5fa] hover:text-white"
                     }`}
                   >
                     {inc ? "Inclusa" : "Esclusa"}
@@ -190,7 +188,7 @@ export function PreventivoDocument({
               <button
                 type="button"
                 onClick={onEdit}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-neutral-800 bg-white border border-neutral-300 hover:bg-neutral-50 transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-[#e2e8f0] bg-[#183561] border border-[#355e96] rounded-lg hover:bg-[#1f4278] hover:text-white transition-colors cursor-pointer"
                 title="Modifica preventivo"
               >
                 <IconEdit className="w-3.5 h-3.5" />
@@ -200,7 +198,7 @@ export function PreventivoDocument({
             <button
               type="button"
               onClick={() => window.print()}
-              className="inline-flex items-center gap-2 px-3 py-1.5 text-xs font-medium text-white bg-neutral-900 hover:bg-neutral-700 transition-colors cursor-pointer"
+              className="inline-flex items-center gap-2 px-3 py-1.5 text-xs font-semibold text-white bg-[#2563eb] border border-[#3b82f6] rounded-lg hover:bg-[#3b82f6] transition-colors cursor-pointer"
             >
               <IconPrinter className="w-3.5 h-3.5" />
               Stampa / Salva PDF
@@ -209,7 +207,7 @@ export function PreventivoDocument({
               <button
                 type="button"
                 onClick={onClose}
-                className="p-1.5 text-neutral-500 hover:text-neutral-900 transition-colors cursor-pointer"
+                className="p-1.5 text-[#93b4dc] hover:text-white hover:bg-[#1b3966] rounded-lg transition-colors cursor-pointer"
                 aria-label="Chiudi"
               >
                 <IconX className="w-4 h-4" />
@@ -224,7 +222,7 @@ export function PreventivoDocument({
           className="bg-white text-slate-800 px-8 py-10 sm:px-14 sm:py-12 font-sans text-[13px] leading-relaxed shadow-2xl rounded-sm print:rounded-none print:shadow-none print:p-0 border border-slate-200/60 print:border-none"
         >
           {/* Barra decorativa superiore per eleganza professionale */}
-          <div className="h-1.5 w-full bg-gradient-to-r from-slate-900 via-slate-800 to-amber-600 rounded-t mb-8 -mt-2 print:hidden" />
+          <div className="h-1.5 w-full bg-gradient-to-r from-[#0a192f] via-[#152e54] to-[#2563eb] rounded-t mb-8 -mt-2 print:hidden" />
 
           {/* Intestazione Aziendale */}
           <header className="flex flex-col sm:flex-row sm:items-start justify-between gap-6 pb-8 border-b-2 border-slate-900">
@@ -413,10 +411,29 @@ export function PreventivoDocument({
                   </div>
 
                   <dl className="p-4 tabular-nums space-y-2 text-xs">
-                    <div className="flex justify-between text-slate-600">
-                      <dt>Fornitura serramenti e complementi</dt>
-                      <dd className="font-medium text-slate-900">{eur(fornituraVal)}</dd>
-                    </div>
+                    {quoteModules.map((m, idx) => (
+                      <div key={`${m.name}-${idx}`} className="text-slate-600">
+                        <div className="flex justify-between gap-3">
+                          <dt className="font-medium text-slate-800">
+                            {m.name}
+                            <span className="font-normal text-slate-500">
+                              {" "}× {m.quantity} {m.unit}
+                            </span>
+                          </dt>
+                          <dd className="font-medium text-slate-900">
+                            {eur(m.quantity * m.unitPrice)}
+                          </dd>
+                        </div>
+                        {m.description && (
+                          <p className="text-[11px] text-slate-500">{m.description}</p>
+                        )}
+                        {m.timeline && (
+                          <p className="text-[11px] text-slate-400">
+                            Tempistiche: {m.timeline}
+                          </p>
+                        )}
+                      </div>
+                    ))}
                     {posaVal > 0 && (
                       <div className="flex justify-between text-slate-600">
                         <dt>Posa qualificata e smaltimento vecchi telai</dt>
@@ -537,7 +554,7 @@ export function PreventivoDocument({
             {signatureCert?.decision === "accepted" && (
               <div className="p-3 bg-neutral-50 border border-neutral-200 text-[10px] font-mono text-neutral-600 space-y-1">
                 <div className="font-sans font-semibold text-[11px] text-emerald-800 uppercase tracking-wider">
-                  Certificato di Firma Elettronica Semplice (Reg. UE eIDAS 910/2014)
+                  Attestazione di Firma Elettronica Semplice (FES)
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-0.5">
                   <div>

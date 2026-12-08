@@ -227,7 +227,7 @@ function ConfermaPreventivoContent() {
   const isAlreadyRejected = preventivo.status === "rejected";
 
   return (
-    <div className="min-h-screen bg-slate-100 py-6 px-3 sm:px-6 space-y-6 print:bg-white print:p-0">
+    <div className="min-h-screen bg-[#f4f7fb] py-6 px-3 sm:px-6 space-y-6 print:bg-white print:p-0">
       {/* Pannello superiore di Stato / Firma Elettronica (nascosto in stampa) */}
       <div className="max-w-[860px] mx-auto bg-white border border-slate-200 rounded-xl shadow-sm p-5 sm:p-6 print:hidden">
         {isAlreadyAccepted ? (
@@ -236,10 +236,10 @@ function ConfermaPreventivoContent() {
               <IconCheckCircle className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
               <div>
                 <h2 className="text-sm font-semibold text-emerald-950">
-                  Preventivo {preventivo.quoteNumber} Accettato e Firmato Elettronicamente
+                  Preventivo {preventivo.quoteNumber} Accettato con Firma Elettronica Semplice
                 </h2>
                 <p className="text-xs text-emerald-800 mt-0.5">
-                  La tua firma elettronica e il certificato eIDAS sono riportati in calce al documento qui sotto. Puoi stamparlo o salvarlo in PDF.
+                  L&apos;attestazione della firma elettronica semplice è riportata in calce al documento. Puoi stamparlo o salvarlo in PDF.
                 </p>
               </div>
             </div>
@@ -268,7 +268,7 @@ function ConfermaPreventivoContent() {
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-neutral-200 pb-4">
               <div>
                 <span className="text-[11px] font-mono uppercase tracking-wider text-neutral-400">
-                  Portale Clienti · Firma Elettronica Semplice (eIDAS)
+                  Portale Clienti · Firma Elettronica Semplice (FES)
                 </span>
                 <h1 className="text-lg font-bold text-neutral-950">
                   Rispondi alla Proposta Commerciale {preventivo.quoteNumber}
@@ -284,7 +284,7 @@ function ConfermaPreventivoContent() {
                   }}
                   className={`px-3 py-1.5 text-xs font-semibold rounded transition-colors cursor-pointer ${
                     mode === "accept"
-                      ? "bg-blue-600 text-white"
+                      ? "bg-[#1d4ed8] text-white"
                       : "text-slate-600 hover:text-slate-900"
                   }`}
                 >
@@ -406,7 +406,7 @@ function ConfermaPreventivoContent() {
                   />
                   <span className="text-xs text-neutral-700 leading-relaxed">
                     Dichiaro di aver verificato misure, specifiche tecniche e condizioni economiche del preventivo{" "}
-                    <strong>{preventivo.quoteNumber}</strong> e confermo l&apos;accettazione dell&apos;ordine tramite Firma Elettronica Semplice (Reg. UE eIDAS 910/2014).
+                    <strong>{preventivo.quoteNumber}</strong> e confermo l&apos;accettazione dell&apos;ordine tramite firma elettronica semplice (FES).
                   </span>
                 </label>
 

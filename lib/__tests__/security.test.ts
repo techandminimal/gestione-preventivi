@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { isMutationRequest, isSafeMutationRequest } from "../request-security";
+import { isMutationRequest, isSafeMutationRequest } from "../security";
 
 describe("request-security", () => {
   it("identifies mutating HTTP methods", () => {

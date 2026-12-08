@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { PREVENTIVE_STATUSES } from "@/lib/preventive-workflow";
+import { PREVENTIVE_STATUSES } from "@/lib/preventive";
 
 export const moduleItemSchema = z.object({
   id: z.string().optional(),
@@ -40,19 +40,9 @@ export const createpreventiveSchema = z.object({
     .string()
     .regex(/^\d+(\.\d{1,2})?$/, { error: "Invalid total amount format" })
     .default("0.00"),
-  setupFee: z
-    .string()
-    .regex(/^\d+(\.\d{1,2})?$/, { error: "Invalid setup fee format" })
-    .default("0.00")
-    .optional(),
   installationFee: z
     .string()
     .regex(/^\d+(\.\d{1,2})?$/, { error: "Invalid installation fee format" })
-    .default("0.00")
-    .optional(),
-  monthlyFee: z
-    .string()
-    .regex(/^\d+(\.\d{1,2})?$/, { error: "Invalid monthly fee format" })
     .default("0.00")
     .optional(),
   discountRate: z
@@ -74,6 +64,7 @@ export const createpreventiveSchema = z.object({
   timeline: z.string().optional(),
   recipientAddress: z.string().optional(),
   recipientContact: z.string().optional(),
+  plannedWorkDate: z.coerce.date().optional().nullable(),
   modules: z.array(moduleItemSchema).optional(),
   followupDays: z
     .number()

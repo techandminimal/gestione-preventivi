@@ -2,7 +2,12 @@ import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { preventive, customer, user, quoteRequest } from "@/lib/db/schema";
 import { publicCreateQuoteRequestSchema } from "@/schemas/quote-request";
-import { verifyQuoteActionToken } from "@/lib/quote-signature";
+import { verifyQuoteActionToken } from "@/lib/preventive";
+import {
+  canCreatePublicQuoteRequest,
+  canViewPublicQuote,
+  isQuoteLinkValid,
+} from "@/lib/preventive";
 import { sendQuoteRequestNotificationEmail } from "@/lib/email";
 import { eq, desc } from "drizzle-orm";
 import { z } from "zod";
@@ -19,6 +24,32 @@ export async function GET(request: Request, { params }: RouteContext) {
       return NextResponse.json(
         { error: "Accesso non autorizzato o token non valido" },
         { status: 403 }
+      );
+    }
+
+    const [foundPreventive] = await db
+      .select()
+      .from(preventive)
+      .where(eq(preventive.id, preventiveId));
+
+    if (!foundPreventive) {
+      return NextResponse.json(
+        { error: "Preventivo non trovato" },
+        { status: 404 }
+      );
+    }
+
+    if (!isQuoteLinkValid(foundPreventive.sentAt)) {
+      return NextResponse.json(
+        { error: "Link non valido o scaduto" },
+        { status: 403 }
+      );
+    }
+
+    if (!canViewPublicQuote(foundPreventive.status)) {
+      return NextResponse.json(
+        { error: "Il preventivo non è disponibile" },
+        { status: 409 }
       );
     }
 
@@ -69,41 +100,74 @@ export async function POST(request: Request, { params }: RouteContext) {
       );
     }
 
-    // Verifica esistenza preventivo e recupera commerciale e cliente
-    const [foundPreventive] = await db
-      .select()
-      .from(preventive)
-      .where(eq(preventive.id, preventiveId));
+    const creation = await db.transaction(async (tx) => {
+      const [foundPreventive] = await tx
+        .select()
+        .from(preventive)
+        .where(eq(preventive.id, preventiveId))
+        .for("update");
 
-    if (!foundPreventive) {
+      if (!foundPreventive) return { kind: "not_found" as const };
+      if (!isQuoteLinkValid(foundPreventive.sentAt)) {
+        return { kind: "expired" as const };
+      }
+      if (!canCreatePublicQuoteRequest(foundPreventive.status)) {
+        return { kind: "unavailable" as const };
+      }
+
+      const [foundCommercial] = await tx
+        .select()
+        .from(user)
+        .where(eq(user.id, foundPreventive.commercialId));
+
+      const [foundCustomer] = await tx
+        .select()
+        .from(customer)
+        .where(eq(customer.id, foundPreventive.customerId));
+
+      const [newRequest] = await tx
+        .insert(quoteRequest)
+        .values({
+          preventiveId,
+          commercialId: foundPreventive.commercialId,
+          type: validatedData.type,
+          text: validatedData.text,
+          status: "open",
+          proposedAvailability: validatedData.proposedAvailability || null,
+        })
+        .returning();
+
+      return {
+        kind: "created" as const,
+        newRequest,
+        foundPreventive,
+        foundCommercial,
+        foundCustomer,
+      };
+    });
+
+    if (creation.kind === "expired") {
+      return NextResponse.json(
+        { error: "Link non valido o scaduto" },
+        { status: 403 }
+      );
+    }
+
+    if (creation.kind === "not_found") {
       return NextResponse.json(
         { error: "Preventivo non trovato" },
         { status: 404 }
       );
     }
 
-    const [foundCommercial] = await db
-      .select()
-      .from(user)
-      .where(eq(user.id, foundPreventive.commercialId));
+    if (creation.kind !== "created") {
+      return NextResponse.json(
+        { error: "Il preventivo non è più disponibile per l'invio di richieste" },
+        { status: 409 }
+      );
+    }
 
-    const [foundCustomer] = await db
-      .select()
-      .from(customer)
-      .where(eq(customer.id, foundPreventive.customerId));
-
-    // Salva la nuova richiesta nella coda con stato iniziale "open"
-    const [newRequest] = await db
-      .insert(quoteRequest)
-      .values({
-        preventiveId,
-        commercialId: foundPreventive.commercialId,
-        type: validatedData.type,
-        text: validatedData.text,
-        status: "open",
-        proposedAvailability: validatedData.proposedAvailability || null,
-      })
-      .returning();
+    const { newRequest, foundPreventive, foundCommercial, foundCustomer } = creation;
 
     // Notifica email al commerciale associato
     if (foundCommercial?.email) {

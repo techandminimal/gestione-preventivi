@@ -18,15 +18,6 @@ export const customerKeys = {
   detail: (id: number) => [...customerKeys.details(), id] as const,
 };
 
-export const commercialKeys = {
-  all: ["commercials"] as const,
-  lists: () => [...commercialKeys.all, "list"] as const,
-  list: (filters?: Record<string, unknown>) =>
-    [...commercialKeys.lists(), filters ?? {}] as const,
-  details: () => [...commercialKeys.all, "detail"] as const,
-  detail: (id: string) => [...commercialKeys.details(), id] as const,
-};
-
 export const preventivoKeys = {
   all: ["preventivi"] as const,
   lists: () => [...preventivoKeys.all, "list"] as const,
@@ -34,15 +25,6 @@ export const preventivoKeys = {
     [...preventivoKeys.lists(), filters ?? {}] as const,
   details: () => [...preventivoKeys.all, "detail"] as const,
   detail: (id: number) => [...preventivoKeys.details(), id] as const,
-};
-
-export const serviceKeys = {
-  all: ["services"] as const,
-  lists: () => [...serviceKeys.all, "list"] as const,
-  list: (filters?: { preventivoId?: number }) =>
-    [...serviceKeys.lists(), filters ?? {}] as const,
-  details: () => [...serviceKeys.all, "detail"] as const,
-  detail: (id: number) => [...serviceKeys.details(), id] as const,
 };
 
 export const priceListKeys = {
@@ -68,15 +50,6 @@ export const reminderKeys = {
     [...reminderKeys.lists(), filters ?? {}] as const,
   details: () => [...reminderKeys.all, "detail"] as const,
   detail: (id: number) => [...reminderKeys.details(), id] as const,
-};
-
-export const commessaKeys = {
-  all: ["commesse"] as const,
-  lists: () => [...commessaKeys.all, "list"] as const,
-  list: (filters?: object) =>
-    [...commessaKeys.lists(), filters ?? {}] as const,
-  details: () => [...commessaKeys.all, "detail"] as const,
-  detail: (id: number) => [...commessaKeys.details(), id] as const,
 };
 
 export const quoteRequestKeys = {

@@ -3,13 +3,14 @@ import { db } from "@/lib/db";
 import { and, eq } from "drizzle-orm";
 import { updatepreventiveSchema } from "@/schemas/preventive";
 import { customer, email, preventive, reminder } from "@/lib/db/schema";
+import { ensureAppointmentForAcceptedQuote } from "@/lib/appointments";
 import { parseSender, sendPreventivoEmail } from "@/lib/email";
 import {
     processDueFollowups,
     scheduleAutoFollowupReminder,
 } from "@/lib/followup";
 import { z } from "zod";
-import { getAuthContext } from "@/lib/auth-session";
+import { getAuthContext } from "@/lib/security";
 
 import type { RouteContext } from "@/types/api";
 
@@ -216,7 +217,9 @@ export async function PUT(request: Request, { params }: RouteContext) {
                     )
                 );
 
-            // Se il preventivo è accettato, assicurati che la commessa esista
+            if (updated.status === "accepted") {
+                await ensureAppointmentForAcceptedQuote(updated);
+            }
         } else if (updated.autoFollowup && updated.status === "sent") {
             // Se autoFollowup viene attivato su un preventivo già inviato, pianifica il reminder se non esiste
             const [lastEmail] = await db
@@ -284,13 +287,15 @@ export async function DELETE(request: Request, { params }: RouteContext) {
             }
         }
 
-        await db.delete(reminder).where(eq(reminder.preventiveId, preventiveId));
-        await db.delete(email).where(eq(email.preventiveId, preventiveId));
+        const deletedpreventive = await db.transaction(async (tx) => {
+            await tx.delete(reminder).where(eq(reminder.preventiveId, preventiveId));
+            await tx.delete(email).where(eq(email.preventiveId, preventiveId));
 
-        const deletedpreventive = await db
-            .delete(preventive)
-            .where(eq(preventive.id, preventiveId))
-            .returning();
+            return tx
+                .delete(preventive)
+                .where(eq(preventive.id, preventiveId))
+                .returning();
+        });
 
         if (deletedpreventive.length === 0) {
             return NextResponse.json({ error: "preventive not found" }, { status: 404 });

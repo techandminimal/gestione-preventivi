@@ -39,7 +39,7 @@ export function DashboardView() {
   const appointmentCount = appointmentsQuery.data?.length ?? 0;
 
   return (
-    <div className="app-shell min-h-screen flex flex-col lg:flex-row bg-[#f2f4f7]">
+    <div className="app-shell min-h-screen flex flex-col lg:flex-row bg-[#0f2342]">
       <AppSidebar
         activeTab={effectiveTab}
         onTabChange={setActiveTab}

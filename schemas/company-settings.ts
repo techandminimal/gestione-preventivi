@@ -10,6 +10,10 @@ export const companySettingsSchema = z.object({
   email: z.string().trim().email("Email non valida").or(z.literal("")).optional().nullable(),
   phone: z.string().trim().max(50).optional().nullable(),
   logoUrl: z.string().trim().max(2000).optional().nullable(),
+  defaultTaxDeductionRate: z.coerce.number().int().min(0).max(100).default(50),
+  defaultPaymentTerms: z.string().trim().max(2000).optional().nullable(),
+  defaultFollowupDays: z.coerce.number().int().min(0).max(365).default(3),
+  defaultAutoFollowup: z.boolean().default(true),
 });
 
 export type CompanySettingsInput = z.infer<typeof companySettingsSchema>;

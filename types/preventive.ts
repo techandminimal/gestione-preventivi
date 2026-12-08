@@ -1,8 +1,6 @@
 import type { InferInsertModel, InferSelectModel } from "drizzle-orm";
 import type { preventivo } from "@/lib/db/schema";
 import type { Customer } from "./customer";
-import type { Commercial } from "./commercial";
-import type { Service } from "./service";
 import type { Email } from "./email";
 import type { Reminder } from "./reminder";
 
@@ -19,8 +17,6 @@ export type NewPreventive = InferInsertModel<typeof preventivo>;
 
 export type PreventiveWithRelations = Preventive & {
   customer?: Customer;
-  commercial?: Commercial;
-  services?: Service[];
   emails?: Email[];
   reminders?: Reminder[];
 };
@@ -57,9 +53,18 @@ export interface MonthBucket {
   year: number;
   totalQuotes: number;
   acceptedQuotes: number;
-  fornituraRevenue: number;
   posaRevenue: number;
   totalVolume: number;
+}
+
+export interface SelectedPriceListModule {
+  name: string;
+  description: string;
+  practicalBenefit: string;
+  timeline: string;
+  quantity: number;
+  unitPrice: number;
+  unit: string;
 }
 
 // Aliases for compatibility

@@ -1,5 +1,5 @@
 {
-  "name": "template-next",
+  "name": "gestione-preventivi",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -11,10 +11,6 @@
     "db:migrate": "drizzle-kit migrate",
     "db:push": "drizzle-kit push",
     "db:studio": "drizzle-kit studio",
-    "db:seed": "node scripts/seed.mjs",
-    "db:reset": "node scripts/reset-db.mjs",
-    "db:backup": "node scripts/backup-db.mjs",
-    "db:restore": "node scripts/restore-db.mjs",
     "test": "vitest run"
   },
   "dependencies": {

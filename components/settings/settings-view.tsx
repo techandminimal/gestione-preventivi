@@ -21,6 +21,10 @@ function CompanySettingsForm({ initialData }: { initialData: CompanySettingsData
     email: initialData.email ?? "",
     phone: initialData.phone ?? "",
     logoUrl: initialData.logoUrl ?? "",
+    defaultTaxDeductionRate: initialData.defaultTaxDeductionRate ?? 50,
+    defaultPaymentTerms: initialData.defaultPaymentTerms ?? "",
+    defaultFollowupDays: initialData.defaultFollowupDays ?? 3,
+    defaultAutoFollowup: initialData.defaultAutoFollowup ?? true,
   });
   const [savedMsg, setSavedMsg] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -149,6 +153,26 @@ function CompanySettingsForm({ initialData }: { initialData: CompanySettingsData
             placeholder="https://..."
           />
         </div>
+        <div className="md:col-span-2 border-t border-neutral-200 pt-4">
+          <h3 className="text-sm font-semibold text-neutral-800">Valori predefiniti dei nuovi preventivi</h3>
+          <p className="text-xs text-neutral-500 mt-1">Questi valori vengono proposti quando crei un preventivo e restano modificabili sul singolo documento.</p>
+        </div>
+        <div>
+          <label className="block text-xs font-medium text-neutral-700 mb-1">Detrazione fiscale predefinita (%)</label>
+          <input type="number" min="0" max="100" value={form.defaultTaxDeductionRate} onChange={(e) => setForm({ ...form, defaultTaxDeductionRate: Number(e.target.value) })} className="ui-input w-full text-sm" />
+        </div>
+        <div>
+          <label className="block text-xs font-medium text-neutral-700 mb-1">Giorni prima del sollecito</label>
+          <input type="number" min="0" max="365" value={form.defaultFollowupDays} onChange={(e) => setForm({ ...form, defaultFollowupDays: Number(e.target.value) })} className="ui-input w-full text-sm" />
+        </div>
+        <div className="md:col-span-2">
+          <label className="block text-xs font-medium text-neutral-700 mb-1">Termini di pagamento predefiniti</label>
+          <textarea rows={3} value={form.defaultPaymentTerms ?? ""} onChange={(e) => setForm({ ...form, defaultPaymentTerms: e.target.value })} className="ui-input w-full text-sm" placeholder="Es. acconto alla conferma e saldo a fine lavori" />
+        </div>
+        <label className="md:col-span-2 inline-flex items-center gap-2 text-xs text-neutral-700">
+          <input type="checkbox" checked={form.defaultAutoFollowup} onChange={(e) => setForm({ ...form, defaultAutoFollowup: e.target.checked })} className="rounded border-neutral-300" />
+          Attiva il sollecito automatico per impostazione predefinita
+        </label>
       </div>
 
       {savedMsg && (
@@ -166,7 +190,7 @@ function CompanySettingsForm({ initialData }: { initialData: CompanySettingsData
         <button
           type="submit"
           disabled={updateSettings.isPending}
-          className="px-4 py-2 text-xs font-semibold rounded-lg bg-[#111317] text-white hover:bg-[#1f232b] disabled:opacity-50 cursor-pointer"
+          className="px-4 py-2 text-xs font-semibold rounded-lg bg-[#2563eb] border border-[#3b82f6] text-white hover:bg-[#3b82f6] shadow-xs disabled:opacity-50 cursor-pointer"
         >
           {updateSettings.isPending ? "Salvataggio..." : "Salva Impostazioni"}
         </button>
@@ -179,7 +203,7 @@ export function SettingsView() {
   const { data, isLoading } = useCompanySettings();
 
   return (
-    <div className="space-y-6">
+    <div className="settings-section space-y-6">
       <div>
         <h1 className="text-xl font-bold text-neutral-900">Impostazioni Aziendali</h1>
         <p className="text-xs text-neutral-500 mt-1">

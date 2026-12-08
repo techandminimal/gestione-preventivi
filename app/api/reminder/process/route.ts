@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { processDueFollowups } from "@/lib/followup";
-import { isAuthorizedCronRequest } from "@/lib/cron-auth";
+import { isAuthorizedCronRequest } from "@/lib/security";
 
 async function isAuthorizedCronOrUser(request: NextRequest): Promise<boolean> {
     return isAuthorizedCronRequest({

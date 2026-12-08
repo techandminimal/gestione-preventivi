@@ -3,8 +3,10 @@ import type { Preventivo } from "@/types/preventive";
 import type { Customer } from "@/types/customer";
 import {
   getPublicQuotePortalUrl,
+  parseQuoteModules,
   parseSignatureCertificate,
-} from "@/lib/quote-signature";
+  sumQuoteModules,
+} from "@/lib/preventive";
 
 function sanitizePdfText(input?: string | null): string {
   if (!input) return "";
@@ -247,10 +249,9 @@ export function generatePreventivoPdfBuffer(
   doc.text(objLines, marginX, y);
   y += objLines.length * 4.3 + 4;
 
-  const fornituraVal =
-    parseFloat(preventivo.setupFee || preventivo.totalAmount || "0") || 0;
-  const posaVal =
-    parseFloat(preventivo.installationFee || preventivo.monthlyFee || "0") || 0;
+  const quoteModules = parseQuoteModules(preventivo.modules);
+  const itemsTotal = sumQuoteModules(quoteModules);
+  const posaVal = parseFloat(preventivo.installationFee || "0") || 0;
 
   // ================= 02 TEMPISTICHE =================
   const timelineLines = sanitizePdfText(
@@ -278,14 +279,51 @@ export function generatePreventivoPdfBuffer(
   }
   y += 2;
 
-  // ================= 03 RIEPILOGO ECONOMICO E CONDIZIONI =================
+  // ================= 03 VOCI DEL PREVENTIVO =================
+  let sectionNum = 3;
+  if (quoteModules.length > 0) {
+    drawSectionHeader("03", "Voci del preventivo");
+    sectionNum = 4;
+    for (const m of quoteModules) {
+      ensureSpace(12);
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(8.5);
+      doc.setTextColor(17, 17, 19);
+      doc.text(
+        sanitizePdfText(`${m.name}  x ${m.quantity} ${m.unit}`),
+        marginX,
+        y
+      );
+      doc.text(eurPdf(m.quantity * m.unitPrice), pageWidth - marginX, y, {
+        align: "right",
+      });
+      y += 4;
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(7.5);
+      doc.setTextColor(90, 90, 98);
+      const details = [
+        m.description,
+        m.timeline ? `Tempistiche: ${m.timeline}` : "",
+      ].filter(Boolean);
+      for (const d of details) {
+        const lines = doc.splitTextToSize(sanitizePdfText(d), contentWidth - 30);
+        ensureSpace(lines.length * 3.6);
+        doc.text(lines, marginX, y);
+        y += lines.length * 3.6;
+      }
+      y += 2;
+    }
+    y += 2;
+  }
+
+  // ================= RIEPILOGO ECONOMICO E CONDIZIONI =================
   drawSectionHeader(
-    "03",
+    String(sectionNum).padStart(2, "0"),
     "Condizioni fiscali, pagamento e riepilogo economico"
   );
   ensureSpace(48);
 
-  const lordoImponibile = fornituraVal + posaVal;
+  const lordoImponibile = itemsTotal + posaVal;
   const discountRate = preventivo.discountRate
     ? parseFloat(preventivo.discountRate)
     : 0;
@@ -358,7 +396,10 @@ export function generatePreventivoPdfBuffer(
 
   doc.setDrawColor(215, 215, 222);
   doc.setFillColor(250, 250, 252);
-  const boxHeight = (deductionRate > 0 ? 44 : 30) + (scontoVal > 0 ? 11 : 0);
+  const boxHeight =
+    (deductionRate > 0 ? 44 : 30) +
+    (scontoVal > 0 ? 11 : 0) +
+    (itemsTotal > 0 && posaVal > 0 ? 5.5 : 0);
   doc.rect(boxX, boxY - 3, boxW, boxHeight, "FD");
 
   const drawPriceRow = (
@@ -379,7 +420,9 @@ export function generatePreventivoPdfBuffer(
     boxY += 5.5;
   };
 
-  drawPriceRow("Fornitura serramenti", eurPdf(fornituraVal));
+  if (itemsTotal > 0) {
+    drawPriceRow("Voci da listino", eurPdf(itemsTotal));
+  }
   if (posaVal > 0) {
     drawPriceRow("Posa in opera e smaltimento", eurPdf(posaVal));
   }
@@ -478,7 +521,7 @@ export function generatePreventivoPdfBuffer(
     doc.setFontSize(7);
     doc.setTextColor(4, 120, 87);
     doc.text(
-      "CERTIFICATO DI FIRMA ELETTRONICA SEMPLICE (Reg. UE eIDAS 910/2014)",
+      "ATTESTAZIONE DI FIRMA ELETTRONICA SEMPLICE (FES)",
       marginX + 3,
       y + 4
     );

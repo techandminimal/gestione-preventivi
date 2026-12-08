@@ -6,6 +6,7 @@ import { quoteRequest } from "@/lib/db/schema";
 import { updateQuoteRequestSchema } from "@/schemas/quote-request";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
+import { normalizeRole } from "@/lib/permissions";
 import type { RouteContext } from "@/types/api";
 
 export async function PUT(request: Request, { params }: RouteContext) {
@@ -19,6 +20,11 @@ export async function PUT(request: Request, { params }: RouteContext) {
         { error: "Non autorizzato. Effettua il login." },
         { status: 401 }
       );
+    }
+
+    const role = normalizeRole((session.user as { role?: string | null }).role);
+    if (role === "technician") {
+      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 
     const { id } = await params;
@@ -44,6 +50,10 @@ export async function PUT(request: Request, { params }: RouteContext) {
         { error: "Richiesta non trovata" },
         { status: 404 }
       );
+    }
+
+    if (role === "sales" && existing.commercialId !== session.user.id) {
+      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 
     const [updated] = await db

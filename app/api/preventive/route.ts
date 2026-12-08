@@ -7,11 +7,30 @@ import {
     processDueFollowups,
     scheduleAutoFollowupReminder,
 } from "@/lib/followup";
-import { eq, and } from "drizzle-orm";
+import { eq, and, sql } from "drizzle-orm";
 import { z } from "zod";
-import { generatePreventiveQuoteNumber } from "@/lib/quote-number";
-import { getAuthContext } from "@/lib/auth-session";
+import { getAuthContext } from "@/lib/security";
 import { getCompanyConfig } from "@/lib/company-config";
+
+type DbExecutor = Pick<typeof db, "execute">;
+
+async function generatePreventiveQuoteNumber(
+  executor: DbExecutor,
+  year = new Date().getFullYear()
+): Promise<string> {
+  const prefix = `INF-${year}-`;
+  await executor.execute(sql`SELECT pg_advisory_xact_lock(hashtext(${prefix}))`);
+
+  const result = await executor.execute(sql`
+    SELECT COALESCE(MAX(NULLIF(regexp_replace(quote_number, '^INF-[0-9]{4}-', ''), '')::integer), 0) AS "lastNumber"
+    FROM preventive
+    WHERE quote_number LIKE ${`${prefix}%`}
+  `);
+
+  const rows = (result as { rows?: Array<{ lastNumber?: unknown }> }).rows ?? [];
+  const lastNumber = Number(rows[0]?.lastNumber ?? 0);
+  return `${prefix}${String(lastNumber + 1).padStart(3, "0")}`;
+}
 
 export async function POST(request: Request) {
     try {
@@ -25,19 +44,22 @@ export async function POST(request: Request) {
 
         const body = await request.json();
         const shouldSendEmail = body?.sendEmail !== false;
-        const quoteNumber = await generatePreventiveQuoteNumber();
-        const validatedData = createpreventiveSchema.parse({
-            ...body,
-            quoteNumber,
-            ...(authCtx.role === "sales" ? { commercialId: authCtx.userId } : {}),
+
+        let createdPreventive = await db.transaction(async (tx) => {
+            const quoteNumber = await generatePreventiveQuoteNumber(tx);
+            const validatedData = createpreventiveSchema.parse({
+                ...body,
+                quoteNumber,
+                ...(authCtx.role === "sales" ? { commercialId: authCtx.userId } : {}),
+            });
+
+            const [inserted] = await tx
+                .insert(preventive)
+                .values(validatedData)
+                .returning();
+
+            return inserted;
         });
-
-        const newpreventive = await db
-            .insert(preventive)
-            .values(validatedData)
-            .returning();
-
-        let createdPreventive = newpreventive[0];
 
         if (shouldSendEmail && createdPreventive) {
             try {

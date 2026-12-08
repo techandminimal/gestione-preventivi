@@ -1,7 +1,7 @@
 import { timingSafeEqual } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
 import { auth } from "@/lib/auth";
-import { isSafeMutationRequest } from "@/lib/request-security";
+import { isSafeMutationRequest } from "@/lib/security";
 import { normalizeRole } from "@/lib/permissions";
 
 // ---------------------------------------------------------------------------
@@ -162,14 +162,6 @@ export async function proxy(request: NextRequest) {
 
   if (role === "technician" && matchesAny(pathname, TECHNICIAN_BLOCKED_PATHS)) {
     return jsonError("Accesso non consentito per questo reparto", 403);
-  }
-
-  if (
-    matchesPath(pathname, "/api/commercial") &&
-    request.method !== "GET" &&
-    role !== "admin"
-  ) {
-    return jsonError("Permesso non sufficiente", 403);
   }
 
   return NextResponse.next();

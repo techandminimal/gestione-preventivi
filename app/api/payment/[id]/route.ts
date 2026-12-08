@@ -2,10 +2,11 @@ import { NextResponse } from "next/server";
 import { headers } from "next/headers";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { paymentRecord } from "@/lib/db/schema";
+import { paymentRecord, preventive } from "@/lib/db/schema";
 import { updatePaymentRecordSchema } from "@/schemas/payment";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { z } from "zod";
+import { normalizeRole } from "@/lib/permissions";
 import type { RouteContext } from "@/types/api";
 
 export async function PUT(request: Request, { params }: RouteContext) {
@@ -21,6 +22,11 @@ export async function PUT(request: Request, { params }: RouteContext) {
       );
     }
 
+    const role = normalizeRole((session.user as { role?: string | null }).role);
+    if (role === "technician") {
+      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    }
+
     const { id } = await params;
     const paymentId = Number(id);
 
@@ -31,8 +37,51 @@ export async function PUT(request: Request, { params }: RouteContext) {
       );
     }
 
+    const [existing] = await db
+      .select({
+        id: paymentRecord.id,
+        preventiveId: paymentRecord.preventiveId,
+        commercialId: preventive.commercialId,
+      })
+      .from(paymentRecord)
+      .innerJoin(preventive, eq(paymentRecord.preventiveId, preventive.id))
+      .where(eq(paymentRecord.id, paymentId));
+
+    if (!existing) {
+      return NextResponse.json(
+        { error: "Registrazione pagamento non trovata" },
+        { status: 404 }
+      );
+    }
+
+    if (role === "sales" && existing.commercialId !== session.user.id) {
+      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    }
+
     const body = await request.json();
     const validatedData = updatePaymentRecordSchema.parse(body);
+
+    if (
+      role === "sales" &&
+      validatedData.preventiveId !== undefined &&
+      validatedData.preventiveId !== existing.preventiveId
+    ) {
+      const [targetPreventive] = await db
+        .select({ commercialId: preventive.commercialId })
+        .from(preventive)
+        .where(eq(preventive.id, validatedData.preventiveId));
+
+      if (!targetPreventive) {
+        return NextResponse.json(
+          { error: "Preventivo non trovato" },
+          { status: 404 }
+        );
+      }
+
+      if (targetPreventive.commercialId !== session.user.id) {
+        return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+      }
+    }
 
     const [updated] = await db
       .update(paymentRecord)
@@ -40,7 +89,12 @@ export async function PUT(request: Request, { params }: RouteContext) {
         ...validatedData,
         updatedAt: new Date(),
       })
-      .where(eq(paymentRecord.id, paymentId))
+      .where(
+        and(
+          eq(paymentRecord.id, paymentId),
+          eq(paymentRecord.preventiveId, existing.preventiveId)
+        )
+      )
       .returning();
 
     if (!updated) {
@@ -76,6 +130,11 @@ export async function DELETE(request: Request, { params }: RouteContext) {
       );
     }
 
+    const role = normalizeRole((session.user as { role?: string | null }).role);
+    if (role === "technician") {
+      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    }
+
     const { id } = await params;
     const paymentId = Number(id);
 
@@ -86,9 +145,35 @@ export async function DELETE(request: Request, { params }: RouteContext) {
       );
     }
 
+    const [existing] = await db
+      .select({
+        id: paymentRecord.id,
+        preventiveId: paymentRecord.preventiveId,
+        commercialId: preventive.commercialId,
+      })
+      .from(paymentRecord)
+      .innerJoin(preventive, eq(paymentRecord.preventiveId, preventive.id))
+      .where(eq(paymentRecord.id, paymentId));
+
+    if (!existing) {
+      return NextResponse.json(
+        { error: "Registrazione non trovata" },
+        { status: 404 }
+      );
+    }
+
+    if (role === "sales" && existing.commercialId !== session.user.id) {
+      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    }
+
     const [deleted] = await db
       .delete(paymentRecord)
-      .where(eq(paymentRecord.id, paymentId))
+      .where(
+        and(
+          eq(paymentRecord.id, paymentId),
+          eq(paymentRecord.preventiveId, existing.preventiveId)
+        )
+      )
       .returning();
 
     if (!deleted) {

@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { session, user } from "@/lib/db/schema";
-import { getAuthContext } from "@/lib/auth-session";
+import { getAuthContext } from "@/lib/security";
 import { USER_ROLES } from "@/lib/permissions";
 import { eq } from "drizzle-orm";
 import { z } from "zod";

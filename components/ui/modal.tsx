@@ -25,7 +25,7 @@ export function Modal({ isOpen, onClose, title, subtitle, maxWidth = "max-w-xl",
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs transition-opacity"
+        className="fixed inset-0 bg-[#061020]/70 backdrop-blur-xs transition-opacity"
         onClick={onClose}
       />
 
@@ -34,28 +34,28 @@ export function Modal({ isOpen, onClose, title, subtitle, maxWidth = "max-w-xl",
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className={`relative w-full ${maxWidth} bg-white rounded-xl shadow-2xl border border-slate-200 overflow-hidden z-10 my-auto max-h-[92vh] flex flex-col`}
+        className={`modal-theme-scope relative w-full ${maxWidth} bg-[#152e54] text-[#f8fafc] rounded-xl shadow-2xl border border-[#254675] overflow-hidden z-10 my-auto max-h-[92vh] flex flex-col`}
       >
         {/* Header */}
-        <div className="flex items-start justify-between px-6 py-4 border-b border-slate-100 bg-white shrink-0">
+        <div className="flex items-start justify-between px-4 py-3.5 sm:px-6 sm:py-4 border-b border-[#254675] bg-[#0c1d38] shrink-0">
           <div>
-            <h3 className="text-base sm:text-lg font-semibold text-slate-900">{title}</h3>
+            <h3 className="text-base sm:text-lg font-semibold text-[#f8fafc]">{title}</h3>
             {subtitle && (
-              <p className="text-xs text-slate-500 mt-0.5">{subtitle}</p>
+              <p className="text-xs text-[#93b4dc] mt-0.5">{subtitle}</p>
             )}
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Chiudi"
-            className="text-slate-400 hover:text-slate-600 p-1.5 rounded-lg hover:bg-slate-100 transition-colors cursor-pointer"
+            className="text-[#93b4dc] hover:text-white p-1.5 rounded-lg hover:bg-[#1b3966] transition-colors cursor-pointer"
           >
             <IconX className="w-5 h-5" />
           </button>
         </div>
 
         {/* Body */}
-        <div className="p-6 overflow-y-auto">{children}</div>
+        <div className="p-4 sm:p-6 overflow-y-auto bg-[#152e54]">{children}</div>
       </div>
     </div>
   );

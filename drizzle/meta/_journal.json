@@ -43,6 +43,34 @@
       "when": 1795875000000,
       "tag": "0005_add_payment_record",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796738694064,
+      "tag": "0006_quote_otp_security",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796739970660,
+      "tag": "0007_remove_price_list_category_defaults",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1796740800000,
+      "tag": "0008_sync_preventive_columns",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796744400000,
+      "tag": "0009_company_defaults",
+      "breakpoints": true
     }
   ]
-}
+}\n

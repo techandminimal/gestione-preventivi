@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useMemo } from "react";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import {
   useAppointments,
   useCreateAppointment,
@@ -10,6 +11,7 @@ import {
 import { useCustomers } from "@/hooks/queries/use-customers";
 import { QueryResult } from "@/components/query-state/query-result";
 import { Modal } from "@/components/ui/modal";
+import { AlertPopup, type AlertPopupState } from "@/components/ui/alert-popup";
 import {
   IconCalendar,
   IconPlus,
@@ -70,6 +72,7 @@ export function CalendarView() {
   const [filterTeam, setFilterTeam] = useState<string>("all");
 
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [popupAlert, setPopupAlert] = useState<AlertPopupState | null>(null);
   const [editingAppointment, setEditingAppointment] = useState<AppointmentWithRelations | null>(null);
 
   const appointmentsQuery = useAppointments();
@@ -214,29 +217,53 @@ export function CalendarView() {
           data: payload,
         });
         if (res.hasConflict && res.conflictDetails?.length) {
-          alert(`Salvataggio completato con avviso di conflitto:\n${res.conflictDetails.join("\n")}`);
+          setPopupAlert({
+            title: "Salvataggio completato con avviso di conflitto",
+            message: res.conflictDetails.join("\n"),
+            variant: "warning",
+          });
         }
       } else {
         const res = await createMutation.mutateAsync(payload);
         if (res.hasConflict && res.conflictDetails?.length) {
-          alert(`Appuntamento creato con avviso di conflitto:\n${res.conflictDetails.join("\n")}`);
+          setPopupAlert({
+            title: "Appuntamento creato con avviso di conflitto",
+            message: res.conflictDetails.join("\n"),
+            variant: "warning",
+          });
         }
       }
       setIsModalOpen(false);
     } catch (err) {
-      console.error("Errore salvataggio appuntamento:", err);
+      setPopupAlert({
+        title: "Errore salvataggio appuntamento",
+        message:
+          err instanceof Error
+            ? err.message
+            : "Si è verificato un errore durante il salvataggio dell'appuntamento.",
+        variant: "error",
+      });
     }
   };
 
-  const handleDelete = async (id: number) => {
-    if (!confirm("Sei sicuro di voler eliminare questo appuntamento dal calendario?")) return;
+  const [appointmentToDelete, setAppointmentToDelete] = useState<number | null>(null);
+
+  const handleDelete = (id: number) => {
+    setAppointmentToDelete(id);
+  };
+
+  const confirmDeleteAppointment = async () => {
+    if (appointmentToDelete === null) return;
+    const id = appointmentToDelete;
     try {
       await deleteMutation.mutateAsync(id);
       if (editingAppointment?.id === id) {
         setIsModalOpen(false);
       }
+      setAppointmentToDelete(null);
     } catch (err) {
       console.error("Errore cancellazione appuntamento:", err);
+      setAppointmentToDelete(null);
     }
   };
 
@@ -246,7 +273,7 @@ export function CalendarView() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b pb-5 border-neutral-200">
         <div>
           <h1 className="text-2xl font-bold text-neutral-900 tracking-tight flex items-center gap-2">
-            <IconCalendar className="w-6 h-6 text-[#b89b68]" />
+            <IconCalendar className="w-6 h-6 text-[#60a5fa]" />
             Calendario Operativo
           </h1>
           <p className="text-sm text-neutral-500 mt-1">
@@ -856,6 +883,18 @@ export function CalendarView() {
           </form>
         </Modal>
       )}
+
+      <AlertPopup alert={popupAlert} onClose={() => setPopupAlert(null)} />
+
+      <ConfirmDialog
+        isOpen={appointmentToDelete !== null}
+        title="Elimina appuntamento"
+        description="Sei sicuro di voler eliminare questo appuntamento dal calendario?"
+        confirmLabel="Elimina"
+        onCancel={() => setAppointmentToDelete(null)}
+        onConfirm={confirmDeleteAppointment}
+        loading={deleteMutation.isPending}
+      />
     </div>
   );
 }

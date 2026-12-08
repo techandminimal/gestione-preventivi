@@ -22,16 +22,18 @@ Automatizza l'intero ciclo di vita del preventivo commerciale: dalla creazione d
 ### 3. Firma Elettronica con Codice OTP e Rifiuto (`Conferma Preventivo`)
 Quando il cliente clicca sul pulsante nell'email, apre una pagina pubblica dedicata (`/preventivo/[id]/conferma`) protetta da un token crittografico HMAC-SHA256:
 
+- Il link è valido per 30 giorni dalla data di invio (`sentAt`) registrata nel database; se la data manca o la finestra è terminata, l'accesso viene rifiutato. Preventivi accettati o rifiutati restano consultabili nella finestra di validità, mentre OTP, risposta e nuove richieste sono consentiti solo finché il preventivo è nello stato `sent`.
+
 - **Se il cliente ACCETTA il preventivo**:
   1. Visualizza il documento completo, inserisce Nome e Cognome, accetta le condizioni di fornitura e **disegna la propria firma** (con il dito su smartphone o con il mouse su PC).
   2. Clicca su **"Invia codice OTP a..."**: il sistema invia un codice numerico a **6 cifre** (valido 10 minuti) alla sua casella email.
   3. Inserisce il codice OTP e clicca su **"Conferma e Firma Contratto"**.
-  4. Il sistema salva il **Certificato di Firma Elettronica (FES — Regolamento UE eIDAS n. 910/2014)** contenente:
+  4. Il sistema salva un'**attestazione di firma elettronica semplice (FES)** contenente:
      - Firma grafica del cliente
      - Esito verifica OTP via email
      - Data e ora esatta (UTC)
      - Indirizzo IP e dispositivo (User-Agent)
-     - Impronta crittografica **SHA-256** del preventivo (che garantisce che importi e misure non siano stati alterati dopo la firma)
+     - Impronta crittografica **SHA-256** dei dati contrattuali registrati al momento della firma
   5. Lo stato del preventivo passa automaticamente ad **Accettato**, i solleciti vengono annullati e il preventivo viene bloccato da ulteriori modifiche.
 
 - **Se il cliente RIFIUTA il preventivo**:
@@ -39,9 +41,9 @@ Quando il cliente clicca sul pulsante nell'email, apre una pagina pubblica dedic
 
 ### 4. Perché serve il Codice OTP?
 Nel settore dei serramenti gli ordini sono **su misura** e per importi importanti:
-1. **Identificazione certa del firmatario (Valore Probatorio eIDAS)**: un semplice scarabocchio fatto col dito sullo schermo può essere contestato (*"Non l'ho fatto io"*). Il codice OTP a 6 cifre inviato alla casella email del cliente dimostra che chi ha firmato aveva effettivamente accesso alla sua email personale in quel preciso minuto.
+1. **Verifica dell'accesso alla casella email**: il codice OTP a 6 cifre verifica che chi conferma l'operazione abbia accesso alla casella email del cliente. Questa procedura costituisce una firma elettronica semplice e non una firma elettronica avanzata o qualificata.
 2. **Protezione da click o inoltri accidentali**: se il cliente inoltra l'email del preventivo a un familiare o a un tecnico per un parere, nessuno può confermare l'ordine per sbaglio senza avere il codice OTP che arriva solo sull'email del titolare.
-3. **Blocco dell'offerta tramite Hash SHA-256**: al momento della convalida OTP viene calcolato l'hash SHA-256 di tutte le righe e dei prezzi del preventivo, stampato sul PDF finale come prova di integrità del documento.
+3. **Impronta dei dati contrattuali**: al momento della convalida OTP viene calcolato l'hash SHA-256 dei dati del preventivo, inclusi prezzi, sconti, tempistiche, condizioni e dati del cantiere, riportato nell'attestazione.
 
 ### 5. Solleciti Automatici e Manuali
 - **Sollecito Automatico**: per ogni preventivo è possibile impostare dopo quanti giorni inviare un promemoria automatico (default: **3 giorni**). Se il preventivo resta in stato *Inviato*, il sistema invia automaticamente un'email di sollecito con allegato nuovamente il PDF del preventivo e i pulsanti di risposta.
@@ -135,38 +137,29 @@ Apri `http://localhost:3000` nel browser.
 ## 📂 Struttura Principale del Progetto
 
 - `app/api/preventive/` — Creazione, modifica, invio PDF via email e gestione stato preventivi
-- `app/api/commessa/` — Gestione avanzamento commesse operative
 - `app/api/quote-request/` — Coda e gestione interna richieste dal portale clienti
 - `app/api/appointment/` — Calendario operativo e controllo conflitti orari
-- `app/api/payment/` — Registrazione rate, scadenze e incassi commessa
+- `app/api/payment/` — Registrazione rate, scadenze e incassi
 - `app/api/email/` — Invio email preventivi e solleciti manuali con PDF allegato
 - `app/api/reminder/process/` — Endpoint per l'invio automatico dei solleciti scaduti (Cron Job)
 - `app/api/public/preventivo/[id]/` — API pubbliche protette da token HMAC per visualizzazione, invio OTP, firma/rifiuto e invio richieste/sopralluoghi
 - `app/preventivo/[id]/conferma/` — Pagina pubblica per il cliente (firma grafica su canvas, verifica OTP, rifiuto e invio richieste)
 - `components/preventivi/` — Interfaccia gestione preventivi e anteprima/stampa documento A4
-- `components/commesse/` — Avanzamento commesse a 4 stadi (rilievo, produzione, consegna, posa)
 - `components/requests/` — Coda operativa richieste clienti (domande, modifiche, sopralluoghi)
 - `components/calendar/` — Vista settimanale, mensile ed elenco appuntamenti cantiere
 - `components/analytics/financial-view.tsx` — Dashboard finanziaria (valore accettato, fatturato registrato, incassato, residuo) ed export CSV
 - `lib/pdf-generator.ts` — Generatore server-side del PDF A4 allegato alle email
 - `lib/email.ts` — Integrazione Brevo REST API con template HTML e notifiche
 - `lib/appointment-conflict.ts` — Rilevamento sovrapposizioni orarie appuntamenti per squadra
-- `lib/commessa-code.ts` — Generatore progressivo codici commessa (`COM-YYYY-XXX`)
+- `lib/followup.ts` — Motore di pianificazione ed esecuzione dei solleciti automatici
+- `lib/preventive.ts` — Token HMAC dei link, hash SHA-256 dei dati contrattuali e attestazione FES
 
-## 🗄️ Backup e migrazioni
+## 🗄️ Migrazioni database
 
 ```bash
-# Crea un backup JSON locale in backups/
-npm run db:backup
-
-# Ripristina un backup solo in ambiente non produttivo
-npm run db:restore -- backups/backup-file.json --confirm
-
 # Genera migrazioni Drizzle dopo modifiche allo schema
 npm run db:generate
 
 # Applica le migrazioni/configurazione al database
 npm run db:migrate
 ```
-- `lib/followup.ts` — Motore di pianificazione ed esecuzione dei solleciti automatici
-- `lib/quote-signature.ts` — Firma crittografica HMAC dei link, calcolo hash SHA-256 del preventivo e certificato eIDAS

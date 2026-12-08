@@ -1,37 +1,23 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { apiClient } from "@/services/api-client";
+import { priceListService } from "@/services/price-list.service";
+import type { PriceListPayload } from "@/types/price-list";
 import { priceListKeys } from "@/lib/query/keys";
-import type { PriceListItem } from "@/types/price-list";
 
-export interface PriceListPayload {
-  name: string;
-  description: string;
-  practicalBenefit: string;
-  category: string;
-  unitPrice: number;
-  unit: string;
-  isActive: boolean;
-}
+export type { PriceListPayload };
 
 export function usePriceList() {
   return useQuery({
     queryKey: priceListKeys.lists(),
-    queryFn: async () => {
-      const { data } = await apiClient.get<PriceListItem[]>("/price-list");
-      return data;
-    },
+    queryFn: () => priceListService.getAll(),
   });
 }
 
 export function useCreatePriceListItem() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (payload: PriceListPayload) => {
-      const { data } = await apiClient.post<PriceListItem>("/price-list", payload);
-      return data;
-    },
+    mutationFn: (payload: PriceListPayload) => priceListService.create(payload),
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: priceListKeys.lists() });
     },
@@ -41,10 +27,8 @@ export function useCreatePriceListItem() {
 export function useUpdatePriceListItem() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async ({ id, payload }: { id: number; payload: PriceListPayload }) => {
-      const { data } = await apiClient.put<PriceListItem>(`/price-list/${id}`, payload);
-      return data;
-    },
+    mutationFn: ({ id, payload }: { id: number; payload: PriceListPayload }) =>
+      priceListService.update(id, payload),
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: priceListKeys.lists() });
     },
@@ -54,11 +38,48 @@ export function useUpdatePriceListItem() {
 export function useDeletePriceListItem() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (id: number) => {
-      await apiClient.delete(`/price-list/${id}`);
-      return id;
-    },
+    mutationFn: (id: number) => priceListService.remove(id),
     onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: priceListKeys.lists() });
+    },
+  });
+}
+
+export function usePriceListCategories() {
+  return useQuery({
+    queryKey: [...priceListKeys.all, "categories"] as const,
+    queryFn: () => priceListService.getCategories(),
+  });
+}
+
+export function useCreatePriceListCategory() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (name: string) => priceListService.createCategory(name),
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: [...priceListKeys.all, "categories"] });
+    },
+  });
+}
+
+export function useRenamePriceListCategory() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ oldName, newName }: { oldName: string; newName: string }) =>
+      priceListService.renameCategory(oldName, newName),
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: [...priceListKeys.all, "categories"] });
+      queryClient.invalidateQueries({ queryKey: priceListKeys.lists() });
+    },
+  });
+}
+
+export function useDeletePriceListCategory() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (name: string) => priceListService.deleteCategory(name),
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: [...priceListKeys.all, "categories"] });
       queryClient.invalidateQueries({ queryKey: priceListKeys.lists() });
     },
   });

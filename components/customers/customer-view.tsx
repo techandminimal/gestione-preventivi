@@ -277,7 +277,7 @@ export function CustomerView({ onCountChange }: CustomerViewProps) {
                         >
                           <td className="py-4 px-5">
                             <div className="flex items-center gap-3">
-                              <div className="w-9 h-9 rounded-full bg-[#11141a] text-white font-semibold flex items-center justify-center text-xs shrink-0">
+                              <div className="w-9 h-9 rounded-full bg-[#2563eb]/25 text-[#bfdbfe] border border-[#60a5fa]/35 font-semibold flex items-center justify-center text-xs shrink-0">
                                 {initials || "CL"}
                               </div>
                               <div>
@@ -469,7 +469,7 @@ export function CustomerView({ onCountChange }: CustomerViewProps) {
             <button
               type="submit"
               disabled={createMutation.isPending || updateMutation.isPending}
-              className="px-5 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg shadow-xs transition-colors disabled:opacity-50"
+              className="px-5 py-2 text-xs font-semibold text-white bg-[#2563eb] border border-[#3b82f6] hover:bg-[#3b82f6] rounded-lg shadow-xs transition-colors disabled:opacity-50"
             >
               {createMutation.isPending || updateMutation.isPending
                 ? "Salvataggio..."

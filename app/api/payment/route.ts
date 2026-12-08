@@ -139,6 +139,24 @@ export async function POST(request: Request) {
     const body = await request.json();
     const validatedData = createPaymentRecordSchema.parse(body);
 
+    if (role === "sales") {
+      const [linkedPreventive] = await db
+        .select({ commercialId: preventive.commercialId })
+        .from(preventive)
+        .where(eq(preventive.id, validatedData.preventiveId));
+
+      if (!linkedPreventive) {
+        return NextResponse.json(
+          { error: "Preventivo non trovato" },
+          { status: 404 }
+        );
+      }
+
+      if (linkedPreventive.commercialId !== session.user.id) {
+        return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+      }
+    }
+
     const [newRecord] = await db
       .insert(paymentRecord)
       .values(validatedData)

@@ -3,6 +3,7 @@ import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { quoteRequest, preventive, customer, user } from "@/lib/db/schema";
 import { and, desc, eq } from "drizzle-orm";
+import { normalizeRole } from "@/lib/permissions";
 import type { QuoteRequestStatus, QuoteRequestType } from "@/types/quote-request";
 
 export async function GET(request: Request) {
@@ -18,6 +19,11 @@ export async function GET(request: Request) {
         { error: "Non autorizzato. Effettua il login." },
         { status: 401 }
       );
+    }
+
+    const role = normalizeRole((session.user as { role?: string | null }).role);
+    if (role === "technician") {
+      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 
     const { searchParams } = new URL(request.url);
@@ -45,6 +51,10 @@ export async function GET(request: Request) {
 
     if (commercialIdParam) {
       conditions.push(eq(quoteRequest.commercialId, commercialIdParam));
+    }
+
+    if (role === "sales") {
+      conditions.push(eq(quoteRequest.commercialId, session.user.id));
     }
 
     const whereClause = conditions.length > 0 ? and(...conditions) : undefined;

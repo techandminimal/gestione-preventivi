@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { companySettings } from "@/lib/db/schema";
-import { getAuthContext } from "@/lib/auth-session";
+import { getAuthContext } from "@/lib/security";
 import { getCompanyConfig } from "@/lib/company-config";
 import { companySettingsSchema } from "@/schemas/company-settings";
 import { eq } from "drizzle-orm";
@@ -30,6 +30,10 @@ export async function GET() {
       email: "",
       phone: "",
       logoUrl: "",
+      defaultTaxDeductionRate: 50,
+      defaultPaymentTerms: "",
+      defaultFollowupDays: 3,
+      defaultAutoFollowup: true,
     });
   } catch (error) {
     console.error("Errore GET /api/company-settings:", error);
@@ -67,6 +71,10 @@ export async function PUT(request: Request) {
           email: parsed.email || null,
           phone: parsed.phone || null,
           logoUrl: parsed.logoUrl || null,
+          defaultTaxDeductionRate: parsed.defaultTaxDeductionRate,
+          defaultPaymentTerms: parsed.defaultPaymentTerms || null,
+          defaultFollowupDays: parsed.defaultFollowupDays,
+          defaultAutoFollowup: parsed.defaultAutoFollowup,
         })
         .where(eq(companySettings.id, existing.id))
         .returning();
@@ -85,6 +93,10 @@ export async function PUT(request: Request) {
         email: parsed.email || null,
         phone: parsed.phone || null,
         logoUrl: parsed.logoUrl || null,
+        defaultTaxDeductionRate: parsed.defaultTaxDeductionRate,
+        defaultPaymentTerms: parsed.defaultPaymentTerms || null,
+        defaultFollowupDays: parsed.defaultFollowupDays,
+        defaultAutoFollowup: parsed.defaultAutoFollowup,
       })
       .returning();
 

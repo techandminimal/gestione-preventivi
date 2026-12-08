@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import { hashPassword } from "better-auth/crypto";
 import { db } from "@/lib/db";
 import { account, user } from "@/lib/db/schema";
-import { getAuthContext } from "@/lib/auth-session";
+import { getAuthContext } from "@/lib/security";
 import { USER_ROLES } from "@/lib/permissions";
 import { asc, eq, isNull } from "drizzle-orm";
 import { z } from "zod";

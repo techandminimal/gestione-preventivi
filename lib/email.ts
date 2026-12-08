@@ -5,14 +5,14 @@ import type {
   BuildPreventivoEmailOptions,
   SendEmailOptions,
 } from "@/types/email";
-import { getPublicQuotePortalUrl } from "@/lib/quote-signature";
+import { getPublicQuotePortalUrl } from "@/lib/preventive";
 import { generatePreventivoPdfBuffer } from "@/lib/pdf-generator";
 
 const BREVO_API_ENDPOINT = "https://api.brevo.com/v3/smtp/email";
-const DEFAULT_SENDER_NAME = process.env.EMAIL_FROM_NAME!;
-const DEFAULT_SENDER_EMAIL = process.env.EMAIL_FROM!;
-const COMPANY_NAME = process.env.COMPANY_NAME!;
-const COMPANY_CLAIM = process.env.COMPANY_CLAIM!;
+const DEFAULT_SENDER_NAME = process.env.EMAIL_FROM_NAME?.trim() || "Preventivi";
+const DEFAULT_SENDER_EMAIL = process.env.EMAIL_FROM?.trim() || "";
+const COMPANY_NAME = process.env.COMPANY_NAME?.trim() || "Azienda";
+const COMPANY_CLAIM = process.env.COMPANY_CLAIM?.trim() || "";
 
 export function parseSender(rawFrom?: string): { name: string; email: string } {
   const cleaned = (rawFrom ?? process.env.EMAIL_FROM ?? "")
@@ -249,6 +249,7 @@ export async function sendEmail({
           "api-key": rawKey,
           "content-type": "application/json",
         },
+        timeout: 10_000,
       }
     );
 
@@ -351,7 +352,7 @@ export async function sendQuoteOtpEmail(options: {
                 Codice di verifica per Firma Elettronica
               </h1>
               <p style="font-size: 14px; line-height: 1.55; color: #44444a; margin: 0 0 20px 0;">
-                Gentile <strong>${escapeHtml(toName)}</strong>, inserisci il seguente codice OTP a 6 cifre per confermare la Firma Elettronica Semplice (eIDAS) del preventivo <strong>${escapeHtml(quoteNumber)}</strong>:
+                Gentile <strong>${escapeHtml(toName)}</strong>, inserisci il seguente codice OTP a 6 cifre per confermare la firma elettronica semplice (FES) del preventivo <strong>${escapeHtml(quoteNumber)}</strong>:
               </p>
               <div style="padding: 18px; background-color: #f4f4f6; border-radius: 8px; text-align: center; font-family: monospace; font-size: 28px; font-weight: 700; letter-spacing: 0.25em; color: #111113; margin-bottom: 20px;">
                 ${escapeHtml(otpCode)}

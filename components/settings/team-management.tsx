@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiClient } from "@/lib/axios";
 import { ROLE_LABELS, USER_ROLES, type UserRole } from "@/lib/permissions";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 
 interface TeamUser {
   id: string;
@@ -23,6 +24,7 @@ export function TeamManagement() {
   const [password, setPassword] = useState("");
   const [role, setRole] = useState<UserRole>("sales");
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [userToDelete, setUserToDelete] = useState<TeamUser | null>(null);
 
   const { data: users = [], isLoading } = useQuery({
     queryKey: USERS_KEY,
@@ -112,7 +114,7 @@ export function TeamManagement() {
             setShowAddForm((prev) => !prev);
             setErrorMsg(null);
           }}
-          className="px-3 py-1.5 rounded-lg bg-[#111317] text-white text-xs font-medium hover:bg-[#1f232b] transition-colors cursor-pointer shrink-0"
+          className="px-3.5 py-1.5 rounded-lg bg-[#2563eb] border border-[#3b82f6] text-white text-xs font-semibold hover:bg-[#3b82f6] shadow-xs transition-colors cursor-pointer shrink-0"
         >
           {showAddForm ? "Annulla" : "+ Aggiungi collaboratore"}
         </button>
@@ -181,7 +183,7 @@ export function TeamManagement() {
           <button
             type="submit"
             disabled={createUser.isPending}
-            className="px-3 py-2 rounded-lg bg-[#111317] text-white text-xs font-medium hover:bg-[#1f232b] transition-colors disabled:opacity-50 cursor-pointer"
+            className="px-3.5 py-2 rounded-lg bg-[#2563eb] border border-[#3b82f6] text-white text-xs font-semibold hover:bg-[#3b82f6] transition-colors disabled:opacity-50 cursor-pointer"
           >
             {createUser.isPending ? "Salvataggio..." : "Crea utente"}
           </button>
@@ -249,11 +251,7 @@ export function TeamManagement() {
                     <button
                       type="button"
                       disabled={deleteUser.isPending}
-                      onClick={() => {
-                        if (window.confirm(`Rimuovere ${u.name} (${u.email})?`)) {
-                          deleteUser.mutate(u.id);
-                        }
-                      }}
+                      onClick={() => setUserToDelete(u)}
                       className="text-xs text-red-600 hover:text-red-800 font-medium cursor-pointer disabled:opacity-50"
                     >
                       Rimuovi
@@ -265,6 +263,25 @@ export function TeamManagement() {
           </table>
         </div>
       )}
+
+      <ConfirmDialog
+        isOpen={userToDelete !== null}
+        title="Rimuovi utente"
+        description={
+          userToDelete
+            ? `Rimuovere ${userToDelete.name} (${userToDelete.email})?`
+            : ""
+        }
+        confirmLabel="Rimuovi"
+        onCancel={() => setUserToDelete(null)}
+        onConfirm={() => {
+          if (!userToDelete) return;
+          deleteUser.mutate(userToDelete.id, {
+            onSettled: () => setUserToDelete(null),
+          });
+        }}
+        loading={deleteUser.isPending}
+      />
     </div>
   );
 }

@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
-import { priceListItem } from "@/lib/db/schema";
+import { priceListCategory, priceListItem } from "@/lib/db/schema";
 import { createPriceListItemSchema } from "@/schemas/price-list";
-import { getAuthContext } from "@/lib/auth-session";
+import { getAuthContext } from "@/lib/security";
 import { and, asc, eq } from "drizzle-orm";
 import { z } from "zod";
 
@@ -70,6 +70,13 @@ export async function POST(request: Request) {
         unitPrice: validatedData.unitPrice.toFixed(2),
       })
       .returning();
+
+    if (created.category) {
+      await db
+        .insert(priceListCategory)
+        .values({ name: created.category })
+        .onConflictDoNothing();
+    }
 
     return NextResponse.json(created, { status: 201 });
   } catch (error) {

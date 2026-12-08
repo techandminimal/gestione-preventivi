@@ -1,4 +1,4 @@
-@import "tailwindcss";
+﻿@import "tailwindcss";
 
 :root {
   --canvas: #071a33;
@@ -21,12 +21,8 @@
   --accent-subtle: #153e75;
   --accent-text: #071a33;
 
-  --success: #12b76a;
-  --success-soft: #ecfdf3;
-  --warning: #f79009;
-  --warning-soft: #fffaeb;
-  --danger: #f04438;
-  --danger-soft: #fef3f2;
+  --border: #365d80;
+  --border-strong: #4a7398;
 
   --sidebar-bg: #06182b;
   --sidebar-surface: #0c2a42;
@@ -35,8 +31,6 @@
   --sidebar-text-hover: #f4fbfa;
 }
 
-* { box-sizing: border-box; }
-html { min-width: 320px; background: var(--canvas); }
 body {
   min-height: 100vh;
   margin: 0;
@@ -46,12 +40,33 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
-button, input, select, textarea { font: inherit; }
-button { cursor: pointer; }
-button:disabled { cursor: not-allowed; opacity: 0.6; }
-::selection { background: var(--accent); color: #11141a; }
-.tabular-nums { font-variant-numeric: tabular-nums; }
 
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+::selection {
+  background: var(--primary);
+  color: var(--text);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* App Shell interamente in Blu Istituzionale */
 .app-shell {
   min-height: 100vh;
   background:
@@ -61,9 +76,20 @@ button:disabled { cursor: not-allowed; opacity: 0.6; }
 }
 
 .app-shell aside {
+  position: relative;
+  z-index: 20;
   background: var(--sidebar-bg);
-  color: #f8f9fa;
+  color: var(--text);
   border-color: var(--sidebar-border);
+  box-shadow: 0 4px 20px rgba(5, 18, 32, 0.25);
+}
+
+@media (min-width: 1024px) {
+  .app-shell aside {
+    min-height: 100vh;
+    width: 256px;
+    box-shadow: 4px 0 24px rgba(5, 18, 32, 0.22);
+  }
 }
 
 .app-main {
@@ -74,69 +100,87 @@ button:disabled { cursor: not-allowed; opacity: 0.6; }
   padding: 1.75rem 2.25rem;
 }
 
-.page-heading h1, .page-heading h2 {
+.page-heading h1,
+.page-heading h2 {
   color: var(--text);
   font-weight: 700;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.025em;
 }
+
 .page-heading p {
   color: var(--text-muted);
 }
 
-/* Card surfaces */
+/* Schede Blu Acciaio sobrie e professionali */
 .surface-card {
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 1.25rem;
-  box-shadow: 0 10px 24px rgba(1, 13, 27, 0.14);
-  transition: all 0.2s ease;
+  border-radius: 0.875rem;
+  box-shadow: 0 4px 14px rgba(5, 18, 32, 0.18);
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
 }
 
 .surface-card:hover {
-  box-shadow: 0 14px 30px rgba(1, 13, 27, 0.2);
+  border-color: var(--border-strong);
+  box-shadow: 0 7px 20px rgba(5, 18, 32, 0.25);
 }
 
-/* Pill pill-tag buttons & filters */
+/* KPI & Stat Cards */
+.stat-card,
+.preventivi-section > .grid > .surface-card,
+.customer-overview > .grid > .dashboard-overview-card {
+  background: #ffffff;
+  border: 1px solid var(--border);
+}
+
+.stat-card:hover,
+.preventivi-section > .grid > .surface-card:hover,
+.customer-overview > .grid > .dashboard-overview-card:hover {
+  border-color: #5682a8;
+}
+
+/* Filtri Tab / Pill */
 .pill-tab {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.375rem;
   padding: 0.4rem 0.9rem;
-  border-radius: 9999px;
+  border-radius: 0.5rem;
   font-size: 0.8125rem;
   font-weight: 500;
   border: 1px solid var(--border);
-  background: var(--surface);
+  background: var(--surface-subtle);
   color: var(--text-muted);
   transition: all 0.15s ease;
 }
 
 .pill-tab:hover {
-  background: var(--surface-subtle);
+  background: var(--surface-elevated);
   color: var(--text);
   border-color: var(--border-strong);
 }
 
 .pill-tab.active {
-  background: var(--accent);
-  color: #ffffff;
-  border-color: var(--accent);
+  background: var(--primary);
+  color: var(--text);
+  border-color: #3b6388;
+  box-shadow: 0 2px 7px rgba(59, 99, 136, 0.2);
 }
 
-/* Table styling with clean dividers & soft pill badges */
+/* Tabelle Gestionali in Blu */
 .surface-table {
   width: 100%;
   border-collapse: separate;
   border-spacing: 0;
 }
+
 .surface-table th {
-  background: rgba(5, 25, 43, 0.36);
-  color: var(--text-muted);
+  background: #173957;
+  color: #dceafa;
   font-size: 0.75rem;
   font-weight: 600;
-  letter-spacing: 0.02em;
-  text-transform: capitalize;
+  letter-spacing: 0.025em;
   border-bottom: 1px solid var(--border);
   padding: 0.875rem 1.25rem;
 }
@@ -152,8 +196,46 @@ button:disabled { cursor: not-allowed; opacity: 0.6; }
   background: rgba(59, 130, 246, 0.08);
 }
 
-/* Search input rounded pill */
+.surface-table td {
+  border-bottom: 1px solid #365d80;
+  color: var(--text);
+  padding: 0.9rem 1.25rem;
+}
+
+.surface-table tbody tr {
+  background: transparent;
+  transition: background-color 140ms ease;
+}
+
+.surface-table tbody tr:hover {
+  background: rgba(73, 139, 192, 0.12);
+}
+
+/* Input di ricerca */
 .ui-search-input {
+  min-height: 2.45rem;
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: 0.625rem;
+  background: var(--input-bg);
+  color: var(--text);
+  padding: 0.5rem 0.9rem 0.5rem 2.4rem;
+  font-size: 0.84rem;
+  outline: none;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.ui-search-input:focus {
+  border-color: #3b6388;
+  box-shadow: 0 0 0 3px rgba(59, 99, 136, 0.14);
+}
+
+.ui-search-input::placeholder {
+  color: #a5bfd8;
+}
+
+/* Input di modulo standard */
+.ui-input {
   min-height: 2.5rem;
   width: 100%;
   border: 1px solid var(--border);
@@ -186,77 +268,100 @@ button:disabled { cursor: not-allowed; opacity: 0.6; }
   outline: none;
   transition: border-color 150ms ease, box-shadow 150ms ease;
 }
+
 .ui-input:focus {
   border-color: var(--accent);
   box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
 }
+
 .ui-input::placeholder {
-  color: var(--text-subtle);
+  color: #a5bfd8;
 }
 
-/* Buttons */
-.ui-button-primary {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  min-height: 2.5rem;
-  border-radius: 9999px;
-  padding: 0.55rem 1.15rem;
-  font-size: 0.84rem;
-  font-weight: 600;
-  border: 1px solid var(--accent);
-  background: var(--accent);
-  color: #082033;
-  box-shadow: 0 1px 2px 0 rgba(16, 24, 40, 0.08);
-  transition: all 150ms ease;
-}
-.ui-button-primary:hover {
-  background: var(--accent-hover);
-  border-color: var(--accent-hover);
+.ui-input option {
+  background: #173957;
+  color: #f8fafc;
 }
 
-.ui-button-secondary {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  min-height: 2.5rem;
-  border-radius: 9999px;
-  padding: 0.55rem 1.15rem;
-  font-size: 0.84rem;
-  font-weight: 550;
-  border: 1px solid var(--border);
-  background: rgba(255, 255, 255, 0.06);
-  color: var(--text);
-  transition: all 150ms ease;
-}
-.ui-button-secondary:hover {
-  border-color: var(--border-strong);
-  background: rgba(255, 255, 255, 0.12);
-}
-
+/* Pulsanti Gestionali su tema Blu */
+.ui-button-primary,
 .ui-button-accent {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.5rem;
-  min-height: 2.5rem;
-  border-radius: 9999px;
-  padding: 0.55rem 1.15rem;
-  font-size: 0.84rem;
+  gap: 0.45rem;
+  min-height: 2.4rem;
+  border-radius: 0.5rem;
+  padding: 0.5rem 1rem;
+  font-size: 0.8125rem;
   font-weight: 600;
-  border: 1px solid var(--accent);
-  background: var(--accent);
-  color: var(--accent-text);
-  transition: all 150ms ease;
-}
-.ui-button-accent:hover {
-  background: var(--accent-hover);
+  border: 1px solid #3b82f6;
+  background: var(--primary);
+  color: var(--text);
+  box-shadow: 0 2px 8px rgba(6, 15, 32, 0.28);
+  transition: background-color 150ms ease, border-color 150ms ease, transform 120ms ease;
 }
 
-.ui-button-primary:active, .ui-button-secondary:active, .ui-button-accent:active {
-  transform: scale(0.98);
+.ui-button-primary:hover,
+.ui-button-accent:hover {
+  background: #2f5275;
+  border-color: #567b9e;
+}
+
+.ui-button-secondary,
+.preventivi-export-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-height: 2.4rem;
+  border-radius: 0.5rem;
+  padding: 0.5rem 1rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  border: 1px solid var(--border-strong);
+  background: #173957;
+  color: #dceafa;
+  transition: all 150ms ease;
+}
+
+.ui-button-secondary:hover,
+.preventivi-export-button:hover {
+  border-color: #567b9e;
+  background: #214b6d;
+  color: var(--text);
+}
+
+.ui-button-primary:active,
+.ui-button-secondary:active,
+.ui-button-accent:active {
+  transform: scale(0.985);
+}
+
+/* Overview giornaliera */
+.customer-overview .overview-label {
+  color: #a5bfd8;
+}
+
+.customer-overview .overview-value {
+  color: #f8fafc;
+}
+
+.customer-overview .overview-row {
+  color: #c2d3e4;
+}
+
+.customer-overview .overview-row strong {
+  color: var(--text);
+}
+
+.customer-overview .overview-action {
+  color: #3b6388;
+  font-weight: 600;
+}
+
+.customer-overview .overview-action:hover {
+  color: #315e86;
 }
 
 /* Status Badges */
@@ -271,7 +376,7 @@ button:disabled { cursor: not-allowed; opacity: 0.6; }
 }
 
 :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid #3b6388;
   outline-offset: 2px;
 }
 
@@ -629,19 +734,153 @@ button:disabled { cursor: not-allowed; opacity: 0.6; }
   border-color: rgba(215, 239, 232, 0.28);
 }
 
-@media (min-width: 1024px) {
-  .app-shell aside {
-    min-height: 100vh;
-    width: 250px;
-  }
+/* Bordi e divisori su sfondo blu */
+.app-main :not(#preventivo-print-sheet):not(#preventivo-print-sheet *).border-\[\#eaecf0\],
+.app-main :not(#preventivo-print-sheet):not(#preventivo-print-sheet *).border-slate-300,
+.app-main :not(#preventivo-print-sheet):not(#preventivo-print-sheet *).border-slate-200,
+.app-main :not(#preventivo-print-sheet):not(#preventivo-print-sheet *).border-slate-100,
+.app-main :not(#preventivo-print-sheet):not(#preventivo-print-sheet *).border-neutral-300,
+.app-main :not(#preventivo-print-sheet):not(#preventivo-print-sheet *).border-neutral-200,
+.app-main :not(#preventivo-print-sheet):not(#preventivo-print-sheet *).border-neutral-100,
+.modal-theme-scope .border-slate-300,
+.modal-theme-scope .border-slate-200,
+.modal-theme-scope .border-slate-100,
+.modal-theme-scope .border-neutral-300,
+.modal-theme-scope .border-neutral-200,
+.modal-theme-scope .border-neutral-100 {
+  border-color: var(--border) !important;
 }
+
+.app-main :not(#preventivo-print-sheet):not(#preventivo-print-sheet *).divide-\[\#eaecf0\] > :not(:last-child),
+.app-main :not(#preventivo-print-sheet):not(#preventivo-print-sheet *).divide-slate-200 > :not(:last-child),
+.app-main :not(#preventivo-print-sheet):not(#preventivo-print-sheet *).divide-slate-100 > :not(:last-child),
+.app-main :not(#preventivo-print-sheet):not(#preventivo-print-sheet *).divide-neutral-200 > :not(:last-child),
+.app-main :not(#preventivo-print-sheet):not(#preventivo-print-sheet *).divide-neutral-100 > :not(:last-child),
+.modal-theme-scope .divide-slate-200 > :not(:last-child),
+.modal-theme-scope .divide-slate-100 > :not(:last-child),
+.modal-theme-scope .divide-neutral-200 > :not(:last-child),
+.modal-theme-scope .divide-neutral-100 > :not(:last-child) {
+  border-color: #365d80 !important;
+}
+
+/* Campi input, select e textarea coerenti anche quando non usano .ui-input */
+.app-main :not(#preventivo-print-sheet):not(#preventivo-print-sheet *) input:not([type="checkbox"]):not([type="radio"]),
+.app-main :not(#preventivo-print-sheet):not(#preventivo-print-sheet *) select,
+.app-main :not(#preventivo-print-sheet):not(#preventivo-print-sheet *) textarea,
+.modal-theme-scope input:not([type="checkbox"]):not([type="radio"]),
+.modal-theme-scope select,
+.modal-theme-scope textarea {
+  background-color: var(--input-bg) !important;
+  color: #edf4fb !important;
+  border-color: var(--border) !important;
+}
+
+.app-main :not(#preventivo-print-sheet):not(#preventivo-print-sheet *) input:focus,
+.app-main :not(#preventivo-print-sheet):not(#preventivo-print-sheet *) select:focus,
+.app-main :not(#preventivo-print-sheet):not(#preventivo-print-sheet *) textarea:focus,
+.modal-theme-scope input:focus,
+.modal-theme-scope select:focus,
+.modal-theme-scope textarea:focus {
+  border-color: #3b6388 !important;
+}
+
+/* Intestazioni tabelle secondarie (Listino, Fatturato, Team) */
+.price-list-section thead,
+.price-list-section thead tr,
+.price-list-section thead th,
+.financial-section thead tr,
+.financial-section thead th {
+  background-color: #173957 !important;
+  color: #dceafa !important;
+  border-color: var(--border) !important;
+}
+
+/* Badge semantici traslucidi su blu (evita l'effetto "adesivo bianco pastello") */
+.app-main :not(#preventivo-print-sheet):not(#preventivo-print-sheet *).bg-blue-50,
+.app-main :not(#preventivo-print-sheet):not(#preventivo-print-sheet *).bg-sky-50,
+.modal-theme-scope .bg-blue-50 {
+  background-color: rgba(73, 139, 192, 0.22) !important;
+  border-color: rgba(96, 165, 250, 0.35) !important;
+  color: #dceafa !important;
+}
+
+.app-main :not(#preventivo-print-sheet):not(#preventivo-print-sheet *).bg-emerald-50,
+.modal-theme-scope .bg-emerald-50 {
+  background-color: rgba(16, 185, 129, 0.18) !important;
+  border-color: rgba(52, 211, 153, 0.35) !important;
+  color: #6ee7b7 !important;
+}
+
+.app-main :not(#preventivo-print-sheet):not(#preventivo-print-sheet *).bg-amber-50,
+.modal-theme-scope .bg-amber-50 {
+  background-color: rgba(245, 158, 11, 0.18) !important;
+  border-color: rgba(251, 191, 36, 0.35) !important;
+  color: #fde68a !important;
+}
+
+.app-main :not(#preventivo-print-sheet):not(#preventivo-print-sheet *).bg-rose-50,
+.app-main :not(#preventivo-print-sheet):not(#preventivo-print-sheet *).bg-red-50,
+.modal-theme-scope .bg-rose-50,
+.modal-theme-scope .bg-red-50 {
+  background-color: rgba(239, 68, 68, 0.18) !important;
+  border-color: rgba(248, 113, 113, 0.35) !important;
+  color: #fecaca !important;
+}
+
+.app-main :not(#preventivo-print-sheet):not(#preventivo-print-sheet *).bg-purple-50 {
+  background-color: rgba(139, 92, 246, 0.2) !important;
+  border-color: rgba(196, 181, 253, 0.35) !important;
+  color: #ddd6fe !important;
+}
+
+.app-main :not(#preventivo-print-sheet):not(#preventivo-print-sheet *).text-blue-700,
+.app-main :not(#preventivo-print-sheet):not(#preventivo-print-sheet *).text-blue-600,
+.app-main :not(#preventivo-print-sheet):not(#preventivo-print-sheet *).text-sky-700 {
+  color: #a9d2f3 !important;
+}
+
+.app-main :not(#preventivo-print-sheet):not(#preventivo-print-sheet *).text-emerald-700,
+.app-main :not(#preventivo-print-sheet):not(#preventivo-print-sheet *).text-emerald-600 {
+  color: #6ee7b7 !important;
+}
+
+.app-main :not(#preventivo-print-sheet):not(#preventivo-print-sheet *).text-amber-700,
+.app-main :not(#preventivo-print-sheet):not(#preventivo-print-sheet *).text-amber-600 {
+  color: #fcd34d !important;
+}
+
+.app-main :not(#preventivo-print-sheet):not(#preventivo-print-sheet *).text-purple-700,
+.app-main :not(#preventivo-print-sheet):not(#preventivo-print-sheet *).text-purple-600 {
+  color: #ddd6fe !important;
+}
+
+.app-main :not(#preventivo-print-sheet):not(#preventivo-print-sheet *).text-indigo-700 {
+  color: #c2dff7 !important;
+}
+
+.app-main :not(#preventivo-print-sheet):not(#preventivo-print-sheet *).text-rose-800,
+.app-main :not(#preventivo-print-sheet):not(#preventivo-print-sheet *).text-rose-700,
+.app-main :not(#preventivo-print-sheet):not(#preventivo-print-sheet *).text-red-700,
+.app-main :not(#preventivo-print-sheet):not(#preventivo-print-sheet *).text-red-600,
+.modal-theme-scope .text-rose-800,
+.modal-theme-scope .text-red-700 {
+  color: #fca5a5 !important;
+}
+
 @media (max-width: 1023px) {
   .app-main {
     padding: 1.25rem;
   }
 }
+
 @media (max-width: 639px) {
-  body { overflow-x: hidden; }
-  .app-main { padding: 1rem; }
-  .surface-card { border-radius: 1rem; }
+  body {
+    overflow-x: hidden;
+  }
+  .app-main {
+    padding: 1rem;
+  }
+  .surface-card {
+    border-radius: 0.75rem;
+  }
 }

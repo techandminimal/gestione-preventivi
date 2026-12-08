@@ -1,13 +1,26 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
-import { customer, preventive, reminder, verification } from "@/lib/db/schema";
+import {
+  customer,
+  preventive,
+  quoteOtpChallenge,
+  reminder,
+} from "@/lib/db/schema";
+import { ensureAppointmentForAcceptedQuote } from "@/lib/appointments";
 import {
   computeQuoteDocumentHash,
   SignatureCertificate,
   verifyQuoteActionToken,
-} from "@/lib/quote-signature";
+} from "@/lib/preventive";
+import { isQuoteLinkValid } from "@/lib/preventive";
 import { and, eq } from "drizzle-orm";
-import { canRespondToPreventive, type PreventiveStatus } from "@/lib/preventive-workflow";
+import { canRespondToPreventive, type PreventiveStatus } from "@/lib/preventive";
+import {
+  incrementQuoteOtpAttempts,
+  normalizeRecipientEmail,
+  QUOTE_OTP_MAX_ATTEMPTS,
+  verifyQuoteOtp,
+} from "@/lib/quote-otp";
 
 import type { RouteContext } from "@/types/api";
 
@@ -36,6 +49,13 @@ export async function POST(request: Request, { params }: RouteContext) {
       return NextResponse.json(
         { error: "Preventivo non trovato" },
         { status: 404 }
+      );
+    }
+
+    if (!isQuoteLinkValid(foundPreventive.sentAt)) {
+      return NextResponse.json(
+        { error: "Link non valido o scaduto" },
+        { status: 403 }
       );
     }
 
@@ -70,28 +90,69 @@ export async function POST(request: Request, { params }: RouteContext) {
         rejectionReason: rejectionReason || undefined,
       };
 
-      const [updated] = await db
-        .update(preventive)
-        .set({
-          status: "rejected",
-          pdfUrl: JSON.stringify(certificate),
-        })
-        .where(eq(preventive.id, preventiveId))
-        .returning();
+      const updated = await db.transaction(async (tx) => {
+        const [currentPreventive] = await tx
+          .select()
+          .from(preventive)
+          .where(eq(preventive.id, preventiveId))
+          .for("update");
 
-      // Annulla eventuali solleciti automatici pendenti
-      await db
-        .update(reminder)
-        .set({ status: "cancelled" })
-        .where(
-          and(
-            eq(reminder.preventiveId, preventiveId),
-            eq(reminder.status, "pending")
+        if (!currentPreventive) return { kind: "unavailable" as const };
+        if (!isQuoteLinkValid(currentPreventive.sentAt)) {
+          return { kind: "expired" as const };
+        }
+        if (currentPreventive.status !== "sent") {
+          return { kind: "unavailable" as const };
+        }
+
+        const [result] = await tx
+          .update(preventive)
+          .set({
+            status: "rejected",
+            pdfUrl: JSON.stringify(certificate),
+          })
+          .where(
+            and(
+              eq(preventive.id, preventiveId),
+              eq(preventive.status, "sent")
+            )
           )
+          .returning();
+
+        if (!result) return { kind: "unavailable" as const };
+
+        await tx
+          .delete(quoteOtpChallenge)
+          .where(eq(quoteOtpChallenge.preventiveId, preventiveId));
+        await tx
+          .update(reminder)
+          .set({ status: "cancelled" })
+          .where(
+            and(
+              eq(reminder.preventiveId, preventiveId),
+              eq(reminder.status, "pending")
+            )
+          );
+
+        return { kind: "updated" as const, result };
+      });
+
+      if (updated.kind === "expired") {
+        return NextResponse.json(
+          { error: "Link non valido o scaduto" },
+          { status: 403 }
         );
+      }
+
+      if (updated.kind !== "updated") {
+        return NextResponse.json(
+          { error: "Il preventivo non è più disponibile per accettazione o rifiuto" },
+          { status: 409 }
+        );
+      }
 
       return NextResponse.json({
-        preventivo: updated,
+        preventivo: updated.result,
         signature: certificate,
       });
     }
@@ -123,80 +184,143 @@ export async function POST(request: Request, { params }: RouteContext) {
         );
       }
 
-      if (!otpCode || otpCode.length !== 6) {
-        return NextResponse.json(
-          { error: "Inserisci il codice OTP a 6 cifre ricevuto via email" },
-          { status: 400 }
+      const acceptance = await db.transaction(async (tx) => {
+        const [currentPreventive] = await tx
+          .select()
+          .from(preventive)
+          .where(eq(preventive.id, preventiveId))
+          .for("update");
+
+        if (!currentPreventive || currentPreventive.status !== "sent") {
+          return { kind: "unavailable" as const };
+        }
+
+        if (!isQuoteLinkValid(currentPreventive.sentAt)) {
+          return { kind: "expired" as const };
+        }
+
+        const [currentCustomer] = await tx
+          .select()
+          .from(customer)
+          .where(eq(customer.id, currentPreventive.customerId));
+        if (!currentCustomer?.email) {
+          return { kind: "unavailable" as const };
+        }
+
+        const [challenge] = await tx
+          .select()
+          .from(quoteOtpChallenge)
+          .where(eq(quoteOtpChallenge.preventiveId, preventiveId))
+          .for("update");
+
+        if (!challenge) return { kind: "invalid" as const };
+
+        const challengeIsExpired =
+          new Date(challenge.expiresAt).getTime() <= Date.now();
+        if (
+          challengeIsExpired ||
+          challenge.attempts >= QUOTE_OTP_MAX_ATTEMPTS
+        ) {
+          await tx
+            .delete(quoteOtpChallenge)
+            .where(eq(quoteOtpChallenge.preventiveId, preventiveId));
+          return { kind: "invalid" as const };
+        }
+
+        const codeIsValid = verifyQuoteOtp(
+          otpCode,
+          challenge.codeHmac,
+          preventiveId,
+          normalizeRecipientEmail(currentCustomer.email),
+          challenge.challengeId
         );
-      }
+        if (!codeIsValid) {
+          const nextAttempt = incrementQuoteOtpAttempts(challenge.attempts);
+          if (nextAttempt.invalidate) {
+            await tx
+              .delete(quoteOtpChallenge)
+              .where(eq(quoteOtpChallenge.preventiveId, preventiveId));
+          } else {
+            await tx
+              .update(quoteOtpChallenge)
+              .set({ attempts: nextAttempt.attempts, updatedAt: new Date() })
+              .where(eq(quoteOtpChallenge.preventiveId, preventiveId));
+          }
+          return { kind: "invalid" as const };
+        }
 
-      const identifier = `quote-otp:${preventiveId}`;
-      const [foundOtp] = await db
-        .select()
-        .from(verification)
-        .where(eq(verification.identifier, identifier));
+        const certificate: SignatureCertificate = {
+          decision: "accepted",
+          signerName,
+          signerEmail: currentCustomer.email,
+          signatureDataUrl,
+          signedAt: new Date().toISOString(),
+          signerIp,
+          signerUserAgent,
+          documentHash: computeQuoteDocumentHash(
+            currentPreventive,
+            currentCustomer
+          ),
+          otpVerified: true,
+        };
 
-      if (!foundOtp || foundOtp.value !== otpCode) {
-        return NextResponse.json(
-          { error: "Codice OTP non valido. Controlla l'email e riprova." },
-          { status: 400 }
-        );
-      }
-
-      if (new Date(foundOtp.expiresAt).getTime() < Date.now()) {
-        return NextResponse.json(
-          { error: "Codice OTP scaduto. Richiedi un nuovo codice." },
-          { status: 400 }
-        );
-      }
-
-      const documentHash = computeQuoteDocumentHash(
-        foundPreventive,
-        foundCustomer
-      );
-
-      const certificate: SignatureCertificate = {
-        decision: "accepted",
-        signerName,
-        signerEmail: foundCustomer?.email,
-        signatureDataUrl,
-        signedAt: new Date().toISOString(),
-        signerIp,
-        signerUserAgent,
-        documentHash,
-        otpVerified: true,
-      };
-
-      const [updated] = await db
-        .update(preventive)
-        .set({
-          status: "accepted",
-          pdfUrl: JSON.stringify(certificate),
-        })
-        .where(eq(preventive.id, preventiveId))
-        .returning();
-
-      // Creazione automatica della Commessa operativa alla firma/accettazione
-      // Mantiene inalterato lo stato 'accepted' del preventivo
-      // Rimuove il codice OTP utilizzato
-      await db
-        .delete(verification)
-        .where(eq(verification.identifier, identifier));
-
-      // Annulla eventuali solleciti automatici pendenti
-      await db
-        .update(reminder)
-        .set({ status: "cancelled" })
-        .where(
-          and(
-            eq(reminder.preventiveId, preventiveId),
-            eq(reminder.status, "pending")
+        const [result] = await tx
+          .update(preventive)
+          .set({
+            status: "accepted",
+            pdfUrl: JSON.stringify(certificate),
+          })
+          .where(
+            and(
+              eq(preventive.id, preventiveId),
+              eq(preventive.status, "sent")
+            )
           )
+          .returning();
+
+        if (!result) return { kind: "unavailable" as const };
+
+        await ensureAppointmentForAcceptedQuote(result, tx);
+        await tx
+          .delete(quoteOtpChallenge)
+          .where(eq(quoteOtpChallenge.preventiveId, preventiveId));
+        await tx
+          .update(reminder)
+          .set({ status: "cancelled" })
+          .where(
+            and(
+              eq(reminder.preventiveId, preventiveId),
+              eq(reminder.status, "pending")
+            )
+          );
+
+        return { kind: "accepted" as const, result, certificate };
+      });
+
+      if (acceptance.kind === "invalid") {
+        return NextResponse.json(
+          { error: "Codice OTP non valido o scaduto. Richiedi un nuovo codice se necessario." },
+          { status: 400 }
         );
+      }
+
+      if (acceptance.kind === "expired") {
+        return NextResponse.json(
+          { error: "Link non valido o scaduto" },
+          { status: 403 }
+        );
+      }
+
+      if (acceptance.kind === "unavailable") {
+        return NextResponse.json(
+          { error: "Il preventivo non è più disponibile per accettazione o rifiuto" },
+          { status: 409 }
+        );
+      }
 
       return NextResponse.json({
-        preventivo: updated,
-        signature: certificate,
+        preventivo: acceptance.result,
+        signature: acceptance.certificate,
       });
     }
 

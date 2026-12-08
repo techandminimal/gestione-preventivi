@@ -2,12 +2,32 @@ import { NextResponse } from "next/server";
 import { headers } from "next/headers";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { appointment } from "@/lib/db/schema";
+import { appointment, commessa, preventive } from "@/lib/db/schema";
 import { updateAppointmentSchema } from "@/schemas/appointment";
-import { detectAppointmentConflicts } from "@/lib/appointment-conflict";
+import { detectAppointmentConflicts } from "@/lib/appointments";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
+import { normalizeRole, type UserRole } from "@/lib/permissions";
 import type { RouteContext } from "@/types/api";
+
+type AppointmentAuthorization = {
+  commercialId: string | null;
+  assignedTechnicianId: string | null;
+  commessaTechnicianId: string | null;
+};
+
+function canAccessAppointment(
+  role: UserRole,
+  userId: string,
+  record: AppointmentAuthorization
+) {
+  if (role === "admin") return true;
+  if (role === "sales") return record.commercialId === userId;
+  return (
+    record.assignedTechnicianId === userId ||
+    record.commessaTechnicianId === userId
+  );
+}
 
 export async function PUT(request: Request, { params }: RouteContext) {
   try {
@@ -22,6 +42,7 @@ export async function PUT(request: Request, { params }: RouteContext) {
       );
     }
 
+    const role = normalizeRole((session.user as { role?: string | null }).role);
     const { id } = await params;
     const appointmentId = Number(id);
 
@@ -32,20 +53,37 @@ export async function PUT(request: Request, { params }: RouteContext) {
       );
     }
 
-    const body = await request.json();
-    const validatedData = updateAppointmentSchema.parse(body);
-
-    const [existing] = await db
-      .select()
+    const [accessRecord] = await db
+      .select({
+        appointment,
+        commercialId: preventive.commercialId,
+        commessaTechnicianId: commessa.assignedTechnicianId,
+      })
       .from(appointment)
+      .leftJoin(preventive, eq(appointment.preventiveId, preventive.id))
+      .leftJoin(commessa, eq(appointment.commessaId, commessa.id))
       .where(eq(appointment.id, appointmentId));
 
-    if (!existing) {
+    if (!accessRecord) {
       return NextResponse.json(
         { error: "Appuntamento non trovato" },
         { status: 404 }
       );
     }
+
+    const existing = accessRecord.appointment;
+    if (
+      !canAccessAppointment(role, session.user.id, {
+        commercialId: accessRecord.commercialId,
+        assignedTechnicianId: existing.assignedTechnicianId,
+        commessaTechnicianId: accessRecord.commessaTechnicianId,
+      })
+    ) {
+      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    }
+
+    const body = await request.json();
+    const validatedData = updateAppointmentSchema.parse(body);
 
     // Controllo conflitti se vengono modificate data, durata o squadra
     const targetStartDate = validatedData.startDate ?? existing.startDate;
@@ -107,6 +145,7 @@ export async function DELETE(request: Request, { params }: RouteContext) {
       );
     }
 
+    const role = normalizeRole((session.user as { role?: string | null }).role);
     const { id } = await params;
     const appointmentId = Number(id);
 
@@ -115,6 +154,28 @@ export async function DELETE(request: Request, { params }: RouteContext) {
         { error: "ID appuntamento non valido" },
         { status: 400 }
       );
+    }
+
+    const [existing] = await db
+      .select({
+        commercialId: preventive.commercialId,
+        assignedTechnicianId: appointment.assignedTechnicianId,
+        commessaTechnicianId: commessa.assignedTechnicianId,
+      })
+      .from(appointment)
+      .leftJoin(preventive, eq(appointment.preventiveId, preventive.id))
+      .leftJoin(commessa, eq(appointment.commessaId, commessa.id))
+      .where(eq(appointment.id, appointmentId));
+
+    if (!existing) {
+      return NextResponse.json(
+        { error: "Appuntamento non trovato" },
+        { status: 404 }
+      );
+    }
+
+    if (!canAccessAppointment(role, session.user.id, existing)) {
+      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 
     const [deleted] = await db

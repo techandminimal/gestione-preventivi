@@ -90,6 +90,16 @@ export const verification = pgTable(
   (table) => [index("verification_identifier_idx").on(table.identifier)]
 );
 
+export const quoteOtpRateLimit = pgTable(
+  "quote_otp_rate_limit",
+  {
+    key: varchar("key", { length: 64 }).primaryKey(),
+    windowStart: timestamp("window_start").notNull(),
+    requestCount: integer("request_count").default(0).notNull(),
+  },
+  (table) => [index("quote_otp_rate_limit_window_start_idx").on(table.windowStart)]
+);
+
 export const customer = pgTable("customer", {
   id: serial("id").primaryKey(),
   name: varchar("name", { length: 150 }).notNull(),
@@ -123,8 +133,9 @@ export const preventive = pgTable(
     objective: text("objective"),
     timeline: text("timeline"),
     setupFee: numeric("setup_fee", { precision: 10, scale: 2 }).default("0.00"),
-    installationFee: numeric("installation_fee", { precision: 10, scale: 2 }).default("0.00"),
     monthlyFee: numeric("monthly_fee", { precision: 10, scale: 2 }).default("0.00"),
+    plannedWorkDate: timestamp("planned_work_date"),
+    installationFee: numeric("installation_fee", { precision: 10, scale: 2 }).default("0.00"),
     discountRate: numeric("discount_rate", { precision: 5, scale: 2 }).default("0.00"),
     discountAmount: numeric("discount_amount", { precision: 10, scale: 2 }).default("0.00"),
     taxDeductionRate: integer("tax_deduction_rate").default(50),
@@ -143,6 +154,21 @@ export const preventive = pgTable(
     index("preventive_commercialId_idx").on(table.commercialId),
   ]
 );
+
+export const quoteOtpChallenge = pgTable("quote_otp_challenge", {
+  preventiveId: integer("preventive_id")
+    .primaryKey()
+    .references(() => preventive.id, { onDelete: "cascade" }),
+  challengeId: text("challenge_id").notNull(),
+  codeHmac: varchar("code_hmac", { length: 64 }).notNull(),
+  expiresAt: timestamp("expires_at").notNull(),
+  attempts: integer("attempts").default(0).notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at")
+    .defaultNow()
+    .$onUpdate(() => new Date())
+    .notNull(),
+});
 
 export const preventivo = preventive;
 
@@ -363,12 +389,19 @@ export const paymentRecord = pgTable(
   ]
 );
 
+export const priceListCategory = pgTable("price_list_category", {
+  id: serial("id").primaryKey(),
+  name: varchar("name", { length: 80 }).notNull().unique(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
 export const priceListItem = pgTable("price_list_item", {
   id: serial("id").primaryKey(),
   name: varchar("name", { length: 150 }).notNull(),
   description: text("description"),
   practicalBenefit: text("practical_benefit"),
-  category: varchar("category", { length: 80 }).default("generale").notNull(),
+  timeline: text("timeline"),
+  category: varchar("category", { length: 80 }).default("").notNull(),
   unitPrice: numeric("unit_price", { precision: 10, scale: 2 })
     .default("0.00")
     .notNull(),
@@ -392,6 +425,10 @@ export const companySettings = pgTable("company_settings", {
   email: varchar("email", { length: 150 }),
   phone: varchar("phone", { length: 50 }),
   logoUrl: text("logo_url"),
+  defaultTaxDeductionRate: integer("default_tax_deduction_rate").default(50).notNull(),
+  defaultPaymentTerms: text("default_payment_terms"),
+  defaultFollowupDays: integer("default_followup_days").default(3).notNull(),
+  defaultAutoFollowup: boolean("default_auto_followup").default(true).notNull(),
   updatedAt: timestamp("updated_at")
     .defaultNow()
     .$onUpdate(() => new Date())

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { usePreventivi } from "@/hooks/queries/use-preventivi";
 import {
   usePayments,
@@ -109,7 +110,6 @@ export function FinancialView() {
         year: date.getFullYear(),
         totalQuotes: 0,
         acceptedQuotes: 0,
-        fornituraRevenue: 0,
         posaRevenue: 0,
         totalVolume: 0,
       };
@@ -117,14 +117,12 @@ export function FinancialView() {
     }
 
     bucket.totalQuotes += 1;
-    const fornitura = parseFloat(p.setupFee || p.totalAmount || "0") || 0;
     const posa = parseFloat(p.installationFee || "0") || 0;
-    const tot = parseFloat(p.totalAmount || "0") || fornitura + posa;
+    const tot = parseFloat(p.totalAmount || "0") || posa;
     bucket.totalVolume += tot;
 
     if (p.status === "accepted") {
       bucket.acceptedQuotes += 1;
-      bucket.fornituraRevenue += fornitura;
       bucket.posaRevenue += posa;
     }
   });
@@ -142,7 +140,6 @@ export function FinancialView() {
         "Mese",
         "Preventivi emessi",
         "Commesse accettate",
-        "Fornitura (€)",
         "Posa (€)",
         "Valore Totale Accettato (€)",
       ],
@@ -150,9 +147,8 @@ export function FinancialView() {
         bucket.monthName,
         bucket.totalQuotes,
         bucket.acceptedQuotes,
-        bucket.fornituraRevenue.toFixed(2),
         bucket.posaRevenue.toFixed(2),
-        (bucket.fornituraRevenue + bucket.posaRevenue).toFixed(2),
+        bucket.posaRevenue.toFixed(2),
       ]),
       [],
       ["RIEPILOGO GENERALE CASSA E INCASSI"],
@@ -266,13 +262,21 @@ export function FinancialView() {
     }
   };
 
-  const handleDeletePayment = async (id: number) => {
-    if (!confirm("Rimuovere questa registrazione di pagamento?")) return;
+  const [paymentToDelete, setPaymentToDelete] = useState<number | null>(null);
+
+  const handleDeletePayment = (id: number) => {
+    setPaymentToDelete(id);
+  };
+
+  const confirmDeletePayment = async () => {
+    if (paymentToDelete === null) return;
     try {
-      await deletePaymentMutation.mutateAsync(id);
+      await deletePaymentMutation.mutateAsync(paymentToDelete);
       setIsPaymentModalOpen(false);
+      setPaymentToDelete(null);
     } catch (err) {
       console.error("Errore cancellazione pagamento:", err);
+      setPaymentToDelete(null);
     }
   };
 
@@ -461,10 +465,10 @@ export function FinancialView() {
         <div className="p-5 border-b border-slate-100 flex items-center justify-between">
           <div>
             <h3 className="text-base font-bold text-slate-900 tracking-tight">
-              Riepilogo Preventivi &amp; Fornitura Mensile
+              Riepilogo Preventivi Mensile
             </h3>
             <p className="text-xs text-slate-500 mt-0.5">
-              Storico delle commesse mese per mese: preventivi emessi, ordini chiusi, fornitura e posa in opera.
+              Storico delle commesse mese per mese: preventivi emessi, ordini chiusi e posa in opera.
             </p>
           </div>
         </div>
@@ -487,7 +491,6 @@ export function FinancialView() {
                       <th className="py-3 px-5">Mese di Riferimento</th>
                       <th className="py-3 px-4">Preventivi Emessi</th>
                       <th className="py-3 px-4">Commesse Chiuse</th>
-                      <th className="py-3 px-4">Fornitura Serramenti</th>
                       <th className="py-3 px-4">Posa in Opera &amp; Smaltimento</th>
                       <th className="py-3 px-5 text-right">Totale Fatturato Mese</th>
                     </tr>
@@ -501,7 +504,7 @@ export function FinancialView() {
                             )
                           : 0;
 
-                      const totMese = bucket.fornituraRevenue + bucket.posaRevenue;
+                      const totMese = bucket.posaRevenue;
 
                       return (
                         <tr
@@ -521,14 +524,6 @@ export function FinancialView() {
                               <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
                               {bucket.acceptedQuotes} chiusi ({conversionRate}%)
                             </span>
-                          </td>
-
-                          <td className="py-3.5 px-4 font-semibold text-slate-900 tabular-nums">
-                            €{" "}
-                            {bucket.fornituraRevenue.toLocaleString("it-IT", {
-                              minimumFractionDigits: 2,
-                              maximumFractionDigits: 2,
-                            })}
                           </td>
 
                           <td className="py-3.5 px-4 font-semibold text-blue-700 tabular-nums">
@@ -777,6 +772,16 @@ export function FinancialView() {
           </form>
         </Modal>
       )}
+
+      <ConfirmDialog
+        isOpen={paymentToDelete !== null}
+        title="Rimuovi pagamento"
+        description="Rimuovere questa registrazione di pagamento?"
+        confirmLabel="Rimuovi"
+        onCancel={() => setPaymentToDelete(null)}
+        onConfirm={confirmDeletePayment}
+        loading={deletePaymentMutation.isPending}
+      />
     </div>
   );
 }

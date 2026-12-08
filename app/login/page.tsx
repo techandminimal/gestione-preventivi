@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { signIn } from "@/lib/auth-client";
 
 const inputClass = "ui-input w-full";
-const labelClass = "block text-xs font-medium text-neutral-700";
+const labelClass = "block text-xs font-semibold text-[#dbeafe]";
 
 function LoginForm() {
   const router = useRouter();
@@ -79,7 +79,7 @@ function LoginForm() {
             onClick={() => setShowPassword((prev) => !prev)}
             aria-label={showPassword ? "Nascondi password" : "Mostra password"}
             aria-pressed={showPassword}
-            className="absolute inset-y-0 right-0 flex items-center px-3 text-neutral-500 hover:text-neutral-800 cursor-pointer"
+            className="absolute inset-y-0 right-0 flex items-center px-3 text-[#93b4dc] hover:text-white cursor-pointer"
           >
             {showPassword ? (
               <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -99,7 +99,7 @@ function LoginForm() {
       </div>
 
       {error && (
-        <p role="alert" className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
+        <p role="alert" className="rounded-md border border-red-400/40 bg-red-500/15 px-3 py-2 text-xs text-red-200">
           {error}
         </p>
       )}
@@ -107,7 +107,7 @@ function LoginForm() {
       <button
         type="submit"
         disabled={loading}
-        className="w-full py-2.5 px-4 rounded-lg bg-[#111317] text-white text-sm font-medium hover:bg-[#1f232b] transition-colors disabled:opacity-50 cursor-pointer"
+        className="w-full py-2.5 px-4 rounded-lg bg-[#2563eb] border border-[#3b82f6] text-white text-sm font-semibold hover:bg-[#3b82f6] shadow-sm transition-colors disabled:opacity-50 cursor-pointer"
       >
         {loading ? "Accesso in corso..." : "Accedi"}
       </button>
@@ -117,26 +117,32 @@ function LoginForm() {
 
 export default function LoginPage() {
   return (
-    <main className="min-h-screen bg-neutral-50 flex items-center justify-center px-4 py-10">
-      <div className="w-full max-w-[400px] rounded-xl border border-neutral-200/80 bg-white p-8 shadow-sm">
-        <div className="mb-7 flex items-center gap-3">
-          <div className="h-9 w-9 rounded-lg bg-[#111317] text-white flex items-center justify-center font-semibold text-sm tracking-tight">
+    <main
+      className="min-h-screen flex items-center justify-center px-4 py-10"
+      style={{
+        background:
+          "linear-gradient(145deg, #0a192f 0%, #0f2342 55%, #132c52 100%)",
+      }}
+    >
+      <div className="w-full max-w-[400px] rounded-2xl border border-[#254675] bg-[#152e54] text-[#f8fafc] p-8 shadow-2xl">
+        <div className="mb-7 flex items-center gap-3 pb-5 border-b border-[#254675]">
+          <div className="h-9 w-9 rounded-lg bg-[#2563eb] border border-[#60a5fa]/40 text-white flex items-center justify-center font-semibold text-sm tracking-tight shadow-xs">
             T&amp;M
           </div>
           <div>
-            <div className="text-sm font-semibold text-neutral-900 leading-tight">
+            <div className="text-sm font-bold text-white leading-tight">
               Gestione Preventivi
             </div>
-            <div className="text-[11px] text-neutral-500">
-              Area riservata
+            <div className="text-[11px] font-medium text-[#93b4dc]">
+              Area riservata aziendale
             </div>
           </div>
         </div>
         <div className="mb-6 space-y-1">
-          <h1 className="text-lg font-semibold tracking-tight text-neutral-900">
+          <h1 className="text-lg font-bold tracking-tight text-white">
             Bentornato
           </h1>
-          <p className="text-xs text-neutral-500">
+          <p className="text-xs text-[#93b4dc]">
             Accedi per gestire clienti, preventivi e commesse.
           </p>
         </div>

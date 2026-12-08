@@ -5,9 +5,14 @@ import { updateCustomerSchema } from "@/schemas/customer";
 import { customer, preventive } from "@/lib/db/schema";
 import { z } from "zod";
 import type { RouteContext } from "@/types/api";
+import { getAuthContext } from "@/lib/security";
 
 export async function GET(request: Request, { params }: RouteContext) {
     try {
+        const authCtx = await getAuthContext();
+        if (!authCtx) {
+            return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+        }
         const { id } = await params;
         const customerId = Number(id);
 
@@ -32,6 +37,10 @@ export async function GET(request: Request, { params }: RouteContext) {
 
 export async function PUT(request: Request, { params }: RouteContext) {
     try {
+        const authCtx = await getAuthContext();
+        if (!authCtx) {
+            return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+        }
         const { id } = await params;
         const customerId = Number(id);
 
@@ -71,6 +80,10 @@ export async function PUT(request: Request, { params }: RouteContext) {
 
 export async function DELETE(request: Request, { params }: RouteContext) {
     try {
+        const authCtx = await getAuthContext();
+        if (!authCtx) {
+            return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+        }
         const { id } = await params;
         const customerId = Number(id);
 

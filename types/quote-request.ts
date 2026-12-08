@@ -1,7 +1,6 @@
 import type { InferInsertModel, InferSelectModel } from "drizzle-orm";
 import type { quoteRequest } from "@/lib/db/schema";
 import type { Preventive } from "./preventive";
-import type { Commercial } from "./commercial";
 import type { Customer } from "./customer";
 
 export const QUOTE_REQUEST_TYPES = [
@@ -27,7 +26,7 @@ export type QuoteRequestWithRelations = QuoteRequest & {
   preventive?: Preventive & {
     customer?: Customer;
   };
-  commercial?: Commercial;
+  commercial?: { id: string; name: string; email: string } | null;
 };
 
 export interface QuoteRequestFilters {

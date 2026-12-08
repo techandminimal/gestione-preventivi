@@ -4,7 +4,7 @@ import { createCustomerSchema } from "@/schemas/customer";
 import { customer, preventive } from "@/lib/db/schema";
 import { eq, inArray, or } from "drizzle-orm";
 import { z } from "zod";
-import { getAuthContext } from "@/lib/auth-session";
+import { getAuthContext } from "@/lib/security";
 
 export async function POST(request: Request) {
     try {

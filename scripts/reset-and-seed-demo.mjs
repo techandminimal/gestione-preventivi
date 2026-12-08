@@ -95,7 +95,7 @@ async function main() {
     const [p1, p2] = prevRes.rows;
 
     console.log("Inserimento commesse...");
-    const commRes = await pool.query(
+    await pool.query(
       `INSERT INTO commessa (code, preventive_id, phase, supplier_cost, installation_cost, notes) VALUES
        ('COM-2026-001', $1, 'produzione', 850.00, 350.00, 'Materiale ordinato, consegna prevista venerdì'),
        ('COM-2026-002', $2, 'posa', 420.00, 250.00, 'Squadra assegnata per giovedì mattina')
@@ -105,10 +105,10 @@ async function main() {
 
     console.log("Inserimento pagamenti...");
     await pool.query(
-      `INSERT INTO payment_record (commessa_id, installment_type, amount_expected, amount_paid, status, due_date, paid_at, payment_method, invoice_reference, notes) VALUES
+      `INSERT INTO payment_record (preventive_id, installment_type, amount_expected, amount_paid, status, due_date, paid_at, payment_method, invoice_reference, notes) VALUES
        ($1, 'acconto', 976.00, 976.00, 'incassato', CURRENT_DATE - INTERVAL '5 days', CURRENT_DATE - INTERVAL '5 days', 'bonifico', 'FT-2026/018', 'Acconto 40% Studio Bianchi'),
        ($2, 'saldo', 1464.00, 0.00, 'in_attesa', CURRENT_DATE + INTERVAL '10 days', NULL, 'bonifico', 'FT-2026/021', 'Saldo a fine posa')`,
-      [commRes.rows[0].id, commRes.rows[1].id]
+      [p1.id, p2.id]
     );
 
     console.log("Inserimento appuntamenti...");

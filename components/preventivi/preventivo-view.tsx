@@ -71,9 +71,17 @@ function Field({
 }) {
   return (
     <label className={`block ${className}`}>
-      <span className={`mb-2 block text-base font-bold text-black ${labelClassName}`}>{label}</span>
+      <span
+        className={`mb-1.5 block text-xs font-medium text-[#CBD5E1] ${labelClassName}`}
+      >
+        {label}
+      </span>
       {children}
-      {hint && <span className="mt-1 block text-sm text-neutral-800">{hint}</span>}
+      {hint && (
+        <span className="mt-1.5 block text-[11px] text-[var(--text-muted)]">
+          {hint}
+        </span>
+      )}
     </label>
   );
 }
@@ -88,10 +96,12 @@ function FormSection({
   children: React.ReactNode;
 }) {
   return (
-    <section className="py-6 first:pt-0 border-t border-neutral-200 first:border-t-0">
+    <section className="rounded-xl border border-[var(--border)] bg-white/[0.025] p-4 sm:p-5">
       {title && (
-        <div className="mb-4 flex items-center justify-between">
-          <h4 className="text-base font-bold text-black">{title}</h4>
+        <div className="mb-3.5 flex items-center justify-between border-b border-[var(--border)] pb-2.5">
+          <h4 className="text-xs font-semibold uppercase tracking-wider text-[#93B4FF]">
+            {title}
+          </h4>
           {aside}
         </div>
       )}
@@ -697,8 +707,8 @@ export function PreventivoView({
         title={editingPreventivo ? "Modifica preventivo" : "Nuovo preventivo"}
         subtitle={quoteNumber}
       >
-        <form onSubmit={handleSubmitPreventivo} className="space-y-1">
-          <FormSection>
+        <form onSubmit={handleSubmitPreventivo} className="space-y-4">
+          <FormSection title="Cliente e cantiere">
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <Field label="Cliente" className="sm:col-span-2">
                 <select
@@ -715,15 +725,15 @@ export function PreventivoView({
                   ))}
                 </select>
               </Field>
-              <Field label="Numero">
+              <Field label="Numero preventivo">
                 <input
                   type="text"
                   required={Boolean(editingPreventivo)}
                   readOnly={!editingPreventivo}
                   value={quoteNumber}
-                  placeholder="Assegnato automaticamente"
+                  placeholder="Automatico"
                   onChange={(e) => setQuoteNumber(e.target.value)}
-                  className={`${inputCls} font-mono ${!editingPreventivo ? "bg-slate-50 text-slate-500" : ""}`}
+                  className={`${inputCls} font-mono ${!editingPreventivo ? "opacity-75 cursor-default" : ""}`}
                 />
               </Field>
             </div>
@@ -823,7 +833,7 @@ export function PreventivoView({
                     setSelectedItems(next);
                     setPriceListPickId("");
                   }}
-                  className="shrink-0 rounded-lg bg-[#2563eb] border border-[#3b82f6] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#3b82f6] disabled:opacity-40 cursor-pointer"
+                  className="ui-button-primary shrink-0 disabled:opacity-40"
                 >
                   + Aggiungi voce
                 </button>
@@ -835,14 +845,14 @@ export function PreventivoView({
                 );
                 if (!picked) return null;
                 return (
-                  <div className="rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs space-y-1">
-                    <div className="font-semibold text-slate-800">{picked.name}</div>
+                  <div className="rounded-xl border border-[var(--border-strong)] bg-white/[0.04] px-3.5 py-2.5 text-xs space-y-1">
+                    <div className="font-semibold text-[var(--text-primary)]">{picked.name}</div>
                     {picked.description && (
-                      <p className="text-slate-600">{picked.description}</p>
+                      <p className="text-[#CBD5E1]">{picked.description}</p>
                     )}
                     {picked.timeline && (
-                      <p className="text-slate-500">
-                        <span className="font-medium text-slate-700">Tempistiche:</span>{" "}
+                      <p className="text-[var(--text-muted)]">
+                        <span className="font-medium text-[#E2E8F5]">Tempistiche:</span>{" "}
                         {picked.timeline}
                       </p>
                     )}
@@ -851,32 +861,32 @@ export function PreventivoView({
               })()}
 
               {selectedItems.length > 0 && (
-                <div className="divide-y divide-slate-100 rounded-lg border border-slate-200 bg-slate-50/50">
+                <div className="divide-y divide-[var(--border)] rounded-xl border border-[var(--border)] bg-white/[0.03] overflow-hidden">
                   {selectedItems.map((item, idx) => (
                     <div
                       key={`${item.name}-${idx}`}
-                      className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 text-xs"
+                      className="flex flex-wrap items-center justify-between gap-3 px-3.5 py-2.5 text-xs"
                     >
                       <div className="min-w-0 flex-1">
-                        <div className="font-medium text-slate-900 truncate">
+                        <div className="font-semibold text-[var(--text-primary)] truncate">
                           {item.name}
                         </div>
-                        <div className="text-slate-500">
+                        <div className="text-[var(--text-muted)] tabular-nums">
                           € {item.unitPrice.toFixed(2)} / {item.unit}
                         </div>
                         {item.description && (
-                          <div className="text-slate-500 truncate">
+                          <div className="text-[#CBD5E1]/80 truncate mt-0.5">
                             {item.description}
                           </div>
                         )}
                         {item.timeline && (
-                          <div className="text-slate-400">
+                          <div className="text-[var(--text-muted)] mt-0.5">
                             Tempistiche: {item.timeline}
                           </div>
                         )}
                       </div>
-                      <div className="flex items-center gap-2">
-                        <label className="text-slate-500">Qtà</label>
+                      <div className="flex items-center gap-2.5">
+                        <label className="text-[var(--text-muted)]">Qtà</label>
                         <input
                           type="number"
                           min="1"
@@ -889,9 +899,9 @@ export function PreventivoView({
                             );
                             setSelectedItems(next);
                           }}
-                          className="w-16 rounded border border-slate-200 bg-white px-2 py-1 text-right tabular-nums"
+                          className="w-16 rounded-lg border border-[var(--border)] bg-white/[0.06] px-2 py-1 text-right text-[var(--text-primary)] tabular-nums"
                         />
-                        <span className="w-20 text-right font-semibold text-slate-900 tabular-nums">
+                        <span className="w-24 text-right font-semibold text-[var(--text-primary)] tabular-nums">
                           € {(item.quantity * item.unitPrice).toFixed(2)}
                         </span>
                         <button
@@ -899,8 +909,9 @@ export function PreventivoView({
                           onClick={() => {
                             setSelectedItems(selectedItems.filter((_, i) => i !== idx));
                           }}
-                          className="rounded px-1.5 py-1 text-slate-400 hover:bg-red-50 hover:text-red-600"
+                          className="rounded-lg px-2 py-1 text-[var(--text-muted)] hover:bg-[#F0626A]/15 hover:text-[var(--negative)] transition-colors cursor-pointer"
                           title="Rimuovi voce"
+                          aria-label="Rimuovi voce"
                         >
                           ✕
                         </button>
@@ -913,8 +924,8 @@ export function PreventivoView({
           </FormSection>
 
           <FormSection title="Prezzi e pagamento">
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
-              <Field label="Posa e smaltimento (€)" className="min-w-0" labelClassName="flex min-h-12 items-end">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+              <Field label="Posa e smaltimento (€)" className="min-w-0">
                 <input
                   type="number"
                   step="0.01"
@@ -925,7 +936,7 @@ export function PreventivoView({
                   className={`${inputCls} tabular-nums`}
                 />
               </Field>
-              <Field label="Sconto commerciale (%)" className="min-w-0" labelClassName="flex min-h-12 items-end">
+              <Field label="Sconto commerciale (%)" className="min-w-0">
                 <input
                   type="number"
                   step="0.5"
@@ -940,7 +951,7 @@ export function PreventivoView({
                   className={`${inputCls} tabular-nums`}
                 />
               </Field>
-              <Field label="Detrazione fiscale" className="min-w-0" labelClassName="flex min-h-12 items-end">
+              <Field label="Detrazione fiscale" className="min-w-0">
                 <select
                   value={taxDeductionRate}
                   onChange={(e) => setTaxDeductionRate(Number(e.target.value))}
@@ -953,42 +964,42 @@ export function PreventivoView({
               </Field>
             </div>
 
-            <dl className="space-y-1 rounded-lg border border-neutral-200 bg-neutral-50 px-4 py-3 text-sm tabular-nums">
+            <dl className="space-y-2 rounded-xl border border-[#4F7FEA]/30 bg-[#4F7FEA]/[0.07] px-4 py-3.5 text-sm tabular-nums">
               {discountRate > 0 && (
                 <>
-                  <div className="flex justify-between text-neutral-700">
+                  <div className="flex justify-between text-[#CBD5E1]">
                     <dt>Subtotale Lordo Imponibile</dt>
                     <dd>{eur(lordoImponibile)}</dd>
                   </div>
-                  <div className="flex justify-between text-emerald-600 font-medium">
+                  <div className="flex justify-between text-[var(--positive)] font-medium">
                     <dt>Sconto Commerciale ({discountRate}%)</dt>
                     <dd>- {eur(scontoApplicato)}</dd>
                   </div>
                 </>
               )}
-              <div className="flex justify-between text-neutral-800">
+              <div className="flex justify-between text-[#CBD5E1]">
                 <dt>Totale Imponibile Netto</dt>
-                <dd>{eur(totaleCalcolato)}</dd>
+                <dd className="font-medium text-[var(--text-primary)]">{eur(totaleCalcolato)}</dd>
               </div>
-              <div className="flex justify-between text-neutral-800">
+              <div className="flex justify-between text-[#CBD5E1]">
                 <dt>IVA 10% (agevolata stimata)</dt>
-                <dd>{eur(ivaStimata)}</dd>
+                <dd className="font-medium text-[var(--text-primary)]">{eur(ivaStimata)}</dd>
               </div>
-              <div className="flex justify-between border-t border-neutral-300 pt-2 font-bold text-neutral-950">
+              <div className="flex justify-between border-t border-[var(--border-strong)] pt-2.5 text-base font-semibold text-[var(--text-primary)]">
                 <dt>Totale Documento (IVA incl.)</dt>
                 <dd>{eur(totaleConIva)}</dd>
               </div>
               {taxDeductionRate > 0 && (
-                <>
-                  <div className="flex justify-between text-neutral-700 pt-1">
+                <div className="space-y-1 border-t border-[var(--border)] pt-2 text-xs text-[var(--text-muted)]">
+                  <div className="flex justify-between">
                     <dt>Recupero IRPEF {taxDeductionRate}% (10 anni)</dt>
-                    <dd>{eur(risparmioFiscale)}</dd>
+                    <dd className="text-[var(--positive)] font-medium">{eur(risparmioFiscale)}</dd>
                   </div>
-                  <div className="flex justify-between text-neutral-700">
+                  <div className="flex justify-between">
                     <dt>Spesa netta stimata post-recupero</dt>
-                    <dd>{eur(costoNettoCliente)}</dd>
+                    <dd className="text-[#E2E8F5] font-medium">{eur(costoNettoCliente)}</dd>
                   </div>
-                </>
+                </div>
               )}
             </dl>
 
@@ -1014,14 +1025,14 @@ export function PreventivoView({
             </Field>
           </FormSection>
 
-          <details open className="group rounded-lg border border-neutral-200 bg-neutral-50 px-4 py-5">
-            <summary className="flex cursor-pointer list-none items-center justify-between text-base font-bold text-black">
+          <details open className="group rounded-xl border border-[var(--border)] bg-white/[0.025] px-4 py-4 sm:px-5">
+            <summary className="flex cursor-pointer list-none items-center justify-between text-xs font-semibold uppercase tracking-wider text-[#93B4FF]">
               Solleciti automatici
-              <span className="text-sm font-medium text-neutral-700 group-open:hidden">
+              <span className="text-xs font-medium normal-case tracking-normal text-[var(--text-muted)] group-open:hidden">
                 mostra
               </span>
             </summary>
-            <div className="mt-4 space-y-4 border-t border-neutral-200 pt-4">
+            <div className="mt-3.5 space-y-4 border-t border-[var(--border)] pt-3.5">
               <Field label="Sollecito dopo (giorni)" hint="Imposta 0 per inviare il sollecito subito (utile per test)">
                 <input
                   type="number"
@@ -1036,9 +1047,9 @@ export function PreventivoView({
                   type="checkbox"
                   checked={autoFollowup}
                   onChange={(e) => setAutoFollowup(e.target.checked)}
-                  className="w-4 h-4 rounded border-slate-300 text-[#1d4ed8] focus:ring-[#1d4ed8]"
+                  className="w-4 h-4 rounded border-[var(--border-strong)] accent-[#4F7FEA]"
                 />
-                <span className="text-sm font-medium text-neutral-900">
+                <span className="text-xs sm:text-sm font-medium text-[#E2E8F5]">
                   Invia sollecito automatico via email dopo {followupDays || "—"}{" "}
                   {followupDays === "1" ? "giorno" : "giorni"} se il preventivo resta in attesa
                 </span>
@@ -1047,26 +1058,26 @@ export function PreventivoView({
           </details>
 
           {(createMutation.isError || updateMutation.isError) && (
-            <p role="alert" className="text-sm text-red-600 mb-3">
+            <p role="alert" className="rounded-xl border border-[#F0626A]/35 bg-[#F0626A]/10 px-3.5 py-2.5 text-xs font-medium text-[var(--negative)]">
               {createMutation.error?.message || updateMutation.error?.message}
             </p>
           )}
 
-          <div className="flex items-center justify-end gap-2 pt-4 border-t border-[#254675]">
+          <div className="flex items-center justify-end gap-2.5 pt-4 border-t border-[var(--border)]">
             <button
               type="button"
               onClick={() => {
                 setIsModalOpen(false);
                 setEditingPreventivo(null);
               }}
-              className="rounded-md border border-neutral-300 bg-white px-4 py-2 text-sm font-semibold text-black shadow-sm transition-colors hover:bg-gray-300 hover:text-black focus:outline-none focus:ring-2 focus:ring-neutral-400 focus:ring-offset-2 cursor-pointer"
+              className="ui-button-secondary"
             >
               Annulla
             </button>
             <button
               type="submit"
               disabled={isSaving || !session}
-              className="px-4 py-2 text-sm font-semibold text-white bg-[#2563eb] border border-[#3b82f6] hover:bg-[#3b82f6] rounded-lg transition-colors disabled:opacity-50 cursor-pointer"
+              className="ui-button-primary disabled:opacity-50"
             >
               {isSaving
                 ? "Salvataggio…"

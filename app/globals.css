@@ -1,42 +1,73 @@
 ﻿@import "tailwindcss";
 
 :root {
-  --canvas: #071a33;
-  --surface: #102f55;
-  --surface-subtle: #153d6b;
-  --surface-elevated: #1b4c7f;
-  --text: #f5f9ff;
-  --text-muted: #b9c9df;
-  --text-subtle: #8ea8c7;
-  --border: #3c5f86;
-  --border-strong: #6386ad;
+  /* Core Dark Glassmorphism Fintech Design Tokens */
+  --bg-base: #070B1A;
+  --glow-blue: #1E3A8A;
+  --glow-purple: #3B2A8F;
+  --surface: rgba(255, 255, 255, 0.04);
+  --surface-subtle: rgba(255, 255, 255, 0.025);
+  --surface-elevated: rgba(255, 255, 255, 0.07);
+  --border: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --text-primary: #FFFFFF;
+  --text-muted: #8A92A8;
+  --text-subtle: #66708A;
+  --accent: #4F7FEA;
+  --accent-hover: #6490F2;
+  --positive: #34D399;
+  --negative: #F0626A;
 
-  /* Brand accents */
-  --primary: #3b82f6;
-  --primary-hover: #60a5fa;
-  --primary-soft: #153e75;
+  /* Shadows */
+  --shadow-glass: 0 30px 80px rgba(0, 0, 0, 0.5);
+  --shadow-glow: 0 8px 24px rgba(79, 127, 234, 0.35);
 
-  --accent: #3b82f6;
-  --accent-hover: #60a5fa;
-  --accent-subtle: #153e75;
-  --accent-text: #071a33;
+  /* Compatibility aliases for existing views */
+  --canvas: var(--bg-base);
+  --text: var(--text-primary);
+  --primary: var(--accent);
+  --primary-hover: var(--accent-hover);
+  --primary-soft: rgba(79, 127, 234, 0.18);
+  --accent-subtle: rgba(79, 127, 234, 0.16);
+  --accent-text: #FFFFFF;
+  --input-bg: rgba(255, 255, 255, 0.05);
+  --sidebar-bg: rgba(255, 255, 255, 0.02);
+  --sidebar-surface: rgba(255, 255, 255, 0.06);
+  --sidebar-border: var(--border);
+  --sidebar-text: var(--text-muted);
+  --sidebar-text-hover: var(--text-primary);
+}
 
-  --border: #365d80;
-  --border-strong: #4a7398;
+@theme inline {
+  --color-bg-base: var(--bg-base);
+  --color-glow-blue: var(--glow-blue);
+  --color-glow-purple: var(--glow-purple);
+  --color-surface: var(--surface);
+  --color-surface-elevated: var(--surface-elevated);
+  --color-border-glass: var(--border);
+  --color-text-primary: var(--text-primary);
+  --color-text-muted: var(--text-muted);
+  --color-accent: var(--accent);
+  --color-positive: var(--positive);
+  --color-negative: var(--negative);
 
-  --sidebar-bg: #06182b;
-  --sidebar-surface: #0c2a42;
-  --sidebar-border: #294d78;
-  --sidebar-text: #afc3df;
-  --sidebar-text-hover: #f4fbfa;
+  --radius-xl: 12px;
+  --radius-2xl: 16px;
+  --radius-3xl: 24px;
+
+  --shadow-glass: 0 30px 80px rgba(0, 0, 0, 0.5);
+  --shadow-glow: 0 8px 24px rgba(79, 127, 234, 0.35);
+
+  --font-sans: var(--font-inter), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 body {
   min-height: 100vh;
   margin: 0;
-  background: var(--canvas);
-  color: var(--text);
-  font-family: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background-color: var(--bg-base);
+  color: var(--text-primary);
+  font-family: var(--font-inter), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -58,38 +89,35 @@ button:disabled {
 }
 
 ::selection {
-  background: var(--primary);
-  color: var(--text);
+  background: rgba(79, 127, 234, 0.45);
+  color: #ffffff;
 }
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
 
-/* App Shell interamente in Blu Istituzionale */
+/* Focus ring accessibile */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Shell & Main container */
 .app-shell {
   min-height: 100vh;
-  background:
-    radial-gradient(circle at 75% 55%, rgba(59, 130, 246, 0.22), transparent 35%),
-    radial-gradient(circle at 98% 20%, rgba(37, 99, 235, 0.32), transparent 32%),
-    linear-gradient(135deg, #06152d 0%, #0a2850 52%, #092443 100%);
-}
-
-.app-shell aside {
-  position: relative;
-  z-index: 20;
-  background: var(--sidebar-bg);
-  color: var(--text);
-  border-color: var(--sidebar-border);
-  box-shadow: 0 4px 20px rgba(5, 18, 32, 0.25);
-}
-
-@media (min-width: 1024px) {
-  .app-shell aside {
-    min-height: 100vh;
-    width: 256px;
-    box-shadow: 4px 0 24px rgba(5, 18, 32, 0.22);
-  }
+  background: transparent;
 }
 
 .app-main {
@@ -102,73 +130,59 @@ button:disabled {
 
 .page-heading h1,
 .page-heading h2 {
-  color: var(--text);
-  font-weight: 700;
-  letter-spacing: -0.025em;
+  color: var(--text-primary);
+  font-weight: 600;
+  letter-spacing: -0.02em;
 }
 
 .page-heading p {
   color: var(--text-muted);
 }
 
-/* Schede Blu Acciaio sobrie e professionali */
+/* Glass Surface Cards */
 .surface-card {
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 0.875rem;
-  box-shadow: 0 4px 14px rgba(5, 18, 32, 0.18);
-  transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+  border-radius: 1rem;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.24);
+  transition: border-color 180ms ease-out, background-color 180ms ease-out, transform 180ms ease-out, box-shadow 180ms ease-out;
 }
 
 .surface-card:hover {
+  background: rgba(255, 255, 255, 0.055);
   border-color: var(--border-strong);
-  box-shadow: 0 7px 20px rgba(5, 18, 32, 0.25);
 }
 
-/* KPI & Stat Cards */
-.stat-card,
-.preventivi-section > .grid > .surface-card,
-.customer-overview > .grid > .dashboard-overview-card {
-  background: #ffffff;
-  border: 1px solid var(--border);
-}
-
-.stat-card:hover,
-.preventivi-section > .grid > .surface-card:hover,
-.customer-overview > .grid > .dashboard-overview-card:hover {
-  border-color: #5682a8;
-}
-
-/* Filtri Tab / Pill */
+/* Filter Pill / Tabs */
 .pill-tab {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.375rem;
-  padding: 0.4rem 0.9rem;
-  border-radius: 0.5rem;
+  padding: 0.42rem 0.9rem;
+  border-radius: 0.75rem;
   font-size: 0.8125rem;
   font-weight: 500;
   border: 1px solid var(--border);
-  background: var(--surface-subtle);
+  background: var(--surface);
   color: var(--text-muted);
-  transition: all 0.15s ease;
+  transition: all 150ms ease-out;
 }
 
 .pill-tab:hover {
   background: var(--surface-elevated);
-  color: var(--text);
+  color: var(--text-primary);
   border-color: var(--border-strong);
 }
 
 .pill-tab.active {
-  background: var(--primary);
-  color: var(--text);
-  border-color: #3b6388;
-  box-shadow: 0 2px 7px rgba(59, 99, 136, 0.2);
+  background: var(--accent);
+  color: #ffffff;
+  border-color: rgba(124, 156, 245, 0.5);
+  box-shadow: var(--shadow-glow);
 }
 
-/* Tabelle Gestionali in Blu */
+/* Glass Tables */
 .surface-table {
   width: 100%;
   border-collapse: separate;
@@ -176,136 +190,54 @@ button:disabled {
 }
 
 .surface-table th {
-  background: #173957;
-  color: #dceafa;
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text-muted);
   font-size: 0.75rem;
   font-weight: 600;
-  letter-spacing: 0.025em;
+  letter-spacing: 0.03em;
   border-bottom: 1px solid var(--border);
   padding: 0.875rem 1.25rem;
 }
-.surface-table td {
-  border-bottom: 1px solid var(--border);
-  color: var(--text);
-  padding: 0.95rem 1.25rem;
-}
-.surface-table tbody tr {
-  transition: background-color 150ms ease;
-}
-.surface-table tbody tr:hover {
-  background: rgba(59, 130, 246, 0.08);
-}
 
 .surface-table td {
-  border-bottom: 1px solid #365d80;
-  color: var(--text);
+  border-bottom: 1px solid var(--border);
+  color: var(--text-primary);
   padding: 0.9rem 1.25rem;
 }
 
 .surface-table tbody tr {
   background: transparent;
-  transition: background-color 140ms ease;
+  transition: background-color 150ms ease-out;
 }
 
 .surface-table tbody tr:hover {
-  background: rgba(73, 139, 192, 0.12);
+  background: rgba(79, 127, 234, 0.12);
 }
 
-/* Input di ricerca */
-.ui-search-input {
-  min-height: 2.45rem;
-  width: 100%;
-  border: 1px solid var(--border);
-  border-radius: 0.625rem;
-  background: var(--input-bg);
-  color: var(--text);
-  padding: 0.5rem 0.9rem 0.5rem 2.4rem;
-  font-size: 0.84rem;
-  outline: none;
-  transition: border-color 150ms ease, box-shadow 150ms ease;
-}
-
-.ui-search-input:focus {
-  border-color: #3b6388;
-  box-shadow: 0 0 0 3px rgba(59, 99, 136, 0.14);
-}
-
-.ui-search-input::placeholder {
-  color: #a5bfd8;
-}
-
-/* Input di modulo standard */
-.ui-input {
-  min-height: 2.5rem;
-  width: 100%;
-  border: 1px solid var(--border);
-  border-radius: 9999px;
-  background: #f8fbfb;
-  color: #123044;
-  padding: 0.5rem 1rem 0.5rem 2.5rem;
-  font-size: 0.875rem;
-  outline: none;
-  transition: all 150ms ease;
-}
-.ui-search-input:focus {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
-}
-.ui-search-input::placeholder {
-  color: var(--text-subtle);
-}
-
-/* Standard inputs */
-.ui-input {
-  min-height: 2.625rem;
-  width: 100%;
-  border: 1px solid var(--border);
-  border-radius: 0.75rem;
-  background: #f8fbfb;
-  color: #123044;
-  padding: 0.625rem 0.875rem;
-  font-size: 0.875rem;
-  outline: none;
-  transition: border-color 150ms ease, box-shadow 150ms ease;
-}
-
-.ui-input:focus {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
-}
-
-.ui-input::placeholder {
-  color: #a5bfd8;
-}
-
-.ui-input option {
-  background: #173957;
-  color: #f8fafc;
-}
-
-/* Pulsanti Gestionali su tema Blu */
+/* Primary & Secondary Action Buttons */
 .ui-button-primary,
 .ui-button-accent {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.45rem;
-  min-height: 2.4rem;
-  border-radius: 0.5rem;
+  min-height: 2.45rem;
+  border-radius: 0.75rem;
   padding: 0.5rem 1rem;
   font-size: 0.8125rem;
-  font-weight: 600;
-  border: 1px solid #3b82f6;
-  background: var(--primary);
-  color: var(--text);
-  box-shadow: 0 2px 8px rgba(6, 15, 32, 0.28);
-  transition: background-color 150ms ease, border-color 150ms ease, transform 120ms ease;
+  font-weight: 500;
+  border: 1px solid rgba(124, 156, 245, 0.45);
+  background: var(--accent);
+  color: #ffffff;
+  box-shadow: var(--shadow-glow);
+  transition: background-color 150ms ease-out, border-color 150ms ease-out, transform 150ms ease-out, box-shadow 150ms ease-out;
 }
 
 .ui-button-primary:hover,
 .ui-button-accent:hover {
-  background: #2f5275;
-  border-color: #567b9e;
+  background: var(--accent-hover);
+  border-color: rgba(147, 180, 255, 0.65);
+  transform: translateY(-1px);
 }
 
 .ui-button-secondary,
@@ -314,22 +246,23 @@ button:disabled {
   align-items: center;
   justify-content: center;
   gap: 0.45rem;
-  min-height: 2.4rem;
-  border-radius: 0.5rem;
+  min-height: 2.45rem;
+  border-radius: 0.75rem;
   padding: 0.5rem 1rem;
   font-size: 0.8125rem;
-  font-weight: 600;
-  border: 1px solid var(--border-strong);
-  background: #173957;
-  color: #dceafa;
-  transition: all 150ms ease;
+  font-weight: 500;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-primary);
+  transition: all 150ms ease-out;
 }
 
 .ui-button-secondary:hover,
 .preventivi-export-button:hover {
-  border-color: #567b9e;
-  background: #214b6d;
-  color: var(--text);
+  border-color: var(--border-strong);
+  background: var(--surface-elevated);
+  color: #ffffff;
+  transform: translateY(-1px);
 }
 
 .ui-button-primary:active,
@@ -338,30 +271,55 @@ button:disabled {
   transform: scale(0.985);
 }
 
-/* Overview giornaliera */
-.customer-overview .overview-label {
-  color: #a5bfd8;
+/* Search & Form Inputs */
+.ui-search-input {
+  min-height: 2.45rem;
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  background: var(--input-bg);
+  color: var(--text-primary);
+  padding: 0.5rem 0.9rem 0.5rem 2.4rem;
+  font-size: 0.84rem;
+  outline: none;
+  transition: border-color 150ms ease-out, box-shadow 150ms ease-out, background-color 150ms ease-out;
 }
 
-.customer-overview .overview-value {
-  color: #f8fafc;
+.ui-search-input:focus {
+  border-color: var(--accent);
+  background: rgba(255, 255, 255, 0.07);
+  box-shadow: 0 0 0 3px rgba(79, 127, 234, 0.2);
 }
 
-.customer-overview .overview-row {
-  color: #c2d3e4;
+.ui-search-input::placeholder {
+  color: var(--text-muted);
 }
 
-.customer-overview .overview-row strong {
-  color: var(--text);
+.ui-input {
+  min-height: 2.625rem;
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  background: var(--input-bg);
+  color: var(--text-primary);
+  padding: 0.625rem 0.875rem;
+  font-size: 0.875rem;
+  outline: none;
+  transition: border-color 150ms ease-out, box-shadow 150ms ease-out;
 }
 
-.customer-overview .overview-action {
-  color: #3b6388;
-  font-weight: 600;
+.ui-input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(79, 127, 234, 0.2);
 }
 
-.customer-overview .overview-action:hover {
-  color: #315e86;
+.ui-input::placeholder {
+  color: var(--text-muted);
+}
+
+.ui-input option {
+  background: #0E1528;
+  color: #ffffff;
 }
 
 /* Status Badges */
@@ -375,178 +333,137 @@ button:disabled {
   font-weight: 600;
 }
 
-:focus-visible {
-  outline: 2px solid #3b6388;
-  outline-offset: 2px;
+/* Theme bridge for existing child views (presentation only, preserves #preventivo-print-sheet) */
+.app-shell :not(#preventivo-print-sheet):not(#preventivo-print-sheet *).bg-white {
+  background-color: var(--surface);
 }
-
-/* Theme bridge for existing utility classes: presentation only. */
-.app-shell .bg-white { background-color: #f8fbfb; }
-.app-shell .text-white { color: #f4fbfa; }
-.app-shell .text-neutral-900,
-.app-shell .text-neutral-950,
-.app-shell .text-\[\#11141a\] { color: #f4fbfa; }
-.app-shell .text-neutral-800,
-.app-shell .text-neutral-700,
-.app-shell .text-neutral-600 { color: #c1d1d3; }
-.app-shell .text-neutral-500,
-.app-shell .text-neutral-400,
-.app-shell .text-\[\#667085\] { color: #a5bcc0; }
-.app-shell .border-neutral-200,
-.app-shell .border-neutral-300,
-.app-shell .border-\[\#eaecf0\] { border-color: #456b77; }
-.app-shell .bg-neutral-50,
-.app-shell .bg-neutral-50\/50,
-.app-shell .bg-neutral-100 { background-color: rgba(7, 29, 50, 0.5); }
-.app-shell .bg-neutral-900 { background-color: #3b82f6; }
-.app-shell .hover\:bg-neutral-50:hover { background-color: rgba(59, 130, 246, 0.12); }
-.app-shell input,
-.app-shell select,
-.app-shell textarea { border-color: #527682; }
-.app-shell input:not([type="checkbox"]):not([type="radio"]),
-.app-shell select,
-.app-shell textarea {
-  background-color: #ffffff;
-  color: #111827;
-  caret-color: #111827;
+.app-shell :not(#preventivo-print-sheet):not(#preventivo-print-sheet *).text-white {
+  color: #ffffff;
 }
-.app-shell input:focus,
-.app-shell select:focus,
-.app-shell textarea:focus { border-color: #3b82f6; }
-
-/* Client overview: high-contrast black copy on white cards. */
-.customer-overview .dashboard-overview-card {
-  background: var(--surface);
+.app-shell :not(#preventivo-print-sheet):not(#preventivo-print-sheet *).text-neutral-900,
+.app-shell :not(#preventivo-print-sheet):not(#preventivo-print-sheet *).text-neutral-950,
+.app-shell :not(#preventivo-print-sheet):not(#preventivo-print-sheet *).text-\[\#11141a\] {
+  color: var(--text-primary);
+}
+.app-shell :not(#preventivo-print-sheet):not(#preventivo-print-sheet *).text-neutral-800,
+.app-shell :not(#preventivo-print-sheet):not(#preventivo-print-sheet *).text-neutral-700,
+.app-shell :not(#preventivo-print-sheet):not(#preventivo-print-sheet *).text-neutral-600,
+.app-shell :not(#preventivo-print-sheet):not(#preventivo-print-sheet *).text-\[\#344054\] {
+  color: #E2E8F5;
+}
+.app-shell :not(#preventivo-print-sheet):not(#preventivo-print-sheet *).text-neutral-500,
+.app-shell :not(#preventivo-print-sheet):not(#preventivo-print-sheet *).text-neutral-400,
+.app-shell :not(#preventivo-print-sheet):not(#preventivo-print-sheet *).text-\[\#667085\],
+.app-shell :not(#preventivo-print-sheet):not(#preventivo-print-sheet *).text-\[\#98a2b3\] {
+  color: var(--text-muted);
+}
+.app-shell :not(#preventivo-print-sheet):not(#preventivo-print-sheet *).border-neutral-200,
+.app-shell :not(#preventivo-print-sheet):not(#preventivo-print-sheet *).border-neutral-300,
+.app-shell :not(#preventivo-print-sheet):not(#preventivo-print-sheet *).border-\[\#eaecf0\] {
   border-color: var(--border);
 }
-.customer-overview .overview-label,
-.customer-overview .overview-value,
-.customer-overview .overview-row,
-.customer-overview .overview-row strong { color: #ffffff; }
-.customer-overview .overview-action { color: #ffffff; }
-.customer-overview .overview-action:hover { color: #d7f5e8; }
+.app-shell :not(#preventivo-print-sheet):not(#preventivo-print-sheet *).bg-neutral-50,
+.app-shell :not(#preventivo-print-sheet):not(#preventivo-print-sheet *).bg-neutral-50\/50,
+.app-shell :not(#preventivo-print-sheet):not(#preventivo-print-sheet *).bg-neutral-100,
+.app-shell :not(#preventivo-print-sheet):not(#preventivo-print-sheet *).bg-slate-50,
+.app-shell :not(#preventivo-print-sheet):not(#preventivo-print-sheet *).bg-slate-50\/50,
+.app-shell :not(#preventivo-print-sheet):not(#preventivo-print-sheet *).bg-slate-50\/60,
+.app-shell :not(#preventivo-print-sheet):not(#preventivo-print-sheet *).bg-slate-50\/80,
+.app-shell :not(#preventivo-print-sheet):not(#preventivo-print-sheet *).bg-slate-100,
+.app-shell :not(#preventivo-print-sheet):not(#preventivo-print-sheet *).bg-\[\#fbfcfd\],
+.app-shell :not(#preventivo-print-sheet):not(#preventivo-print-sheet *).bg-\[\#f2f4f7\],
+.app-shell :not(#preventivo-print-sheet):not(#preventivo-print-sheet *).bg-\[\#f8f9fa\],
+.modal-theme-scope .bg-slate-50,
+.modal-theme-scope .bg-slate-50\/50,
+.modal-theme-scope .bg-slate-100 {
+  background-color: rgba(255, 255, 255, 0.05) !important;
+}
+.app-shell :not(#preventivo-print-sheet):not(#preventivo-print-sheet *).bg-neutral-900 {
+  background-color: var(--accent);
+}
 
-/* Client registry card: keep search, fiscal data and table labels readable
-   as black text on a white surface. */
+/* Global dark glassmorphism hover overrides (no washed-out white hovers anywhere) */
+.app-shell :not(#preventivo-print-sheet):not(#preventivo-print-sheet *).hover\:bg-neutral-50:hover,
+.app-shell :not(#preventivo-print-sheet):not(#preventivo-print-sheet *).hover\:bg-neutral-100:hover,
+.app-shell :not(#preventivo-print-sheet):not(#preventivo-print-sheet *).hover\:bg-slate-50:hover,
+.app-shell :not(#preventivo-print-sheet):not(#preventivo-print-sheet *).hover\:bg-slate-50\/60:hover,
+.app-shell :not(#preventivo-print-sheet):not(#preventivo-print-sheet *).hover\:bg-slate-50\/70:hover,
+.app-shell :not(#preventivo-print-sheet):not(#preventivo-print-sheet *).hover\:bg-slate-100:hover,
+.app-shell :not(#preventivo-print-sheet):not(#preventivo-print-sheet *).hover\:bg-\[\#f9fafb\]:hover,
+.app-shell :not(#preventivo-print-sheet):not(#preventivo-print-sheet *).hover\:bg-\[\#f2f4f7\]:hover,
+.modal-theme-scope .hover\:bg-slate-50:hover,
+.modal-theme-scope .hover\:bg-neutral-50:hover {
+  background-color: rgba(79, 127, 234, 0.14) !important;
+}
+
+.app-shell :not(#preventivo-print-sheet):not(#preventivo-print-sheet *).hover\:bg-rose-50:hover,
+.app-shell :not(#preventivo-print-sheet):not(#preventivo-print-sheet *).hover\:bg-red-50:hover,
+.modal-theme-scope .hover\:bg-red-50:hover,
+.modal-theme-scope .hover\:bg-rose-50:hover {
+  background-color: rgba(240, 98, 106, 0.16) !important;
+}
+
+.app-shell :not(#preventivo-print-sheet):not(#preventivo-print-sheet *).hover\:text-\[\#11141a\]:hover,
+.app-shell :not(#preventivo-print-sheet):not(#preventivo-print-sheet *).hover\:text-slate-900:hover,
+.app-shell :not(#preventivo-print-sheet):not(#preventivo-print-sheet *).hover\:text-neutral-900:hover {
+  color: #ffffff !important;
+}
+
+/* Client registry */
 .customer-section .customer-table-card {
   background: var(--surface);
   border-color: var(--border);
+  border-radius: 1rem;
 }
-.customer-section .customer-table-card .text-\[\#667085\],
-.customer-section .customer-table-card .text-\[\#11141a\] {
-  color: #ffffff;
+.customer-section .customer-table-card .surface-table thead,
+.customer-section .customer-table-card .surface-table thead tr,
+.customer-section .customer-table-card .surface-table thead th {
+  background: rgba(255, 255, 255, 0.05) !important;
+  border-color: var(--border) !important;
+  color: var(--text-muted) !important;
 }
-.customer-section .customer-table-card .ui-search-input {
-  background: #ffffff;
-  color: #111827;
-  border-color: #c8d0d6;
-}
-.customer-section .customer-table-card .ui-search-input::placeholder {
-  color: #4b5563;
-}
-.customer-section .customer-table-card .surface-table th,
-.customer-section .customer-table-card .surface-table td,
-.customer-section .customer-table-card .surface-table td span,
-.customer-section .customer-table-card .surface-table td div {
-  color: #ffffff;
-}
-.customer-section .customer-table-card .surface-table th {
-  background: #153e75;
-  border-color: rgba(215, 239, 232, 0.28);
-  color: #ffffff;
-}
-.customer-section .customer-table-card .surface-table thead {
-  background: #153e75;
-}
-.customer-section .customer-table-card .surface-table tbody tr:hover {
-  background: rgba(59, 130, 246, 0.1);
-}
-.customer-section .customer-table-card .surface-table td button {
-  color: #ffffff;
-}
-.customer-section .customer-table-card .surface-table td button:hover {
-  color: #d7f5e8;
+.customer-section .customer-table-card .surface-table td {
+  color: var(--text-primary);
 }
 .customer-section .customer-table-card .surface-table td span.rounded-full {
-  background: rgba(255, 255, 255, 0.12);
-  border-color: rgba(215, 239, 232, 0.3);
+  background: rgba(79, 127, 234, 0.14) !important;
+  border-color: rgba(124, 156, 245, 0.28) !important;
+  color: #E2E8F5 !important;
 }
-.customer-section .customer-table-card .surface-table td input {
-  background: #ffffff;
-  color: #111827;
+.customer-section .customer-table-card .surface-table tbody tr:hover {
+  background: rgba(79, 127, 234, 0.12) !important;
 }
 
-/* Company settings: every card uses the same deep green surface, while form
-   controls stay white for clear data entry and contrast. */
+/* Company settings */
 .settings-card {
-  background: #153e75 !important;
-  border-color: #3c6fa8 !important;
-  color: #f4fbfa;
-  box-shadow: 0 10px 24px rgba(1, 13, 27, 0.16);
+  background: var(--surface) !important;
+  border-color: var(--border) !important;
+  color: var(--text-primary);
+  border-radius: 1rem;
 }
 .settings-card h2,
 .settings-card label,
 .settings-card th,
-.settings-card td,
+.settings-card td {
+  color: var(--text-primary);
+}
 .settings-card p:not([role="alert"]),
-.settings-card .text-neutral-900,
-.settings-card .text-neutral-700,
-.settings-card .text-neutral-600,
-.settings-card .text-neutral-500 {
-  color: #f4fbfa;
-}
-.settings-card input,
-.settings-card select,
-.settings-card textarea,
-.settings-card .ui-input {
-  background: #ffffff;
-  color: #111827;
-  border-color: #a9c2c0;
-}
-.settings-card input::placeholder,
-.settings-card .ui-input::placeholder {
-  color: #667085;
-}
-.settings-card input:focus,
-.settings-card select:focus,
-.settings-card textarea:focus,
-.settings-card .ui-input:focus {
-  border-color: #3b82f6;
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.22);
+.settings-card .text-neutral-500,
+.settings-card .text-neutral-600 {
+  color: var(--text-muted);
 }
 .settings-card button[type="submit"],
 .settings-card > div > button {
-  background: #3b82f6;
-  border-color: #3b82f6;
+  background: var(--accent);
+  border-color: rgba(124, 156, 245, 0.45);
   color: #ffffff;
 }
 .settings-card button[type="submit"]:hover,
 .settings-card > div > button:hover {
-  background: #60a5fa;
-}
-.settings-card table,
-.settings-card tr,
-.settings-card td,
-.settings-card th {
-  border-color: rgba(215, 239, 232, 0.28);
-}
-.settings-card .bg-neutral-50\/70 {
-  background: rgba(4, 33, 38, 0.28);
-  border-color: rgba(215, 239, 232, 0.32);
+  background: var(--accent-hover);
 }
 
-.preventivi-export-button {
-  border: 1px solid #3c6fa8;
-  background: #153e75;
-  color: #e6fff4;
-}
-.preventivi-export-button:hover {
-  border-color: #60a5fa;
-  background: #1b4c7f;
-  color: #ffffff;
-}
-
-/* Calendar: cohesive dark teal surfaces with clear white typography. */
+/* Calendar */
 .calendar-section .bg-white,
 .calendar-section .surface-card {
   background: var(--surface);
@@ -554,64 +471,25 @@ button:disabled {
 }
 .calendar-section .bg-neutral-100,
 .calendar-section .bg-neutral-200\/50 {
-  background: rgba(5, 25, 43, 0.48);
+  background: rgba(255, 255, 255, 0.04);
 }
 .calendar-section .text-neutral-900,
 .calendar-section .text-neutral-800,
-.calendar-section .text-neutral-700,
+.calendar-section .text-neutral-700 {
+  color: var(--text-primary);
+}
 .calendar-section .text-neutral-600,
 .calendar-section .text-neutral-500,
-.calendar-section .text-neutral-400,
-.calendar-section .text-neutral-300 {
-  color: #f4fbfa;
-}
-.calendar-section .border-neutral-200,
-.calendar-section .border-neutral-100,
-.calendar-section .border-neutral-300 {
-  border-color: rgba(215, 239, 232, 0.28);
-}
-.calendar-section .hover\:bg-neutral-50:hover,
-.calendar-section .hover\:bg-neutral-900\/30:hover {
-  background: rgba(59, 130, 246, 0.12);
-}
-.calendar-section .bg-amber-50\/20 {
-  background: rgba(59, 130, 246, 0.12);
-}
-.calendar-section .text-\[\#b89b68\] {
-  color: #60a5fa;
-}
-.calendar-section .bg-\[\#b89b68\] {
-  background-color: #3b82f6;
-}
-.calendar-section .calendar-section select,
-.calendar-section .ui-input {
-  background: #eaf5f2;
-  color: #102b35;
-  border-color: #6b9b93;
-}
-.calendar-section .ui-input::placeholder {
-  color: #526b70;
-}
-.calendar-section .ui-input:focus {
-  border-color: #3b82f6;
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.22);
+.calendar-section .text-neutral-400 {
+  color: var(--text-muted);
 }
 .calendar-section .fixed > .relative {
-  background: #153e75;
-  border-color: #3c6fa8;
-  color: #f4fbfa;
-}
-.calendar-section .fixed > .relative h3,
-.calendar-section .fixed > .relative label {
-  color: #f4fbfa;
-}
-.calendar-section .fixed > .relative .border-slate-100,
-.calendar-section .fixed > .relative .border-neutral-200 {
-  border-color: rgba(215, 239, 232, 0.28);
+  background: #0E1528;
+  border-color: var(--border-strong);
+  color: var(--text-primary);
 }
 
-/* Price list: match the teal dashboard surfaces without sacrificing readable
-   data-entry controls and table content. */
+/* Price list */
 .price-list-section .bg-white,
 .price-list-section > form,
 .price-list-section > div.rounded-xl {
@@ -619,59 +497,30 @@ button:disabled {
   border-color: var(--border);
 }
 .price-list-section .text-slate-900,
-.price-list-section .text-slate-700,
+.price-list-section .text-slate-700 {
+  color: var(--text-primary);
+}
 .price-list-section .text-slate-600,
 .price-list-section .text-slate-500 {
-  color: #f4fbfa;
-}
-.price-list-section input:not([type="checkbox"]),
-.price-list-section select,
-.price-list-section textarea {
-  background: #eaf5f2;
-  color: #102b35;
-  border-color: #6b9b93;
-}
-.price-list-section input::placeholder,
-.price-list-section textarea::placeholder {
-  color: #526b70;
-}
-.price-list-section input:focus,
-.price-list-section select:focus,
-.price-list-section textarea:focus {
-  border-color: #3b82f6;
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.22);
-  outline: none;
+  color: var(--text-muted);
 }
 .price-list-section button.bg-\[\#111317\] {
-  background: #3b82f6;
+  background: var(--accent);
   color: #ffffff;
 }
 .price-list-section button.bg-\[\#111317\]:hover {
-  background: #60a5fa;
-}
-.price-list-section .border-slate-200,
-.price-list-section .border-slate-300,
-.price-list-section .border-slate-100,
-.price-list-section .divide-slate-100 > :not(:last-child) {
-  border-color: rgba(215, 239, 232, 0.28);
-}
-.price-list-section thead {
-  background: #153e75;
-  color: #ffffff;
-}
-.price-list-section tbody tr:hover {
-  background: rgba(59, 130, 246, 0.12);
+  background: var(--accent-hover);
 }
 .price-list-section .bg-slate-50,
 .price-list-section .bg-slate-50\/60 {
-  background: rgba(5, 25, 43, 0.36);
+  background: rgba(255, 255, 255, 0.04);
 }
-.price-list-section .text-slate-500:hover,
-.price-list-section button:hover {
-  color: #ffffff;
+.price-list-section tbody tr:hover,
+.financial-section tbody tr:hover {
+  background: rgba(79, 127, 234, 0.12) !important;
 }
 
-/* Financial dashboard: dark teal cards and high-contrast accounting data. */
+/* Financial section */
 .financial-section .surface-card,
 .financial-section .bg-white {
   background: var(--surface);
@@ -679,62 +528,24 @@ button:disabled {
 }
 .financial-section .text-slate-950,
 .financial-section .text-slate-900,
-.financial-section .text-slate-700,
+.financial-section .text-slate-700 {
+  color: var(--text-primary);
+}
 .financial-section .text-slate-600,
 .financial-section .text-slate-500,
 .financial-section .text-slate-400 {
-  color: #f4fbfa;
+  color: var(--text-muted);
 }
-.financial-section .text-emerald-700 {
-  color: #93c5fd;
-}
-.financial-section .text-blue-700 {
-  color: #a7d6ff;
-}
-.financial-section .border-slate-100,
-.financial-section .border-slate-200,
-.financial-section .border-slate-300,
-.financial-section .divide-slate-100 > :not(:last-child) {
-  border-color: rgba(215, 239, 232, 0.28);
-}
-.financial-section thead,
 .financial-section .bg-slate-50\/80 {
-  background: #153e75;
-  color: #ffffff;
-}
-.financial-section tbody tr:hover {
-  background: rgba(59, 130, 246, 0.12);
-}
-.financial-section .ui-button-secondary {
-  border-color: #3c6fa8;
-  background: #153e75;
-  color: #eff6ff;
-}
-.financial-section .ui-button-secondary:hover {
-  background: #1b4c7f;
-  border-color: #60a5fa;
-  color: #ffffff;
+  background: rgba(255, 255, 255, 0.04);
 }
 .financial-section .fixed > .relative {
-  background: #153e75;
-  border-color: #3c6fa8;
-  color: #f4fbfa;
-}
-.financial-section .fixed > .relative h3,
-.financial-section .fixed > .relative label {
-  color: #f4fbfa;
-}
-.financial-section .fixed > .relative .ui-input {
-  background: #eaf5f2;
-  color: #102b35;
-  border-color: #6b9b93;
-}
-.financial-section .fixed > .relative .border-slate-200,
-.financial-section .fixed > .relative .border-slate-300 {
-  border-color: rgba(215, 239, 232, 0.28);
+  background: #0E1528;
+  border-color: var(--border-strong);
+  color: var(--text-primary);
 }
 
-/* Bordi e divisori su sfondo blu */
+/* Borders & Dividers across views */
 .app-main :not(#preventivo-print-sheet):not(#preventivo-print-sheet *).border-\[\#eaecf0\],
 .app-main :not(#preventivo-print-sheet):not(#preventivo-print-sheet *).border-slate-300,
 .app-main :not(#preventivo-print-sheet):not(#preventivo-print-sheet *).border-slate-200,
@@ -760,10 +571,10 @@ button:disabled {
 .modal-theme-scope .divide-slate-100 > :not(:last-child),
 .modal-theme-scope .divide-neutral-200 > :not(:last-child),
 .modal-theme-scope .divide-neutral-100 > :not(:last-child) {
-  border-color: #365d80 !important;
+  border-color: var(--border) !important;
 }
 
-/* Campi input, select e textarea coerenti anche quando non usano .ui-input */
+/* Inputs & Selects across views */
 .app-main :not(#preventivo-print-sheet):not(#preventivo-print-sheet *) input:not([type="checkbox"]):not([type="radio"]),
 .app-main :not(#preventivo-print-sheet):not(#preventivo-print-sheet *) select,
 .app-main :not(#preventivo-print-sheet):not(#preventivo-print-sheet *) textarea,
@@ -771,8 +582,21 @@ button:disabled {
 .modal-theme-scope select,
 .modal-theme-scope textarea {
   background-color: var(--input-bg) !important;
-  color: #edf4fb !important;
+  color: var(--text-primary) !important;
   border-color: var(--border) !important;
+}
+
+.app-main :not(#preventivo-print-sheet):not(#preventivo-print-sheet *) select,
+.modal-theme-scope select {
+  color-scheme: dark;
+  background-color: #11182e !important;
+  color: #ffffff !important;
+}
+
+.app-main :not(#preventivo-print-sheet):not(#preventivo-print-sheet *) select option,
+.modal-theme-scope select option {
+  background-color: #0E1528 !important;
+  color: #ffffff !important;
 }
 
 .app-main :not(#preventivo-print-sheet):not(#preventivo-print-sheet *) input:focus,
@@ -781,81 +605,81 @@ button:disabled {
 .modal-theme-scope input:focus,
 .modal-theme-scope select:focus,
 .modal-theme-scope textarea:focus {
-  border-color: #3b6388 !important;
+  border-color: var(--accent) !important;
 }
 
-/* Intestazioni tabelle secondarie (Listino, Fatturato, Team) */
+/* Table headers in secondary views */
 .price-list-section thead,
 .price-list-section thead tr,
 .price-list-section thead th,
 .financial-section thead tr,
 .financial-section thead th {
-  background-color: #173957 !important;
-  color: #dceafa !important;
+  background-color: rgba(255, 255, 255, 0.04) !important;
+  color: var(--text-muted) !important;
   border-color: var(--border) !important;
 }
 
-/* Badge semantici traslucidi su blu (evita l'effetto "adesivo bianco pastello") */
+/* Semantic translucent badges */
 .app-main :not(#preventivo-print-sheet):not(#preventivo-print-sheet *).bg-blue-50,
 .app-main :not(#preventivo-print-sheet):not(#preventivo-print-sheet *).bg-sky-50,
 .modal-theme-scope .bg-blue-50 {
-  background-color: rgba(73, 139, 192, 0.22) !important;
-  border-color: rgba(96, 165, 250, 0.35) !important;
-  color: #dceafa !important;
+  background-color: rgba(79, 127, 234, 0.18) !important;
+  border-color: rgba(124, 156, 245, 0.35) !important;
+  color: #93B4FF !important;
 }
 
 .app-main :not(#preventivo-print-sheet):not(#preventivo-print-sheet *).bg-emerald-50,
 .modal-theme-scope .bg-emerald-50 {
-  background-color: rgba(16, 185, 129, 0.18) !important;
-  border-color: rgba(52, 211, 153, 0.35) !important;
-  color: #6ee7b7 !important;
+  background-color: rgba(52, 211, 153, 0.14) !important;
+  border-color: rgba(52, 211, 153, 0.32) !important;
+  color: var(--positive) !important;
 }
 
 .app-main :not(#preventivo-print-sheet):not(#preventivo-print-sheet *).bg-amber-50,
 .modal-theme-scope .bg-amber-50 {
-  background-color: rgba(245, 158, 11, 0.18) !important;
-  border-color: rgba(251, 191, 36, 0.35) !important;
-  color: #fde68a !important;
+  background-color: rgba(245, 158, 11, 0.14) !important;
+  border-color: rgba(251, 191, 36, 0.32) !important;
+  color: #FDE68A !important;
 }
 
 .app-main :not(#preventivo-print-sheet):not(#preventivo-print-sheet *).bg-rose-50,
 .app-main :not(#preventivo-print-sheet):not(#preventivo-print-sheet *).bg-red-50,
 .modal-theme-scope .bg-rose-50,
 .modal-theme-scope .bg-red-50 {
-  background-color: rgba(239, 68, 68, 0.18) !important;
-  border-color: rgba(248, 113, 113, 0.35) !important;
-  color: #fecaca !important;
+  background-color: rgba(240, 98, 106, 0.15) !important;
+  border-color: rgba(240, 98, 106, 0.32) !important;
+  color: var(--negative) !important;
 }
 
 .app-main :not(#preventivo-print-sheet):not(#preventivo-print-sheet *).bg-purple-50 {
-  background-color: rgba(139, 92, 246, 0.2) !important;
-  border-color: rgba(196, 181, 253, 0.35) !important;
-  color: #ddd6fe !important;
+  background-color: rgba(139, 92, 246, 0.16) !important;
+  border-color: rgba(196, 181, 253, 0.32) !important;
+  color: #DDD6FE !important;
 }
 
 .app-main :not(#preventivo-print-sheet):not(#preventivo-print-sheet *).text-blue-700,
 .app-main :not(#preventivo-print-sheet):not(#preventivo-print-sheet *).text-blue-600,
 .app-main :not(#preventivo-print-sheet):not(#preventivo-print-sheet *).text-sky-700 {
-  color: #a9d2f3 !important;
+  color: #93B4FF !important;
 }
 
 .app-main :not(#preventivo-print-sheet):not(#preventivo-print-sheet *).text-emerald-700,
 .app-main :not(#preventivo-print-sheet):not(#preventivo-print-sheet *).text-emerald-600 {
-  color: #6ee7b7 !important;
+  color: var(--positive) !important;
 }
 
 .app-main :not(#preventivo-print-sheet):not(#preventivo-print-sheet *).text-amber-700,
 .app-main :not(#preventivo-print-sheet):not(#preventivo-print-sheet *).text-amber-600 {
-  color: #fcd34d !important;
+  color: #FCD34D !important;
 }
 
 .app-main :not(#preventivo-print-sheet):not(#preventivo-print-sheet *).text-purple-700,
 .app-main :not(#preventivo-print-sheet):not(#preventivo-print-sheet *).text-purple-600 {
-  color: #ddd6fe !important;
+  color: #DDD6FE !important;
 }
 
 .app-main :not(#preventivo-print-sheet):not(#preventivo-print-sheet *).text-indigo-700 {
-  color: #c2dff7 !important;
+  color: #A5B4FC !important;
 }
 
 .app-main :not(#preventivo-print-sheet):not(#preventivo-print-sheet *).text-rose-800,
@@ -864,7 +688,7 @@ button:disabled {
 .app-main :not(#preventivo-print-sheet):not(#preventivo-print-sheet *).text-red-600,
 .modal-theme-scope .text-rose-800,
 .modal-theme-scope .text-red-700 {
-  color: #fca5a5 !important;
+  color: var(--negative) !important;
 }
 
 @media (max-width: 1023px) {
@@ -879,8 +703,5 @@ button:disabled {
   }
   .app-main {
     padding: 1rem;
-  }
-  .surface-card {
-    border-radius: 0.75rem;
   }
 }

@@ -20,8 +20,12 @@ export function DashboardView() {
   const userRole = normalizeRole(
     (session?.user as { role?: string | null } | undefined)?.role
   );
-  const [activeTab, setActiveTab] = useState<"clienti" | "preventivi" | "calendario" | "listino" | "analytics" | "settings">("clienti");
-  const [selectedPreventivoId, setSelectedPreventivoId] = useState<number | null>(null);
+  const [activeTab, setActiveTab] = useState<
+    "clienti" | "preventivi" | "calendario" | "listino" | "analytics" | "settings"
+  >("clienti");
+  const [selectedPreventivoId, setSelectedPreventivoId] = useState<number | null>(
+    null
+  );
 
   const effectiveTab = canAccessSection(userRole, activeTab)
     ? activeTab
@@ -39,7 +43,7 @@ export function DashboardView() {
   const appointmentCount = appointmentsQuery.data?.length ?? 0;
 
   return (
-    <div className="app-shell min-h-screen flex flex-col lg:flex-row bg-[#0f2342]">
+    <div className="app-shell min-h-screen flex flex-col lg:flex-row">
       <AppSidebar
         activeTab={effectiveTab}
         onTabChange={setActiveTab}

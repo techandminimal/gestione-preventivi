@@ -2,15 +2,18 @@
 
 import React from "react";
 import { useRouter } from "next/navigation";
+import {
+  Users,
+  FileText,
+  CalendarDays,
+  Tags,
+  TrendingUp,
+  Settings,
+  LogOut,
+} from "lucide-react";
 import { signOut, useSession } from "@/lib/auth-client";
 import { canAccessSection, normalizeRole } from "@/lib/permissions";
-import {
-  IconBuilding,
-  IconUsers,
-  IconFileText,
-  IconChartBar,
-  IconCalendar,
-} from "@/components/ui/icons";
+import { cn } from "@/lib/utils";
 import type { AppSidebarProps } from "@/types/components";
 
 export function AppSidebar({
@@ -44,12 +47,12 @@ export function AppSidebar({
   };
 
   const navItems = [
-    { id: "clienti", label: "Clienti", icon: IconUsers, count: customerCount },
-    { id: "preventivi", label: "Preventivi", icon: IconFileText, count: preventivoCount },
-    { id: "calendario", label: "Calendario", icon: IconCalendar, count: appointmentCount },
-    { id: "listino", label: "Listino Prezzi", icon: IconFileText, count: 0 },
-    { id: "analytics", label: "Fatturato", icon: IconChartBar, count: 0 },
-    { id: "settings", label: "Impostazioni", icon: IconBuilding, count: 0 },
+    { id: "clienti", label: "Clienti", icon: Users, count: customerCount },
+    { id: "preventivi", label: "Preventivi", icon: FileText, count: preventivoCount },
+    { id: "calendario", label: "Calendario", icon: CalendarDays, count: appointmentCount },
+    { id: "listino", label: "Listino Prezzi", icon: Tags, count: 0 },
+    { id: "analytics", label: "Fatturato", icon: TrendingUp, count: 0 },
+    { id: "settings", label: "Impostazioni", icon: Settings, count: 0 },
   ] as const;
 
   const visibleNavItems = navItems.filter((item) =>
@@ -57,18 +60,42 @@ export function AppSidebar({
   );
 
   return (
-    <aside className="w-full lg:w-64 flex flex-col shrink-0 bg-[#0a192f] text-slate-200 border-b lg:border-b-0 lg:border-r border-[#1d3861]">
+    <aside className="sticky top-0 z-30 w-full lg:w-64 lg:h-screen lg:overflow-y-auto flex flex-col shrink-0 bg-[#0B1022]/90 backdrop-blur-xl text-[var(--text-primary)] border-b lg:border-b-0 lg:border-r border-[var(--border)]">
       {/* Brand Header */}
-      <div className="px-5 py-5 flex items-center justify-between border-b border-[#1d3861]">
+      <div className="px-5 py-5 flex items-center justify-between border-b border-[var(--border)]">
         <div className="flex items-center gap-3">
-          <div className="h-9 w-9 rounded-md border border-[#3b82f6]/50 bg-[#3b82f6]/15 flex items-center justify-center text-[#93c5fd]">
-            <IconBuilding className="w-[18px] h-[18px]" />
+          <div className="h-9 w-9 rounded-xl border border-[#7C9CF5]/35 bg-[#4F7FEA]/20 flex items-center justify-center shadow-[0_0_20px_rgba(79,127,234,0.28)]">
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              aria-hidden="true"
+            >
+              <path
+                d="M12 3L4 20H8.5L12 12.2L15.5 20H20L12 3Z"
+                fill="url(#tmBrandGrad)"
+              />
+              <defs>
+                <linearGradient
+                  id="tmBrandGrad"
+                  x1="4"
+                  y1="3"
+                  x2="20"
+                  y2="20"
+                  gradientUnits="userSpaceOnUse"
+                >
+                  <stop stopColor="#93B4FF" />
+                  <stop offset="1" stopColor="#4F7FEA" />
+                </linearGradient>
+              </defs>
+            </svg>
           </div>
           <div>
-            <h1 className="text-sm font-bold text-white tracking-tight">
+            <h1 className="text-sm font-semibold text-[var(--text-primary)] tracking-tight">
               Tech&amp;Minimal
             </h1>
-            <p className="text-[10px] font-medium text-[#93b4dc] leading-tight">
+            <p className="text-[11px] font-medium text-[var(--text-muted)] leading-tight">
               Gestione Preventivi
             </p>
           </div>
@@ -76,15 +103,18 @@ export function AppSidebar({
         <button
           type="button"
           onClick={handleLogout}
-          className="lg:hidden text-xs px-2.5 py-1 border border-[#254675] rounded-lg text-slate-200 hover:bg-[#152e54] transition-colors"
+          className="lg:hidden text-xs px-2.5 py-1 border border-[var(--border)] bg-[var(--surface)] rounded-lg text-[var(--text-primary)] hover:bg-[var(--surface-elevated)] transition-colors"
         >
           Esci
         </button>
       </div>
 
       {/* Navigation */}
-      <nav aria-label="Navigazione principale" className="flex-1 overflow-x-auto lg:overflow-visible flex lg:block items-stretch gap-1 px-3 py-2 lg:px-3.5 lg:py-3 lg:space-y-1">
-        <div className="hidden lg:block px-3 pt-2 pb-1.5 text-[10px] font-bold tracking-[.16em] text-[#7fa3cf] uppercase">
+      <nav
+        aria-label="Navigazione principale"
+        className="flex-1 overflow-x-auto lg:overflow-visible flex lg:block items-stretch gap-1 px-3 py-2 lg:px-3.5 lg:py-3 lg:space-y-1"
+      >
+        <div className="hidden lg:block px-3 pt-2 pb-1.5 text-[10px] font-semibold tracking-[.16em] text-[var(--text-muted)] uppercase">
           Menu
         </div>
 
@@ -97,27 +127,33 @@ export function AppSidebar({
               type="button"
               aria-current={isActive ? "page" : undefined}
               onClick={() => onTabChange(item.id)}
-              className={`group flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-lg text-xs lg:text-[13px] font-medium transition-all duration-150 cursor-pointer shrink-0 whitespace-nowrap lg:w-full ${
+              className={cn(
+                "group flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-xs lg:text-[13px] font-medium transition-all duration-150 ease-out cursor-pointer shrink-0 whitespace-nowrap lg:w-full",
                 isActive
-                  ? "bg-[#153e75] text-white shadow-sm border-l-4 border-[#3b82f6]"
-                  : "text-[#a9c0c5] hover:bg-[#0d3048] hover:text-[#f4fbfa]"
-              }`}
+                  ? "bg-[var(--surface-elevated)] text-[var(--text-primary)] border border-[var(--border-strong)] shadow-[0_6px_20px_rgba(0,0,0,0.22)]"
+                  : "text-[var(--text-muted)] border border-transparent hover:bg-[var(--surface)] hover:text-[var(--text-primary)]"
+              )}
             >
               <div className="flex items-center gap-3">
                 <Icon
-                  className={`w-4 h-4 shrink-0 transition-colors ${
-                    isActive ? "text-[#93c5fd]" : "text-[#76949d] group-hover:text-white"
-                  }`}
+                  className={cn(
+                    "w-4 h-4 shrink-0 transition-colors",
+                    isActive
+                      ? "text-[#93B4FF]"
+                      : "text-[var(--text-muted)] group-hover:text-[var(--text-primary)]"
+                  )}
+                  strokeWidth={1.5}
                 />
                 <span className="truncate">{item.label}</span>
               </div>
               {item.count > 0 && (
                 <span
-                  className={`text-[11px] px-2 py-0.5 rounded-full tabular-nums font-semibold ${
+                  className={cn(
+                    "text-[11px] px-2 py-0.5 rounded-full tabular-nums font-semibold",
                     isActive
-                      ? "bg-[#3b82f6] text-white"
-                      : "bg-[#244b61] text-[#a9c0c5] group-hover:text-white"
-                  }`}
+                      ? "bg-[#4F7FEA] text-white shadow-[0_2px_10px_rgba(79,127,234,0.4)]"
+                      : "bg-white/[0.06] text-[var(--text-muted)] group-hover:text-[var(--text-primary)]"
+                  )}
                 >
                   {item.count}
                 </span>
@@ -128,17 +164,17 @@ export function AppSidebar({
       </nav>
 
       {/* User profile footer */}
-      <div className="hidden lg:block p-4 border-t border-[#1d3861] bg-[#081426]">
+      <div className="hidden lg:block p-4 border-t border-[var(--border)] bg-white/[0.02]">
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="h-8 w-8 rounded-full bg-[#3b82f6] text-white flex items-center justify-center font-bold text-xs shrink-0">
+            <div className="h-8 w-8 rounded-full bg-gradient-to-br from-[#4F7FEA] to-[#3B2A8F] text-white flex items-center justify-center font-semibold text-xs shrink-0 ring-1 ring-white/20">
               {initials}
             </div>
             <div className="min-w-0 flex-1">
-              <p className="text-xs font-semibold text-white truncate">
+              <p className="text-xs font-semibold text-[var(--text-primary)] truncate">
                 {userName}
               </p>
-              <p className="text-[10px] font-medium text-[#8fb2de] truncate">
+              <p className="text-[10px] font-medium text-[var(--text-muted)] truncate">
                 {userEmail}
               </p>
             </div>
@@ -147,11 +183,10 @@ export function AppSidebar({
             type="button"
             onClick={handleLogout}
             title="Esci"
-            className="p-1.5 text-[#8fb2de] hover:text-white hover:bg-[#132a4d] rounded-lg transition-colors"
+            aria-label="Esci"
+            className="p-1.5 text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-elevated)] rounded-lg transition-colors"
           >
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-            </svg>
+            <LogOut className="w-4 h-4" strokeWidth={1.6} />
           </button>
         </div>
       </div>

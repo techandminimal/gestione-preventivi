@@ -247,7 +247,7 @@ export function PriceListView() {
         <button
           type="button"
           onClick={openCreate}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#2563eb] border border-[#3b82f6] text-white text-sm font-semibold hover:bg-[#3b82f6] shadow-xs transition-colors cursor-pointer"
+          className="price-list-create-button inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#2563eb] border border-[#3b82f6] text-white text-sm font-semibold hover:bg-[#3b82f6] shadow-xs transition-colors cursor-pointer"
         >
           <IconPlus className="w-4 h-4" />
           Nuova Voce
@@ -304,7 +304,7 @@ export function PriceListView() {
 </div>
 </div>
 
-          <form onSubmit={handleAddCategory} className="flex gap-2">
+          <form onSubmit={handleAddCategory} className="price-list-category-form flex gap-2">
             <input
               type="text"
               value={newCategoryName}
@@ -576,7 +576,7 @@ export function PriceListView() {
               />
 </div>
 </div>
-          <div className="flex justify-end gap-2">
+          <div className="price-list-form-actions flex justify-end gap-2">
             <button
               type="button"
               onClick={() => setShowForm(false)}
@@ -606,7 +606,8 @@ export function PriceListView() {
             Nessuna voce presente nel listino.
 </div>
         ) : (
-          <table className="w-full text-left text-sm">
+          <>
+          <table className="hidden w-full text-left text-sm md:table">
             <thead className="bg-slate-50 border-b border-slate-200 text-xs uppercase text-slate-500">
               <tr>
                 <th className="px-4 py-3">Voce</th>
@@ -666,6 +667,66 @@ export function PriceListView() {
               ))}
             </tbody>
           </table>
+          <div className="divide-y divide-slate-100 md:hidden">
+            {filtered.map((item) => (
+              <article key={item.id} className="price-list-mobile-item p-4">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <h3 className="break-words text-sm font-semibold text-slate-900">
+                      {item.name}
+                    </h3>
+                    {item.description && (
+                      <p className="mt-1 break-words text-xs leading-relaxed text-slate-500">
+                        {item.description}
+                      </p>
+                    )}
+                  </div>
+                  <span
+                    className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-medium ${
+                      item.isActive
+                        ? "bg-emerald-50 text-emerald-700"
+                        : "bg-slate-100 text-slate-500"
+                    }`}
+                  >
+                    {item.isActive ? "Attiva" : "Disattiva"}
+                  </span>
+                </div>
+
+                <div className="mt-3 grid grid-cols-2 gap-3 text-xs">
+                  <div className="min-w-0">
+                    <p className="text-[10px] uppercase tracking-wide text-slate-400">Categoria</p>
+                    <p className="mt-0.5 truncate capitalize text-slate-600">{item.category || "Senza categoria"}</p>
+                  </div>
+                  <div className="min-w-0 text-right">
+                    <p className="text-[10px] uppercase tracking-wide text-slate-400">Prezzo base</p>
+                    <p className="mt-0.5 font-semibold text-slate-900">
+                      € {parseFloat(item.unitPrice).toFixed(2)} / {item.unit}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="mt-3 flex justify-end gap-2 border-t border-slate-100 pt-3">
+                  <button
+                    type="button"
+                    onClick={() => openEdit(item)}
+                    className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-slate-200 px-3 text-xs font-medium text-slate-600 hover:bg-slate-50"
+                  >
+                    <IconEdit className="h-3.5 w-3.5" />
+                    Modifica
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleDelete(item)}
+                    className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-red-100 px-3 text-xs font-medium text-red-600 hover:bg-red-50"
+                  >
+                    <IconTrash className="h-3.5 w-3.5" />
+                    Elimina
+                  </button>
+                </div>
+              </article>
+            ))}
+          </div>
+          </>
         )}
 </div>
 

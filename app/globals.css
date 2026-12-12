@@ -758,6 +758,79 @@ button:disabled {
     overflow-wrap: anywhere;
   }
 
+  .price-list-section {
+    min-width: 0;
+  }
+
+  .price-list-section .price-list-create-button {
+    min-height: 2.75rem;
+    width: 100%;
+    justify-content: center;
+  }
+
+  .price-list-section > .flex.flex-col.gap-3,
+  .price-list-section .price-list-category-form {
+    width: 100%;
+  }
+
+  .price-list-section > .flex.flex-col.gap-3 > input,
+  .price-list-section > .flex.flex-col.gap-3 > select,
+  .price-list-section > .flex.flex-col.gap-3 > button {
+    min-height: 2.75rem;
+    width: 100%;
+  }
+
+  .price-list-section .price-list-category-form {
+    flex-direction: column;
+  }
+
+  .price-list-section .price-list-category-form button {
+    min-height: 2.75rem;
+    justify-content: center;
+  }
+
+  .price-list-section .price-list-form-actions {
+    flex-direction: column-reverse;
+  }
+
+  .price-list-section .price-list-form-actions button {
+    min-height: 2.75rem;
+    width: 100%;
+    justify-content: center;
+  }
+
+  .price-list-section .price-list-mobile-item:active {
+    background: var(--surface-subtle);
+  }
+
+  .preventivi-section {
+    min-width: 0;
+  }
+
+  .preventivi-section .preventivi-export-button,
+  .preventivi-section .ui-button-primary {
+    min-height: 2.75rem;
+    flex: 1;
+    justify-content: center;
+  }
+
+  .preventivi-section > .flex.flex-col > .flex.items-center {
+    width: 100%;
+  }
+
+  .preventivi-section .pill-tab {
+    min-height: 2.5rem;
+    flex: 0 0 auto;
+  }
+
+  .preventivi-section .ui-search-input {
+    min-height: 2.75rem;
+  }
+
+  .preventivi-section .preventivo-mobile-card:active {
+    background: var(--surface-subtle);
+  }
+
   .modal-theme-scope {
     max-width: calc(100vw - 1.5rem);
   }

@@ -10,6 +10,8 @@ import {
   TrendingUp,
   Settings,
   LogOut,
+  Menu,
+  X,
 } from "lucide-react";
 import { signOut, useSession } from "@/lib/auth-client";
 import { canAccessSection, normalizeRole } from "@/lib/permissions";
@@ -23,6 +25,7 @@ export function AppSidebar({
   preventivoCount,
   appointmentCount = 0,
 }: AppSidebarProps) {
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = React.useState(false);
   const router = useRouter();
   const { data: session } = useSession();
 
@@ -60,7 +63,7 @@ export function AppSidebar({
   );
 
   return (
-    <aside className="sticky top-0 z-30 w-full lg:w-64 lg:h-screen lg:overflow-y-auto flex flex-col shrink-0 bg-[#0B1022]/90 backdrop-blur-xl text-[var(--text-primary)] border-b lg:border-b-0 lg:border-r border-[var(--border)]">
+    <aside className="relative sticky top-0 z-30 w-full lg:w-64 lg:h-screen lg:overflow-y-auto flex flex-col shrink-0 bg-[#0B1022]/90 backdrop-blur-xl text-[var(--text-primary)] border-b lg:border-b-0 lg:border-r border-[var(--border)]">
       {/* Brand Header */}
       <div className="px-5 py-5 flex items-center justify-between border-b border-[var(--border)]">
         <div className="flex items-center gap-3">
@@ -107,12 +110,25 @@ export function AppSidebar({
         >
           Esci
         </button>
+        <button
+          type="button"
+          onClick={() => setIsMobileMenuOpen((open) => !open)}
+          aria-label={isMobileMenuOpen ? "Chiudi menu" : "Apri menu"}
+          aria-expanded={isMobileMenuOpen}
+          className="lg:hidden rounded-lg border border-[var(--border)] bg-[var(--surface)] p-2 text-[var(--text-primary)] hover:bg-[var(--surface-elevated)] transition-colors"
+        >
+          {isMobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+        </button>
       </div>
 
       {/* Navigation */}
       <nav
         aria-label="Navigazione principale"
-        className="flex-1 overflow-x-auto lg:overflow-visible flex lg:block items-stretch gap-1 px-3 py-2 lg:px-3.5 lg:py-3 lg:space-y-1"
+        className={cn(
+          "lg:static lg:flex-1 lg:overflow-visible lg:block items-stretch gap-1 px-3 py-2 lg:px-3.5 lg:py-3 lg:space-y-1",
+          "absolute left-0 right-0 top-full border-b border-[var(--border)] bg-[#0B1022]/[.98] shadow-xl backdrop-blur-xl lg:border-0 lg:bg-transparent lg:shadow-none",
+          isMobileMenuOpen ? "flex flex-col" : "hidden lg:block"
+        )}
       >
         <div className="hidden lg:block px-3 pt-2 pb-1.5 text-[10px] font-semibold tracking-[.16em] text-[var(--text-muted)] uppercase">
           Menu
@@ -126,7 +142,10 @@ export function AppSidebar({
               key={item.id}
               type="button"
               aria-current={isActive ? "page" : undefined}
-              onClick={() => onTabChange(item.id)}
+              onClick={() => {
+                onTabChange(item.id);
+                setIsMobileMenuOpen(false);
+              }}
               className={cn(
                 "group flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-xs lg:text-[13px] font-medium transition-all duration-150 ease-out cursor-pointer shrink-0 whitespace-nowrap lg:w-full",
                 isActive

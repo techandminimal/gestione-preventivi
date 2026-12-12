@@ -708,6 +708,33 @@ button:disabled {
   white-space: nowrap;
 }
 
+.customer-section .modal-theme-scope form label {
+  color: #f1f5f9 !important;
+  font-weight: 600;
+}
+
+.customer-section .modal-theme-scope form input,
+.customer-section .modal-theme-scope form textarea,
+.customer-section .modal-theme-scope form select {
+  background: #17233c !important;
+  border: 1px solid #536585 !important;
+  color: #ffffff !important;
+  opacity: 1 !important;
+}
+
+.customer-section .modal-theme-scope form input::placeholder,
+.customer-section .modal-theme-scope form textarea::placeholder {
+  color: #b8c4d9 !important;
+  opacity: 1 !important;
+}
+
+.customer-section .modal-theme-scope form input:focus,
+.customer-section .modal-theme-scope form textarea:focus,
+.customer-section .modal-theme-scope form select:focus {
+  border-color: #93b4ff !important;
+  box-shadow: 0 0 0 3px rgba(79, 127, 234, 0.25);
+}
+
 @media (max-width: 639px) {
   body {
     overflow-x: hidden;

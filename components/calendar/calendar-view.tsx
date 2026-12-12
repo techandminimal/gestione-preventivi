@@ -865,7 +865,7 @@ export function CalendarView() {
                 <button
                   type="button"
                   onClick={() => setIsModalOpen(false)}
-                  className="cancel-button px-3 py-1.5 rounded-md border border-neutral-300 text-neutral-700 hover:bg-neutral-50 cursor-pointer"
+                  className="px-3 py-1.5 rounded-md border border-neutral-300 text-neutral-700 hover:bg-neutral-50 cursor-pointer"
                 >
                   Annulla
                 </button>

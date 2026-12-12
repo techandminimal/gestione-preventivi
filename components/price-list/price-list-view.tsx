@@ -381,7 +381,7 @@ export function PriceListView() {
                         <button
                           type="button"
                           onClick={() => setEditingCategory(null)}
-                          className="cancel-button rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-50"
+                          className="rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-50"
                         >
                           Annulla
                         </button>
@@ -474,7 +474,7 @@ export function PriceListView() {
                       setCustomCategory("");
                       setForm({ ...form, category: allCategories[0] || "" });
                     }}
-                    className="cancel-button shrink-0 rounded-lg border border-slate-200 px-2.5 py-2 text-xs font-medium text-slate-600 hover:bg-slate-50"
+                    className="shrink-0 rounded-lg border border-slate-200 px-2.5 py-2 text-xs font-medium text-slate-600 hover:bg-slate-50"
                   >
                     Annulla
                   </button>
@@ -580,7 +580,7 @@ export function PriceListView() {
             <button
               type="button"
               onClick={() => setShowForm(false)}
-              className="cancel-button px-4 py-2 rounded-lg border border-slate-200 text-sm text-slate-700 hover:bg-slate-50 cursor-pointer"
+              className="px-4 py-2 rounded-lg border border-slate-200 text-sm text-slate-700 hover:bg-slate-50 cursor-pointer"
             >
               Annulla
             </button>

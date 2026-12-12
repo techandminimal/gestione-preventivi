@@ -540,7 +540,7 @@ export function CustomerView({ onCountChange }: CustomerViewProps) {
             <button
               type="button"
               onClick={() => setIsModalOpen(false)}
-              className="rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-black shadow-sm transition-colors duration-150 hover:bg-slate-300 hover:text-black focus:outline-none focus:ring-2 focus:ring-slate-400 focus:ring-offset-2"
+              className="cancel-button rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-black shadow-sm transition-colors duration-150 hover:bg-slate-300 hover:text-black focus:outline-none focus:ring-2 focus:ring-slate-400 focus:ring-offset-2"
             >
               Annulla
             </button>

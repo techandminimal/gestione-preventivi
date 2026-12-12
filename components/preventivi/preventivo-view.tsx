@@ -1183,7 +1183,7 @@ export function PreventivoView({
                 setIsModalOpen(false);
                 setEditingPreventivo(null);
               }}
-              className="ui-button-secondary"
+              className="cancel-button ui-button-secondary"
             >
               Annulla
             </button>

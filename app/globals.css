@@ -88,6 +88,32 @@ button:disabled {
   opacity: 0.55;
 }
 
+/* Consistent, high-contrast cancel actions across every form and modal. */
+.cancel-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.25rem;
+  border: 1px solid #94a3b8 !important;
+  background: #ffffff !important;
+  color: #111827 !important;
+  font-weight: 600;
+  line-height: 1.25;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.cancel-button:hover {
+  border-color: #64748b !important;
+  background: #e2e8f0 !important;
+  color: #0f172a !important;
+}
+
+.cancel-button:focus-visible {
+  outline: 2px solid #4f7fea;
+  outline-offset: 2px;
+}
+
 ::selection {
   background: rgba(79, 127, 234, 0.45);
   color: #ffffff;

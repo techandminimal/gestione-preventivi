@@ -385,7 +385,8 @@ export function FinancialView() {
             }
 
             return (
-              <div className="overflow-x-auto">
+              <>
+              <div className="hidden overflow-x-auto md:block">
                 <table className="surface-table text-left text-xs">
                   <thead>
                     <tr className="bg-slate-50/80 border-b border-slate-200 text-slate-500 font-semibold uppercase tracking-wider">
@@ -455,6 +456,32 @@ export function FinancialView() {
                   </tbody>
                 </table>
               </div>
+              <div className="divide-y divide-[var(--border)] md:hidden">
+                {payments.map((p) => (
+                  <article key={p.id} className="financial-mobile-card p-4">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="font-mono text-xs font-bold text-[var(--text-primary)]">{p.preventive?.quoteNumber || "N/A"}</p>
+                        <p className="mt-1 truncate text-sm font-semibold text-[var(--text-primary)]">{p.preventive?.customer?.name || "Cliente"}</p>
+                      </div>
+                      <span className="shrink-0 rounded-full border border-[var(--border)] bg-[var(--surface-elevated)] px-2 py-1 text-[10px] font-semibold text-[var(--text-primary)]">{p.status}</span>
+                    </div>
+                    <div className="mt-4 grid grid-cols-2 gap-3 text-xs">
+                      <div><p className="text-[10px] uppercase tracking-wide text-[var(--text-muted)]">Previsto</p><p className="mt-0.5 font-semibold text-[var(--text-primary)]">€ {parseFloat(p.amountExpected).toLocaleString("it-IT", { minimumFractionDigits: 2 })}</p></div>
+                      <div className="text-right"><p className="text-[10px] uppercase tracking-wide text-[var(--text-muted)]">Incassato</p><p className="mt-0.5 font-semibold text-emerald-600">€ {parseFloat(p.amountPaid).toLocaleString("it-IT", { minimumFractionDigits: 2 })}</p></div>
+                    </div>
+                    <div className="mt-3 grid grid-cols-2 gap-3 text-[11px] text-[var(--text-muted)]">
+                      <span className="capitalize">Rata: {p.installmentType}</span>
+                      <span className="text-right">Scad.: {p.dueDate ? new Date(p.dueDate).toLocaleDateString("it-IT") : "-"}</span>
+                    </div>
+                    <div className="mt-3 flex items-center justify-between border-t border-[var(--border)] pt-3 text-xs">
+                      <span className="truncate font-mono text-[var(--text-muted)]">{p.invoiceReference || "Nessun rif. fattura"}</span>
+                      <button type="button" onClick={() => openEditPaymentModal(p)} className="shrink-0 rounded-lg border border-blue-200 px-3 py-2 font-semibold text-blue-600 hover:bg-blue-50">Modifica</button>
+                    </div>
+                  </article>
+                ))}
+              </div>
+              </>
             );
           }}
         </QueryResult>
@@ -484,7 +511,8 @@ export function FinancialView() {
             }
 
             return (
-              <div className="overflow-x-auto">
+              <>
+              <div className="hidden overflow-x-auto md:block">
                 <table className="surface-table text-left text-xs">
                   <thead>
                     <tr className="bg-slate-50/80 border-b border-slate-200 text-slate-500 font-semibold uppercase tracking-wider">
@@ -547,6 +575,26 @@ export function FinancialView() {
                   </tbody>
                 </table>
               </div>
+              <div className="divide-y divide-[var(--border)] md:hidden">
+                {monthlyBuckets.map((bucket) => {
+                  const conversionRate = bucket.totalQuotes > 0 ? Math.round((bucket.acceptedQuotes / bucket.totalQuotes) * 100) : 0;
+                  return (
+                    <article key={bucket.key} className="financial-mobile-card p-4">
+                      <div className="flex items-center justify-between gap-3">
+                        <h4 className="font-semibold text-[var(--text-primary)]">{bucket.monthName}</h4>
+                        <span className="font-bold tabular-nums text-[var(--text-primary)]">€ {bucket.posaRevenue.toLocaleString("it-IT", { minimumFractionDigits: 2 })}</span>
+                      </div>
+                      <div className="mt-3 grid grid-cols-2 gap-3 text-xs text-[var(--text-muted)]">
+                        <span>{bucket.totalQuotes} preventivi</span>
+                        <span className="text-right text-emerald-600">{bucket.acceptedQuotes} chiusi ({conversionRate}%)</span>
+                        <span>Posa e smaltimento</span>
+                        <span className="text-right font-semibold text-blue-600">€ {bucket.posaRevenue.toLocaleString("it-IT", { minimumFractionDigits: 2 })}</span>
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+              </>
             );
           }}
         </QueryResult>

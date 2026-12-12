@@ -831,6 +831,61 @@ button:disabled {
     background: var(--surface-subtle);
   }
 
+  .financial-section,
+  .settings-section {
+    min-width: 0;
+  }
+
+  .financial-section .page-heading > div > .flex,
+  .settings-section .settings-card > .flex.items-start {
+    align-items: stretch;
+  }
+
+  .financial-section .page-heading > div > .flex > button {
+    min-height: 2.75rem;
+    flex: 1;
+    justify-content: center;
+  }
+
+  .financial-section .surface-card > .p-5,
+  .financial-section .financial-summary-card > .p-5 {
+    padding: 1rem;
+  }
+
+  .financial-section .financial-mobile-card:active,
+  .settings-section .settings-user-mobile-card:active {
+    background: var(--surface-subtle);
+  }
+
+  .settings-section .settings-card {
+    padding: 1rem;
+  }
+
+  .settings-section .settings-card > .flex.items-start > button {
+    min-height: 2.75rem;
+    flex-shrink: 0;
+  }
+
+  .settings-section .settings-card form button[type="submit"] {
+    min-height: 2.75rem;
+    width: 100%;
+  }
+
+  .modal-theme-scope form > .flex.items-center.justify-between {
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .modal-theme-scope form > .flex.items-center.justify-between > .flex {
+    width: 100%;
+    justify-content: stretch;
+  }
+
+  .modal-theme-scope form > .flex.items-center.justify-between > .flex > button {
+    flex: 1;
+    min-height: 2.75rem;
+  }
+
   .modal-theme-scope {
     max-width: calc(100vw - 1.5rem);
   }

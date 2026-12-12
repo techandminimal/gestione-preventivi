@@ -194,7 +194,7 @@ export function TeamManagement() {
         <p className="text-xs text-neutral-500">Caricamento utenti...</p>
       ) : (
         <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse text-xs">
+          <table className="hidden w-full text-left border-collapse text-xs md:table">
             <thead>
               <tr className="border-b border-neutral-200 text-neutral-500">
                 <th className="py-2 pr-4 font-medium">Nome</th>
@@ -261,6 +261,37 @@ export function TeamManagement() {
               ))}
             </tbody>
           </table>
+          <div className="divide-y divide-neutral-100 md:hidden">
+            {users.map((u) => (
+              <article key={u.id} className="settings-user-mobile-card py-4">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-semibold text-neutral-900">{u.name}</p>
+                    <p className="truncate text-xs text-neutral-500">{u.email}</p>
+                  </div>
+                  <button
+                    type="button"
+                    disabled={updateUser.isPending}
+                    onClick={() => updateUser.mutate({ id: u.id, payload: { isActive: !u.isActive } })}
+                    className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-medium ${u.isActive ? "border border-emerald-200 bg-emerald-50 text-emerald-700" : "border border-neutral-200 bg-neutral-100 text-neutral-600"}`}
+                  >
+                    {u.isActive ? "Attivo" : "Disattivato"}
+                  </button>
+                </div>
+                <div className="mt-3 flex items-center justify-between gap-3">
+                  <select
+                    value={u.role}
+                    disabled={updateUser.isPending}
+                    onChange={(e) => updateUser.mutate({ id: u.id, payload: { role: e.target.value as UserRole } })}
+                    className="ui-input min-h-9 flex-1 text-xs"
+                  >
+                    {USER_ROLES.map((r) => <option key={r} value={r}>{ROLE_LABELS[r]}</option>)}
+                  </select>
+                  <button type="button" disabled={deleteUser.isPending} onClick={() => setUserToDelete(u)} className="min-h-9 rounded-lg border border-red-100 px-3 text-xs font-medium text-red-600">Rimuovi</button>
+                </div>
+              </article>
+            ))}
+          </div>
         </div>
       )}
 

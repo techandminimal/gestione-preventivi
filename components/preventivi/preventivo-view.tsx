@@ -822,11 +822,14 @@ export function PreventivoView({
                   <div className="rounded-xl border border-[var(--border-strong)] bg-white/[0.04] px-3.5 py-2.5 text-xs space-y-1">
                     <div className="font-semibold text-[var(--text-primary)]">{picked.name}</div>
                     {picked.description && (
-                      <p className="text-[#CBD5E1]">{picked.description}</p>
+                      <p className="text-[#CBD5E1]">
+                        <span className="font-medium text-[#E2E8F5]">Descrizione del prodotto:</span>{" "}
+                        {picked.description}
+                      </p>
                     )}
                     {picked.timeline && (
                       <p className="text-[var(--text-muted)]">
-                        <span className="font-medium text-[#E2E8F5]">Tempistiche:</span>{" "}
+                        <span className="font-medium text-[#E2E8F5]">tempistiche prodotto:</span>{" "}
                         {picked.timeline}
                       </p>
                     )}
@@ -850,12 +853,13 @@ export function PreventivoView({
                         </div>
                         {item.description && (
                           <div className="text-[#CBD5E1]/80 truncate mt-0.5">
+                            <span className="font-medium text-[#E2E8F5]">Descrizione del prodotto:</span>{" "}
                             {item.description}
                           </div>
                         )}
                         {item.timeline && (
                           <div className="text-[var(--text-muted)] mt-0.5">
-                            Tempistiche: {item.timeline}
+                            tempistiche prodotto: {item.timeline}
                           </div>
                         )}
                       </div>
@@ -910,7 +914,7 @@ export function PreventivoView({
             </Field>
           </FormSection>
 
-          <FormSection title="Tempistiche">
+          <FormSection title="Tempistiche lavoro totale">
             <Field label="Una fase per riga">
               <textarea
                 rows={3}

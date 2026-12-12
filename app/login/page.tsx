@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { signIn } from "@/lib/auth-client";
 
 const inputClass = "ui-input w-full";
-const labelClass = "block text-xs font-semibold text-[#dbeafe]";
+const labelClass = "block text-xs font-semibold text-[var(--text-primary)]";
 
 function LoginForm() {
   const router = useRouter();
@@ -79,7 +79,7 @@ function LoginForm() {
             onClick={() => setShowPassword((prev) => !prev)}
             aria-label={showPassword ? "Nascondi password" : "Mostra password"}
             aria-pressed={showPassword}
-            className="absolute inset-y-0 right-0 flex items-center px-3 text-[#93b4dc] hover:text-white cursor-pointer"
+            className="absolute inset-y-0 right-0 flex items-center px-3 text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
           >
             {showPassword ? (
               <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -107,7 +107,7 @@ function LoginForm() {
       <button
         type="submit"
         disabled={loading}
-        className="w-full py-2.5 px-4 rounded-lg bg-[#2563eb] border border-[#3b82f6] text-white text-sm font-semibold hover:bg-[#3b82f6] shadow-sm transition-colors disabled:opacity-50 cursor-pointer"
+        className="ui-button-primary w-full justify-center disabled:opacity-50"
       >
         {loading ? "Accesso in corso..." : "Accedi"}
       </button>
@@ -118,31 +118,39 @@ function LoginForm() {
 export default function LoginPage() {
   return (
     <main
-      className="min-h-screen flex items-center justify-center px-4 py-10"
+      className="relative min-h-screen flex items-center justify-center overflow-hidden bg-[var(--bg-base)] px-4 py-10 text-[var(--text-primary)]"
       style={{
         background:
-          "linear-gradient(145deg, #0a192f 0%, #0f2342 55%, #132c52 100%)",
+          "radial-gradient(circle at 18% 18%, rgba(30, 58, 138, 0.3), transparent 34%), radial-gradient(circle at 82% 82%, rgba(59, 42, 143, 0.24), transparent 34%), var(--bg-base)",
       }}
     >
-      <div className="w-full max-w-[400px] rounded-2xl border border-[#254675] bg-[#152e54] text-[#f8fafc] p-8 shadow-2xl">
-        <div className="mb-7 flex items-center gap-3 pb-5 border-b border-[#254675]">
-          <div className="h-9 w-9 rounded-lg bg-[#2563eb] border border-[#60a5fa]/40 text-white flex items-center justify-center font-semibold text-sm tracking-tight shadow-xs">
-            T&amp;M
+      <div className="surface-card relative w-full max-w-[420px] rounded-2xl p-8 shadow-[var(--shadow-glass)] backdrop-blur-xl">
+        <div className="mb-7 flex items-center gap-3 border-b border-[var(--border)] pb-5">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#7C9CF5]/35 bg-[#4F7FEA]/20 shadow-[0_0_20px_rgba(79,127,234,0.28)]">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M12 3L4 20H8.5L12 12.2L15.5 20H20L12 3Z" fill="url(#loginBrandGrad)" />
+              <defs>
+                <linearGradient id="loginBrandGrad" x1="4" y1="3" x2="20" y2="20" gradientUnits="userSpaceOnUse">
+                  <stop stopColor="#93B4FF" />
+                  <stop offset="1" stopColor="#4F7FEA" />
+                </linearGradient>
+              </defs>
+            </svg>
           </div>
           <div>
-            <div className="text-sm font-bold text-white leading-tight">
-              Gestione Preventivi
+            <div className="text-sm font-semibold tracking-tight text-[var(--text-primary)]">
+              Tech&amp;Minimal
             </div>
-            <div className="text-[11px] font-medium text-[#93b4dc]">
-              Area riservata aziendale
+            <div className="text-[11px] font-medium leading-tight text-[var(--text-muted)]">
+              Gestione Preventivi
             </div>
           </div>
         </div>
         <div className="mb-6 space-y-1">
-          <h1 className="text-lg font-bold tracking-tight text-white">
+          <h1 className="text-lg font-semibold tracking-tight text-[var(--text-primary)]">
             Bentornato
           </h1>
-          <p className="text-xs text-[#93b4dc]">
+          <p className="text-xs text-[var(--text-muted)]">
             Accedi per gestire clienti, preventivi e commesse.
           </p>
         </div>

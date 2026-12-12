@@ -114,7 +114,7 @@ export function TeamManagement() {
             setShowAddForm((prev) => !prev);
             setErrorMsg(null);
           }}
-          className="px-3.5 py-1.5 rounded-lg bg-[#2563eb] border border-[#3b82f6] text-white text-xs font-semibold hover:bg-[#3b82f6] shadow-xs transition-colors cursor-pointer shrink-0"
+          className="px-2.5 py-1 rounded-lg bg-[#2563eb] border border-[#3b82f6] text-white text-[11px] font-semibold hover:bg-[#3b82f6] shadow-xs transition-colors cursor-pointer shrink-0"
         >
           {showAddForm ? "Annulla" : "+ Aggiungi collaboratore"}
         </button>

@@ -250,7 +250,8 @@ export function CustomerView({ onCountChange }: CustomerViewProps) {
             }
 
             return (
-              <div className="overflow-x-auto">
+              <>
+              <div className="hidden overflow-x-auto md:block">
                 <table className="surface-table text-left text-xs">
                   <thead>
                     <tr className="bg-[#fbfcfd] border-b border-[#eaecf0] text-[#667085] font-semibold">
@@ -351,6 +352,83 @@ export function CustomerView({ onCountChange }: CustomerViewProps) {
                   </tbody>
                 </table>
               </div>
+
+              <div className="divide-y divide-[var(--border)] md:hidden">
+                {filteredCustomers.map((customer) => {
+                  const initials = customer.name
+                    .split(" ")
+                    .map((n) => n[0])
+                    .slice(0, 2)
+                    .join("")
+                    .toUpperCase();
+
+                  return (
+                    <article key={customer.id} className="customer-mobile-card p-4">
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="flex min-w-0 items-center gap-3">
+                          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#60a5fa]/35 bg-[#2563eb]/25 text-xs font-semibold text-[#bfdbfe]">
+                            {initials || "CL"}
+                          </div>
+                          <div className="min-w-0">
+                            <h3 className="truncate text-sm font-semibold text-[var(--text-primary)]">
+                              {customer.name}
+                            </h3>
+                            <p className="truncate text-[11px] text-[var(--text-muted)]">
+                              #{customer.id}{customer.contactPerson ? ` · ${customer.contactPerson}` : ""}
+                            </p>
+                          </div>
+                        </div>
+                        <div className="flex shrink-0 items-center gap-1">
+                          <button
+                            type="button"
+                            onClick={() => openEditModal(customer)}
+                            className="rounded-full p-2 text-[var(--text-muted)] transition-colors hover:bg-[var(--surface-elevated)] hover:text-[var(--text-primary)]"
+                            title="Modifica cliente"
+                          >
+                            <IconEdit className="h-4 w-4" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setDeleteCandidate(customer)}
+                            className="rounded-full p-2 text-[var(--text-muted)] transition-colors hover:bg-rose-50 hover:text-rose-600"
+                            title="Elimina cliente"
+                          >
+                            <IconTrash className="h-4 w-4" />
+                          </button>
+                        </div>
+                      </div>
+
+                      <div className="mt-4 grid grid-cols-1 gap-2 text-xs text-[var(--text-muted)]">
+                        <div className="flex min-w-0 items-center gap-2">
+                          <IconMail className="h-3.5 w-3.5 shrink-0" />
+                          <span className="truncate text-[var(--text-primary)]">{customer.email}</span>
+                        </div>
+                        {customer.phone && <div className="pl-5">{customer.phone}</div>}
+                        <div className="flex flex-wrap items-center gap-2 pl-5">
+                          <span className="text-[10px] uppercase tracking-wide">P.IVA / CF</span>
+                          {customer.vatNumber ? (
+                            <span className="rounded-full border border-[var(--border)] bg-[var(--surface-elevated)] px-2 py-1 font-mono text-[10px] text-[var(--text-primary)]">
+                              {customer.vatNumber}
+                            </span>
+                          ) : (
+                            <span className="italic">Non presente</span>
+                          )}
+                        </div>
+                        <div className="pl-5 text-[11px]">
+                          Registrato: {customer.createdAt
+                            ? new Date(customer.createdAt).toLocaleDateString("it-IT", {
+                                day: "2-digit",
+                                month: "short",
+                                year: "numeric",
+                              })
+                            : "—"}
+                        </div>
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+              </>
             );
           }}
         </QueryResult>

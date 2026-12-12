@@ -705,3 +705,70 @@ button:disabled {
     padding: 1rem;
   }
 }
+
+/* Mobile dashboard layout. Desktop/tablet styles above remain unchanged. */
+@media (max-width: 767px) {
+  .app-main {
+    padding: 1rem 0.875rem 1.5rem;
+  }
+
+  .app-shell > .flex-1 {
+    min-width: 0;
+  }
+
+  .customer-section,
+  .customer-overview {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .customer-section .customer-table-card {
+    border-radius: 0.875rem;
+  }
+
+  .customer-section .ui-button-primary {
+    min-height: 2.75rem;
+    width: 100%;
+    justify-content: center;
+  }
+
+  .customer-section > .flex.flex-col > .flex.items-center {
+    width: 100%;
+  }
+
+  .customer-section .ui-search-input {
+    min-height: 2.75rem;
+    font-size: 0.8125rem;
+  }
+
+  .customer-section .customer-mobile-card {
+    background: transparent;
+  }
+
+  .customer-section .customer-mobile-card:active {
+    background: var(--surface-subtle);
+  }
+
+  .customer-overview .dashboard-overview-card {
+    padding: 0.875rem 1rem;
+  }
+
+  .customer-overview .overview-row {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .modal-theme-scope {
+    max-width: calc(100vw - 1.5rem);
+  }
+
+  .modal-theme-scope form > .flex.items-center.justify-end {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+
+  .modal-theme-scope form > .flex.items-center.justify-end > button {
+    width: 100%;
+    justify-content: center;
+  }
+}

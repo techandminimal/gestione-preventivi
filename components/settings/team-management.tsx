@@ -129,10 +129,10 @@ export function TeamManagement() {
       {showAddForm && (
         <form
           onSubmit={handleCreateSubmit}
-          className="rounded-lg border border-neutral-200 bg-neutral-50/70 p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end"
+          className="rounded-xl border border-[var(--border-strong)] bg-[#0d1426]/80 p-4 shadow-[0_12px_32px_rgba(0,0,0,0.2)] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end"
         >
           <div className="space-y-1">
-            <label className="block text-[11px] font-medium text-neutral-700">Nome</label>
+            <label className="block text-[11px] font-medium text-[var(--text-muted)]">Nome</label>
             <input
               type="text"
               required
@@ -144,7 +144,7 @@ export function TeamManagement() {
             />
           </div>
           <div className="space-y-1">
-            <label className="block text-[11px] font-medium text-neutral-700">Email</label>
+            <label className="block text-[11px] font-medium text-[var(--text-muted)]">Email</label>
             <input
               type="email"
               required
@@ -155,7 +155,7 @@ export function TeamManagement() {
             />
           </div>
           <div className="space-y-1">
-            <label className="block text-[11px] font-medium text-neutral-700">Password</label>
+            <label className="block text-[11px] font-medium text-[var(--text-muted)]">Password</label>
             <input
               type="password"
               required
@@ -167,7 +167,7 @@ export function TeamManagement() {
             />
           </div>
           <div className="space-y-1">
-            <label className="block text-[11px] font-medium text-neutral-700">Ruolo</label>
+            <label className="block text-[11px] font-medium text-[var(--text-muted)]">Ruolo</label>
             <select
               value={role}
               onChange={(e) => setRole(e.target.value as UserRole)}

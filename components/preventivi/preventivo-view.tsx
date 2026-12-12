@@ -829,7 +829,7 @@ export function PreventivoView({
                     )}
                     {picked.timeline && (
                       <p className="text-[var(--text-muted)]">
-                        <span className="font-medium text-[#E2E8F5]">tempistiche prodotto:</span>{" "}
+                        <span className="font-medium text-[#E2E8F5]">Tempistiche prodotto:</span>{" "}
                         {picked.timeline}
                       </p>
                     )}
@@ -859,7 +859,7 @@ export function PreventivoView({
                         )}
                         {item.timeline && (
                           <div className="text-[var(--text-muted)] mt-0.5">
-                            tempistiche prodotto: {item.timeline}
+                            Tempistiche prodotto: {item.timeline}
                           </div>
                         )}
                       </div>
@@ -915,7 +915,7 @@ export function PreventivoView({
           </FormSection>
 
           <FormSection title="Tempistiche lavoro totale">
-            <Field label="Una fase per riga">
+            <Field label="Tempistiche lavoro totale">
               <textarea
                 rows={3}
                 required
